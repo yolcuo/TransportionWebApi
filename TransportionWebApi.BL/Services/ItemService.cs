@@ -1,0 +1,181 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using System.ComponentModel.DataAnnotations;
+using TransportionWebApi.Core.Interfaces;
+using TransportionWebApi.Core.Interfaces.Repositories;
+using TransportionWebApi.Core.Exceptions;
+using TransportionWebApi.Entities.Entities;
+using TransportionWebApi.Entities.Enums;
+using TransportionWebApi.BL.Interfaces;
+using TransportionWebApi.Entities.DTOs.Item;
+using ValidationException = TransportionWebApi.Core.Exceptions.ValidationException;
+
+namespace TransportionWebApi.BL.Services;
+
+public class ItemService : IItemService
+{
+    private readonly IGenericRepository<Item> _item;
+    private readonly IGenericRepository<ItemCategory> _itemCategory;
+    private readonly IGenericRepository<TransportItem> _transportItem;
+    private readonly IUnitOfWork _unitOfWork;
+    public ItemService(IGenericRepository<Item> item, IGenericRepository<ItemCategory> itemCategory, IGenericRepository<TransportItem> transportItem, IUnitOfWork unitOfWork)
+    {
+        _item = item;
+        _itemCategory = itemCategory;
+        _transportItem = transportItem;
+        _unitOfWork = unitOfWork;
+    }
+    public async Task<ItemDto?> GetByIdAsync(Guid id)
+    {
+        var entity = await _item.GetByIdAsync(id);
+        return entity == null ? null : await MapAsync(entity);
+    }
+    public async Task<List<ItemDto>> GetAllAsync(Guid? categoryId = null, string? search = null)
+    {
+        if (categoryId == Guid.Empty) throw new ValidationException("Invalid categoryId.");
+        search = string.IsNullOrWhiteSpace(search) ? null : search.Trim();
+        var rows = await _item.GetAllAsync(x => (!categoryId.HasValue || x.CategoryId == categoryId.Value) && (search == null || x.Name.Contains(search) || x.Code.Contains(search)));
+        var result = new List<ItemDto>();
+        foreach (var row in rows.OrderBy(x => x.Name))
+            result.Add(await MapAsync(row));
+        return result;
+    }
+    public async Task<ItemDto> AddAsync(CreateItemDto request)
+    {
+        ValidateRequest(request);
+        var entity = new Item();
+        var candidate = new Item
+        {
+            Name = request.Name.Trim(),
+            Code = request.Code.Trim(),
+            CategoryId = request.CategoryId,
+            DefaultWidth = request.DefaultWidth,
+            DefaultHeight = request.DefaultHeight,
+            DefaultDepth = request.DefaultDepth,
+            DefaultVolume = request.DefaultVolume,
+            DefaultWeight = request.DefaultWeight,
+            DefaultPrice = request.DefaultPrice,
+            CanBeAssembled = request.CanBeAssembled,
+            CanBeDisassembled = request.CanBeDisassembled,
+            DefaultAssemblyPrice = request.DefaultAssemblyPrice,
+            DefaultDisassemblyPrice = request.DefaultDisassemblyPrice,
+        };
+        candidate.Id = entity.Id;
+        await ValidateAsync(candidate);
+        entity.Name = candidate.Name;
+        entity.Code = candidate.Code;
+        entity.CategoryId = candidate.CategoryId;
+        entity.DefaultWidth = candidate.DefaultWidth;
+        entity.DefaultHeight = candidate.DefaultHeight;
+        entity.DefaultDepth = candidate.DefaultDepth;
+        entity.DefaultVolume = candidate.DefaultVolume;
+        entity.DefaultWeight = candidate.DefaultWeight;
+        entity.DefaultPrice = candidate.DefaultPrice;
+        entity.CanBeAssembled = candidate.CanBeAssembled;
+        entity.CanBeDisassembled = candidate.CanBeDisassembled;
+        entity.DefaultAssemblyPrice = candidate.DefaultAssemblyPrice;
+        entity.DefaultDisassemblyPrice = candidate.DefaultDisassemblyPrice;
+        await _item.AddAsync(entity);
+        await _unitOfWork.SaveChangesAsync();
+        return await MapAsync(entity);
+    }
+    public async Task<ItemDto?> UpdateAsync(Guid id, UpdateItemDto request)
+    {
+        ValidateRequest(request);
+        var entity = await _item.GetByIdAsync(id);
+        if (entity == null) return null;
+        var candidate = new Item
+        {
+            Name = request.Name.Trim(),
+            Code = request.Code.Trim(),
+            CategoryId = request.CategoryId,
+            DefaultWidth = request.DefaultWidth,
+            DefaultHeight = request.DefaultHeight,
+            DefaultDepth = request.DefaultDepth,
+            DefaultVolume = request.DefaultVolume,
+            DefaultWeight = request.DefaultWeight,
+            DefaultPrice = request.DefaultPrice,
+            CanBeAssembled = request.CanBeAssembled,
+            CanBeDisassembled = request.CanBeDisassembled,
+            DefaultAssemblyPrice = request.DefaultAssemblyPrice,
+            DefaultDisassemblyPrice = request.DefaultDisassemblyPrice,
+        };
+        candidate.Id = entity.Id;
+        await ValidateAsync(candidate);
+        entity.Name = candidate.Name;
+        entity.Code = candidate.Code;
+        entity.CategoryId = candidate.CategoryId;
+        entity.DefaultWidth = candidate.DefaultWidth;
+        entity.DefaultHeight = candidate.DefaultHeight;
+        entity.DefaultDepth = candidate.DefaultDepth;
+        entity.DefaultVolume = candidate.DefaultVolume;
+        entity.DefaultWeight = candidate.DefaultWeight;
+        entity.DefaultPrice = candidate.DefaultPrice;
+        entity.CanBeAssembled = candidate.CanBeAssembled;
+        entity.CanBeDisassembled = candidate.CanBeDisassembled;
+        entity.DefaultAssemblyPrice = candidate.DefaultAssemblyPrice;
+        entity.DefaultDisassemblyPrice = candidate.DefaultDisassemblyPrice;
+        _item.Update(entity);
+        await _unitOfWork.SaveChangesAsync();
+        return await MapAsync(entity);
+    }
+    public async Task<bool> DeleteAsync(Guid id)
+    {
+        var entity = await _item.GetByIdAsync(id);
+        if (entity == null) return false;
+        if (await _transportItem.AnyAsync(x => x.ItemId == id)) throw new ConflictException("Record is referenced by TransportItem.");
+        _item.Delete(entity);
+        await _unitOfWork.SaveChangesAsync();
+        return true;
+    }
+    private async Task ValidateAsync(Item x)
+    {
+        if (x.CategoryId == Guid.Empty) throw new ValidationException("CategoryId is required.");
+        if (x.DefaultWidth < 0) throw new ValidationException("DefaultWidth cannot be negative.");
+        if (x.DefaultHeight < 0) throw new ValidationException("DefaultHeight cannot be negative.");
+        if (x.DefaultDepth < 0) throw new ValidationException("DefaultDepth cannot be negative.");
+        if (x.DefaultVolume < 0) throw new ValidationException("DefaultVolume cannot be negative.");
+        if (x.DefaultWeight < 0) throw new ValidationException("DefaultWeight cannot be negative.");
+        if (x.DefaultPrice < 0) throw new ValidationException("DefaultPrice cannot be negative.");
+        if (x.DefaultAssemblyPrice < 0) throw new ValidationException("DefaultAssemblyPrice cannot be negative.");
+        if (x.DefaultDisassemblyPrice < 0) throw new ValidationException("DefaultDisassemblyPrice cannot be negative.");
+        if (await _item.AnyAsync(y => y.Id != x.Id && y.Code == x.Code)) throw new ConflictException("Duplicate Code.");
+        if (await _itemCategory.GetByIdAsync(x.CategoryId) == null) throw new NotFoundException("Category not found.");
+        if ((!x.CanBeAssembled && x.DefaultAssemblyPrice != 0) || (!x.CanBeDisassembled && x.DefaultDisassemblyPrice != 0)) throw new ValidationException("Invalid assembly prices.");
+    }
+    private static void ValidateRequest(object request)
+    {
+        var errors = new List<ValidationResult>();
+        if (!Validator.TryValidateObject(request, new ValidationContext(request), errors, true))
+            throw new ValidationException(errors.Select(x => x.ErrorMessage ?? "Invalid value.").ToList());
+    }
+    private static string? Normalize(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+    private async Task<ItemDto> MapAsync(Item x)
+    {
+        var category = await _itemCategory.GetByIdAsync(x.CategoryId);
+        return new ItemDto
+        {
+            Id = x.Id,
+            CreatedDate = x.CreatedDate,
+            CreatedBy = x.CreatedBy,
+            UpdatedDate = x.UpdatedDate,
+            UpdatedBy = x.UpdatedBy,
+            Name = x.Name,
+            Code = x.Code,
+            CategoryId = x.CategoryId,
+            DefaultWidth = x.DefaultWidth,
+            DefaultHeight = x.DefaultHeight,
+            DefaultDepth = x.DefaultDepth,
+            DefaultVolume = x.DefaultVolume,
+            DefaultWeight = x.DefaultWeight,
+            DefaultPrice = x.DefaultPrice,
+            CanBeAssembled = x.CanBeAssembled,
+            CanBeDisassembled = x.CanBeDisassembled,
+            DefaultAssemblyPrice = x.DefaultAssemblyPrice,
+            DefaultDisassemblyPrice = x.DefaultDisassemblyPrice,
+            CategoryName = category?.Name ?? string.Empty,
+        };
+    }
+}

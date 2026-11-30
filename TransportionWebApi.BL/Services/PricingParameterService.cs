@@ -1,0 +1,142 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using System.ComponentModel.DataAnnotations;
+using TransportionWebApi.Core.Interfaces;
+using TransportionWebApi.Core.Interfaces.Repositories;
+using TransportionWebApi.Core.Exceptions;
+using TransportionWebApi.Entities.Entities;
+using TransportionWebApi.Entities.Enums;
+using TransportionWebApi.BL.Interfaces;
+using TransportionWebApi.Entities.DTOs.PricingParameter;
+using ValidationException = TransportionWebApi.Core.Exceptions.ValidationException;
+
+namespace TransportionWebApi.BL.Services;
+
+public class PricingParameterService : IPricingParameterService
+{
+    private readonly IGenericRepository<PricingParameter> _pricingParameter;
+    private readonly IGenericRepository<PriceCalculation> _priceCalculation;
+    private readonly IUnitOfWork _unitOfWork;
+    public PricingParameterService(IGenericRepository<PricingParameter> pricingParameter, IGenericRepository<PriceCalculation> priceCalculation, IUnitOfWork unitOfWork)
+    {
+        _pricingParameter = pricingParameter;
+        _priceCalculation = priceCalculation;
+        _unitOfWork = unitOfWork;
+    }
+    public async Task<PricingParameterDto?> GetByIdAsync(Guid id)
+    {
+        var entity = await _pricingParameter.GetByIdAsync(id);
+        return entity == null ? null : await MapAsync(entity);
+    }
+    public async Task<List<PricingParameterDto>> GetAllAsync(TransportType? transportType = null, TransportScope? transportScope = null, bool? isActive = null)
+    {
+        if (transportType.HasValue && !Enum.IsDefined(transportType.Value)) throw new ValidationException("Invalid transportType.");
+        if (transportScope.HasValue && !Enum.IsDefined(transportScope.Value)) throw new ValidationException("Invalid transportScope.");
+        var rows = await _pricingParameter.GetAllAsync(x => (!transportType.HasValue || x.TransportType == transportType.Value) && (!transportScope.HasValue || x.TransportScope == transportScope.Value) && (!isActive.HasValue || x.IsActive == isActive.Value));
+        var result = new List<PricingParameterDto>();
+        foreach (var row in rows.OrderBy(x => x.ValidFrom))
+            result.Add(await MapAsync(row));
+        return result;
+    }
+    public async Task<PricingParameterDto> AddAsync(CreatePricingParameterDto request)
+    {
+        ValidateRequest(request);
+        var entity = new PricingParameter();
+        var candidate = new PricingParameter
+        {
+            TransportType = request.TransportType,
+            TransportScope = request.TransportScope,
+            BaseAmount = request.BaseAmount,
+            PricePerKm = request.PricePerKm,
+            ValidFrom = request.ValidFrom,
+            ValidUntil = request.ValidUntil,
+            IsActive = request.IsActive,
+        };
+        candidate.Id = entity.Id;
+        await ValidateAsync(candidate);
+        entity.TransportType = candidate.TransportType;
+        entity.TransportScope = candidate.TransportScope;
+        entity.BaseAmount = candidate.BaseAmount;
+        entity.PricePerKm = candidate.PricePerKm;
+        entity.ValidFrom = candidate.ValidFrom;
+        entity.ValidUntil = candidate.ValidUntil;
+        entity.IsActive = candidate.IsActive;
+        await _pricingParameter.AddAsync(entity);
+        await _unitOfWork.SaveChangesAsync();
+        return await MapAsync(entity);
+    }
+    public async Task<PricingParameterDto?> UpdateAsync(Guid id, UpdatePricingParameterDto request)
+    {
+        ValidateRequest(request);
+        var entity = await _pricingParameter.GetByIdAsync(id);
+        if (entity == null) return null;
+        var candidate = new PricingParameter
+        {
+            TransportType = request.TransportType,
+            TransportScope = request.TransportScope,
+            BaseAmount = request.BaseAmount,
+            PricePerKm = request.PricePerKm,
+            ValidFrom = request.ValidFrom,
+            ValidUntil = request.ValidUntil,
+            IsActive = request.IsActive,
+        };
+        candidate.Id = entity.Id;
+        await ValidateAsync(candidate);
+        entity.TransportType = candidate.TransportType;
+        entity.TransportScope = candidate.TransportScope;
+        entity.BaseAmount = candidate.BaseAmount;
+        entity.PricePerKm = candidate.PricePerKm;
+        entity.ValidFrom = candidate.ValidFrom;
+        entity.ValidUntil = candidate.ValidUntil;
+        entity.IsActive = candidate.IsActive;
+        _pricingParameter.Update(entity);
+        await _unitOfWork.SaveChangesAsync();
+        return await MapAsync(entity);
+    }
+    public async Task<bool> DeleteAsync(Guid id)
+    {
+        var entity = await _pricingParameter.GetByIdAsync(id);
+        if (entity == null) return false;
+        if (await _priceCalculation.AnyAsync(x => x.PricingParameterId == id)) throw new ConflictException("Record is referenced by PriceCalculation.");
+        _pricingParameter.Delete(entity);
+        await _unitOfWork.SaveChangesAsync();
+        return true;
+    }
+    private async Task ValidateAsync(PricingParameter x)
+    {
+        if (!Enum.IsDefined(x.TransportType)) throw new ValidationException("Invalid TransportType.");
+        if (!Enum.IsDefined(x.TransportScope)) throw new ValidationException("Invalid TransportScope.");
+        if (x.BaseAmount < 0) throw new ValidationException("BaseAmount cannot be negative.");
+        if (x.PricePerKm < 0) throw new ValidationException("PricePerKm cannot be negative.");
+        if (x.ValidFrom == default || (x.ValidUntil.HasValue && x.ValidUntil.Value <= x.ValidFrom)) throw new ValidationException("Invalid validity interval.");
+        if (await _pricingParameter.AnyAsync(y => y.Id != x.Id && y.TransportType == x.TransportType && y.TransportScope == x.TransportScope && y.ValidFrom == x.ValidFrom)) throw new ConflictException("Duplicate validity start.");
+        if (x.IsActive && await _pricingParameter.AnyAsync(y => y.Id != x.Id && y.TransportType == x.TransportType && y.TransportScope == x.TransportScope && y.IsActive && (!x.ValidUntil.HasValue || y.ValidFrom < x.ValidUntil.Value) && (!y.ValidUntil.HasValue || x.ValidFrom < y.ValidUntil.Value))) throw new ConflictException("Overlapping active pricing intervals.");
+    }
+    private static void ValidateRequest(object request)
+    {
+        var errors = new List<ValidationResult>();
+        if (!Validator.TryValidateObject(request, new ValidationContext(request), errors, true))
+            throw new ValidationException(errors.Select(x => x.ErrorMessage ?? "Invalid value.").ToList());
+    }
+    private static string? Normalize(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+    private async Task<PricingParameterDto> MapAsync(PricingParameter x)
+    {
+        return new PricingParameterDto
+        {
+            Id = x.Id,
+            CreatedDate = x.CreatedDate,
+            CreatedBy = x.CreatedBy,
+            UpdatedDate = x.UpdatedDate,
+            UpdatedBy = x.UpdatedBy,
+            TransportType = x.TransportType,
+            TransportScope = x.TransportScope,
+            BaseAmount = x.BaseAmount,
+            PricePerKm = x.PricePerKm,
+            ValidFrom = x.ValidFrom,
+            ValidUntil = x.ValidUntil,
+            IsActive = x.IsActive,
+        };
+    }
+}

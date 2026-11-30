@@ -1,0 +1,107 @@
+using TransportionWebApi.BL.Interfaces;
+using TransportionWebApi.Core.Exceptions;
+using TransportionWebApi.Core.Interfaces;
+using TransportionWebApi.Core.Interfaces.Repositories;
+using TransportionWebApi.Entities.DTOs.TransportAssignment;
+using TransportionWebApi.Entities.Entities;
+using TransportionWebApi.Entities.Enums;
+
+namespace TransportionWebApi.BL.Services;
+
+public class TransportAssignmentService(IGenericRepository<TransportAssignment> transportAssignmentRepo, IGenericRepository<Transport> transportRepo, IGenericRepository<Company> companyRepo, IGenericRepository<CompanyAddress> companyAddressRepo, IUnitOfWork unitOfWork) : ITransportAssignmentService
+{
+    private async Task Parent(Guid id, bool edit = false)
+    {
+        var t = await transportRepo.GetByIdAsync(id) ?? throw new NotFoundException("Transport not found.");
+        if (edit && t.Status is TransportStatus.Completed or TransportStatus.Cancelled) throw new ConflictException("Transport is closed.");
+    }
+    public async Task<TransportAssignmentDto?> GetByIdAsync(Guid id)
+    {
+        var x = await transportAssignmentRepo.GetByIdAsync(id);
+        return x == null ? null : await Map(x);
+    }
+    public async Task<List<TransportAssignmentDto>> GetAllAsync(Guid transportId)
+    {
+        await Parent(transportId);
+        var result = new List<TransportAssignmentDto>();
+        foreach (var x in (await transportAssignmentRepo.GetAllAsync(x => x.TransportId == transportId)).OrderByDescending(x => x.AssignedDate)) result.Add(await Map(x));
+        return result;
+    }
+    public async Task<TransportAssignmentDto?> GetCurrentAsync(Guid transportId)
+    {
+        await Parent(transportId);
+        var x = await transportAssignmentRepo.GetAsync(x => x.TransportId == transportId && x.IsCurrent);
+        return x == null ? null : await Map(x);
+    }
+    public async Task<TransportAssignmentDto> AddAsync(CreateTransportAssignmentDto request)
+    {
+        await Parent(request.TransportId, true);
+        var company = await companyRepo.GetByIdAsync(request.CompanyId) ?? throw new NotFoundException("Company not found.");
+        var address = await companyAddressRepo.GetByIdAsync(request.CompanyAddressId) ?? throw new NotFoundException("Company address not found.");
+        if (address.CompanyId != company.Id) throw new ValidationException("Address does not belong to company.");
+        if (request.Description?.Length > 2000 || request.ChangeReason?.Length > 1000) throw new ValidationException("Text is too long.");
+        await unitOfWork.BeginTransactionAsync();
+        TransportAssignment x;
+        try
+        {
+            var old = await transportAssignmentRepo.GetAsync(x => x.TransportId == request.TransportId && x.IsCurrent);
+            if (old != null)
+            {
+                if (old.CompanyId == request.CompanyId && old.CompanyAddressId == request.CompanyAddressId) throw new ConflictException("Company address is already assigned.");
+                if (string.IsNullOrWhiteSpace(request.ChangeReason)) throw new ValidationException("Change reason is required.");
+                old.IsCurrent = false;
+                old.UnassignedDate = DateTime.UtcNow;
+                transportAssignmentRepo.Update(old);
+                await unitOfWork.SaveChangesAsync();
+            }
+            x = new TransportAssignment { TransportId = request.TransportId, CompanyId = request.CompanyId, CompanyAddressId = request.CompanyAddressId, Description = request.Description, ChangeReason = request.ChangeReason, IsCurrent = true, AssignedDate = DateTime.UtcNow, Status = TransportAssignmentStatus.Assigned };
+            await transportAssignmentRepo.AddAsync(x);
+            await unitOfWork.SaveChangesAsync();
+            await unitOfWork.CommitTransactionAsync();
+        }
+        catch { await unitOfWork.RollbackTransactionAsync(); throw; }
+        return await Map(x);
+    }
+    public async Task<TransportAssignmentDto?> UpdateStatusAsync(Guid id, UpdateTransportAssignmentStatusDto request)
+    {
+        var x = await transportAssignmentRepo.GetByIdAsync(id);
+        if (x == null) return null;
+        await Parent(x.TransportId, true);
+        if (!Enum.IsDefined(request.Status) || request.Description?.Length > 2000) throw new ValidationException("Invalid status or description.");
+        if (!x.IsCurrent) throw new ConflictException("Assignment is historical.");
+        if (x.Status != request.Status)
+        {
+            if (!(x.Status == TransportAssignmentStatus.Assigned && request.Status != TransportAssignmentStatus.Assigned) && !(x.Status == TransportAssignmentStatus.Accepted && request.Status == TransportAssignmentStatus.Cancelled)) throw new ConflictException("Invalid assignment status transition.");
+            x.Status = request.Status;
+            x.ResponseDate = DateTime.UtcNow;
+            if (x.Status is TransportAssignmentStatus.Rejected or TransportAssignmentStatus.Cancelled) { x.IsCurrent = false; x.UnassignedDate = DateTime.UtcNow; }
+        }
+        x.Description = request.Description;
+        transportAssignmentRepo.Update(x);
+        await unitOfWork.SaveChangesAsync();
+        return await Map(x);
+    }
+    private async Task<TransportAssignmentDto> Map(TransportAssignment x)
+    {
+        var company = await companyRepo.GetByIdAsync(x.CompanyId);
+        return new TransportAssignmentDto
+        {
+            Id = x.Id,
+            CreatedDate = x.CreatedDate,
+            CreatedBy = x.CreatedBy,
+            UpdatedDate = x.UpdatedDate,
+            UpdatedBy = x.UpdatedBy,
+            TransportId = x.TransportId,
+            CompanyId = x.CompanyId,
+            CompanyAddressId = x.CompanyAddressId,
+            Status = x.Status,
+            AssignedDate = x.AssignedDate,
+            ResponseDate = x.ResponseDate,
+            Description = x.Description,
+            IsCurrent = x.IsCurrent,
+            ChangeReason = x.ChangeReason,
+            UnassignedDate = x.UnassignedDate,
+            CompanyName = company?.Name ?? string.Empty,
+        };
+    }
+}

@@ -1,0 +1,81 @@
+using Microsoft.AspNetCore.Mvc;
+using TransportionWebApi.BL.Interfaces;
+using TransportionWebApi.Core.Exceptions;
+using TransportionWebApi.Core.Responses;
+using TransportionWebApi.Entities.DTOs.Transport;
+using TransportionWebApi.Entities.Enums;
+
+namespace TransportionWebApi.API.Controllers
+{
+    [ApiController]
+    [Route("api/[controller]")]
+    public class TransportsController : ControllerBase
+    {
+        private readonly ITransportService _service;
+
+        public TransportsController(ITransportService service)
+        {
+            _service = service;
+        }
+
+        [HttpGet("{id:guid}")]
+        public async Task<IActionResult> GetById(Guid id)
+        {
+            var result = await _service.GetByIdAsync(id);
+            if (result == null)
+                throw new NotFoundException("Transport not found.");
+            return Ok(ApiResponse<TransportDto>.Ok(result));
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> GetAll([FromQuery] Guid? customerId = null, [FromQuery] TransportStatus? status = null, [FromQuery] string? search = null)
+        {
+            var result = await _service.GetAllAsync(customerId, status, search);
+            return Ok(ApiResponse<List<TransportDto>>.Ok(result));
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Create([FromBody] CreateTransportDto request)
+        {
+            var result = await _service.AddAsync(request);
+            return CreatedAtAction(nameof(GetById), new { id = result.Id },
+                ApiResponse<TransportDto>.Ok(result, "Transport created successfully."));
+        }
+
+        [HttpPut("{id:guid}")]
+        public async Task<IActionResult> Update(Guid id, [FromBody] UpdateTransportDto request)
+        {
+            var result = await _service.UpdateAsync(id, request);
+            if (result == null)
+                throw new NotFoundException("Transport not found.");
+            return Ok(ApiResponse<TransportDto>.Ok(result, "Transport updated successfully."));
+        }
+
+        [HttpPut("{id:guid}/status")]
+        public async Task<IActionResult> UpdateStatus(Guid id, [FromBody] UpdateTransportStatusDto request)
+        {
+            var result = await _service.UpdateStatusAsync(id, request);
+            if (result == null)
+                throw new NotFoundException("Transport not found.");
+            return Ok(ApiResponse<TransportDto>.Ok(result, "Transport updated successfully."));
+        }
+
+        [HttpPut("{id:guid}/actual-dates")]
+        public async Task<IActionResult> UpdateActualDates(Guid id, [FromBody] UpdateTransportActualDatesDto request)
+        {
+            var result = await _service.UpdateActualDatesAsync(id, request);
+            if (result == null)
+                throw new NotFoundException("Transport not found.");
+            return Ok(ApiResponse<TransportDto>.Ok(result, "Transport updated successfully."));
+        }
+
+        [HttpDelete("{id:guid}")]
+        public async Task<IActionResult> Delete(Guid id)
+        {
+            var result = await _service.DeleteAsync(id);
+            if (!result)
+                throw new NotFoundException("Transport not found.");
+            return Ok(ApiResponse<bool>.Ok(true, "Transport deleted successfully."));
+        }
+    }
+}

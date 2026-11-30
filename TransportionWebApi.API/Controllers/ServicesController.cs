@@ -1,0 +1,63 @@
+using Microsoft.AspNetCore.Mvc;
+using TransportionWebApi.BL.Interfaces;
+using TransportionWebApi.Core.Exceptions;
+using TransportionWebApi.Core.Responses;
+using TransportionWebApi.Entities.DTOs.Service;
+using TransportionWebApi.Entities.Enums;
+
+namespace TransportionWebApi.API.Controllers
+{
+    [ApiController]
+    [Route("api/[controller]")]
+    public class ServicesController : ControllerBase
+    {
+        private readonly IServiceService _service;
+
+        public ServicesController(IServiceService service)
+        {
+            _service = service;
+        }
+
+        [HttpGet("{id:guid}")]
+        public async Task<IActionResult> GetById(Guid id)
+        {
+            var result = await _service.GetByIdAsync(id);
+            if (result == null)
+                throw new NotFoundException("Service not found.");
+            return Ok(ApiResponse<ServiceDto>.Ok(result));
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> GetAll([FromQuery] string? search = null)
+        {
+            var result = await _service.GetAllAsync(search);
+            return Ok(ApiResponse<List<ServiceDto>>.Ok(result));
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Create([FromBody] CreateServiceDto request)
+        {
+            var result = await _service.AddAsync(request);
+            return CreatedAtAction(nameof(GetById), new { id = result.Id },
+                ApiResponse<ServiceDto>.Ok(result, "Service created successfully."));
+        }
+
+        [HttpPut("{id:guid}")]
+        public async Task<IActionResult> Update(Guid id, [FromBody] UpdateServiceDto request)
+        {
+            var result = await _service.UpdateAsync(id, request);
+            if (result == null)
+                throw new NotFoundException("Service not found.");
+            return Ok(ApiResponse<ServiceDto>.Ok(result, "Service updated successfully."));
+        }
+
+        [HttpDelete("{id:guid}")]
+        public async Task<IActionResult> Delete(Guid id)
+        {
+            var result = await _service.DeleteAsync(id);
+            if (!result)
+                throw new NotFoundException("Service not found.");
+            return Ok(ApiResponse<bool>.Ok(true, "Service deleted successfully."));
+        }
+    }
+}

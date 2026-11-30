@@ -33,7 +33,36 @@ builder.Services.AddScoped(
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddScoped<IRoleService, RoleService>();
 builder.Services.AddScoped<IPersonnelService, PersonnelService>();
+builder.Services.AddScoped<ICountryService, CountryService>();
+builder.Services.AddScoped<ICityService, CityService>();
+builder.Services.AddScoped<IPostalCodeService, PostalCodeService>();
+builder.Services.AddScoped<ICustomerService, CustomerService>();
+// Customer & Company
+builder.Services.AddScoped<ICustomerAddressService, CustomerAddressService>();
+builder.Services.AddScoped<ICompanyService, CompanyService>();
+builder.Services.AddScoped<ICompanyAddressService, CompanyAddressService>();
 
+// Catalog
+builder.Services.AddScoped<IItemCategoryService, ItemCategoryService>();
+builder.Services.AddScoped<IItemService, ItemService>();
+builder.Services.AddScoped<IProductService, ProductService>();
+builder.Services.AddScoped<IServiceService, ServiceService>();
+
+// Pricing Parameters
+builder.Services.AddScoped<IPricingParameterService, PricingParameterService>();
+builder.Services.AddScoped<IAddressPricingParameterService, AddressPricingParameterService>();
+
+// Transport
+builder.Services.AddScoped<ITransportService, TransportService>();
+builder.Services.AddScoped<ITransportAddressService, TransportAddressService>();
+builder.Services.AddScoped<ITransportItemService, TransportItemService>();
+builder.Services.AddScoped<ITransportAssignmentService, TransportAssignmentService>();
+builder.Services.AddScoped<ITransportCartItemService, TransportCartItemService>();
+
+// Price Calculation & Offer
+builder.Services.AddScoped<IPriceCalculationService, PriceCalculationService>();
+builder.Services.AddScoped<ITransportOfferHistoryService, TransportOfferHistoryService>();
+builder.Services.AddScoped<IDistanceService, UnavailableDistanceService>();
 // Business Layer Dependency Injection
 //builder.Services.AddScoped<ICustomerService, CustomerService>();
 
