@@ -1,0 +1,38 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Folder Include="DTOs\Country\" />
+    <Folder Include="DTOs\City\" />
+    <Folder Include="DTOs\Customer\" />
+    <Folder Include="DTOs\CustomerAddress\" />
+    <Folder Include="DTOs\Company\" />
+    <Folder Include="DTOs\CompanyAddress\" />
+    <Folder Include="DTOs\ItemCategory\" />
+    <Folder Include="DTOs\Item\" />
+    <Folder Include="DTOs\AddressPricingParameter\" />
+    <Folder Include="DTOs\TransportOfferHistory\" />
+    <Folder Include="DTOs\PriceCalculation\" />
+    <Folder Include="DTOs\TransportCartItem\" />
+    <Folder Include="DTOs\TransportAssignment\" />
+    <Folder Include="DTOs\TransportItem\" />
+    <Folder Include="DTOs\TransportAddress\" />
+    <Folder Include="DTOs\Transport\" />
+    <Folder Include="DTOs\PricingParameter\" />
+    <Folder Include="DTOs\Service\" />
+    <Folder Include="DTOs\Product\" />
+    <Folder Include="DTOs\PostalCode\" />
+    <Folder Include="Responses\" />
+    <Folder Include="Requests\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\TransportionWebApi.Core\TransportionWebApi.Core.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="TransportionWebApi.API/TransportionWebApi.API.csproj" />
+  <Project Path="TransportionWebApi.BL/TransportionWebApi.BL.csproj" />
+  <Project Path="TransportionWebApi.Core/TransportionWebApi.Core.csproj" />
+  <Project Path="TransportionWebApi.DAL/TransportionWebApi.DAL.csproj" />
+  <Project Path="TransportionWebApi.Entities/TransportionWebApi.Entities.csproj" />
+</Solution>

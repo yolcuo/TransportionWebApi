@@ -1,0 +1,59 @@
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using TransportionWebApi.Entities.Entities;
+
+namespace TransportionWebApi.DAL.Configurations
+{
+    public class PersonnelConfiguration
+        : BaseEntityConfiguration<Personnel>
+    {
+        public override void Configure(EntityTypeBuilder<Personnel> builder)
+        {
+            base.Configure(builder);
+
+            builder.ToTable("Personnels");
+
+            builder.Property(x => x.FirstName)
+                .IsRequired()
+                .HasMaxLength(100);
+
+            builder.Property(x => x.LastName)
+                .IsRequired()
+                .HasMaxLength(100);
+
+            builder.Property(x => x.GovernmentId)
+                .HasMaxLength(50);
+
+            builder.Property(x => x.PassportNo)
+                .HasMaxLength(50);
+
+            builder.Property(x => x.DialCode)
+                .HasMaxLength(10);
+
+            builder.Property(x => x.Telephone)
+                .HasMaxLength(30);
+
+            builder.Property(x => x.Mail)
+                .HasMaxLength(254);
+
+            builder.Property(x => x.Title)
+                .HasMaxLength(100);
+
+            builder.Property(x => x.Gender)
+                .HasConversion<int>()
+                .IsRequired(false);
+
+            builder.Property(x => x.BirthDay)
+                .HasColumnType("date");
+
+            builder.Property(x => x.RoleId)
+                .IsRequired();
+
+            // Relationships
+            builder.HasOne(x => x.Role)
+                .WithMany()
+                .HasForeignKey(x => x.RoleId)
+                .OnDelete(DeleteBehavior.Restrict);
+        }
+    }
+}

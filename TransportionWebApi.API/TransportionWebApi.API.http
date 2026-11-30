@@ -1,0 +1,6 @@
+@TransportionWebApi.API_HostAddress = http://localhost:5002
+
+GET {{TransportionWebApi.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
