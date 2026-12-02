@@ -20,7 +20,7 @@ namespace TransportionWebApi.Entities.DTOs.Service
         [Required]
         public ServicePricingType PricingType { get; set; }
 
-        [Range(typeof(decimal), "0", "999999999999.99")]
+        [Range(typeof(decimal), "0", "999999999999.99", ParseLimitsInInvariantCulture = true, ConvertValueInInvariantCulture = true)]
         public decimal UnitPrice { get; set; }
 
     }

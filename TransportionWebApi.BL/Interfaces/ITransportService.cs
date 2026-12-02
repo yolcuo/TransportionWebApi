@@ -21,5 +21,8 @@ namespace TransportionWebApi.BL.Interfaces
         Task<TransportDto?> UpdateActualDatesAsync(Guid id, UpdateTransportActualDatesDto request);
 
         Task<bool> DeleteAsync(Guid id);
+        Task<TransportDto?> UpdateDistancesAsync(
+    Guid id,
+    UpdateTransportDistanceDto request);
     }
 }

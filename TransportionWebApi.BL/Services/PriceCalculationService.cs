@@ -22,9 +22,30 @@ private readonly IGenericRepository<AddressPricingParameter> addressTariffs;
 private readonly IGenericRepository<TransportItem> items;
 private readonly IGenericRepository<TransportCartItem> cart;
 private readonly IUnitOfWork uow;
-private readonly IDistanceService distance;
-public PriceCalculationService(IGenericRepository<PriceCalculation> repo, IGenericRepository<Transport> transports, IGenericRepository<TransportAssignment> assignments, IGenericRepository<CompanyAddress> companies, IGenericRepository<TransportAddress> addresses, IGenericRepository<PricingParameter> tariffs, IGenericRepository<AddressPricingParameter> addressTariffs, IGenericRepository<TransportItem> items, IGenericRepository<TransportCartItem> cart, IUnitOfWork uow, IDistanceService distance) { this.repo = repo; this.transports = transports; this.assignments = assignments; this.companies = companies; this.addresses = addresses; this.tariffs = tariffs; this.addressTariffs = addressTariffs; this.items = items; this.cart = cart; this.uow = uow; this.distance = distance; }
-private static PriceCalculationDto Map(PriceCalculation x) => new() { Id = x.Id, CreatedDate = x.CreatedDate, CreatedBy = x.CreatedBy, UpdatedDate = x.UpdatedDate, UpdatedBy = x.UpdatedBy, TransportId = x.TransportId, CompanyId = x.CompanyId, CompanyAddressId = x.CompanyAddressId, PricingParameterId = x.PricingParameterId, CompanyPickupDistanceKm = x.CompanyPickupDistanceKm, PickupDeliveryDistanceKm = x.PickupDeliveryDistanceKm, TotalDistanceKm = x.TotalDistanceKm, BaseAmount = x.BaseAmount, PricePerKm = x.PricePerKm, DistanceAmount = x.DistanceAmount, PickupAddressAmount = x.PickupAddressAmount, DeliveryAddressAmount = x.DeliveryAddressAmount, TransportItemsAmount = x.TransportItemsAmount, AssemblyAmount = x.AssemblyAmount, DisassemblyAmount = x.DisassemblyAmount, ProductsAmount = x.ProductsAmount, ServicesAmount = x.ServicesAmount, AdditionalFeesAmount = x.AdditionalFeesAmount, TotalAmount = x.TotalAmount, CalculationVersion = x.CalculationVersion, IsCurrent = x.IsCurrent, AddressPricingParameterId = x.AddressPricingParameterId };
+    public PriceCalculationService(
+        IGenericRepository<PriceCalculation> repo,
+        IGenericRepository<Transport> transports,
+        IGenericRepository<TransportAssignment> assignments,
+        IGenericRepository<CompanyAddress> companies,
+        IGenericRepository<TransportAddress> addresses,
+        IGenericRepository<PricingParameter> tariffs,
+        IGenericRepository<AddressPricingParameter> addressTariffs,
+        IGenericRepository<TransportItem> items,
+        IGenericRepository<TransportCartItem> cart,
+        IUnitOfWork uow)
+    {
+        this.repo = repo;
+        this.transports = transports;
+        this.assignments = assignments;
+        this.companies = companies;
+        this.addresses = addresses;
+        this.tariffs = tariffs;
+        this.addressTariffs = addressTariffs;
+        this.items = items;
+        this.cart = cart;
+        this.uow = uow;
+    }
+    private static PriceCalculationDto Map(PriceCalculation x) => new() { Id = x.Id, CreatedDate = x.CreatedDate, CreatedBy = x.CreatedBy, UpdatedDate = x.UpdatedDate, UpdatedBy = x.UpdatedBy, TransportId = x.TransportId, CompanyId = x.CompanyId, CompanyAddressId = x.CompanyAddressId, PricingParameterId = x.PricingParameterId, CompanyPickupDistanceKm = x.CompanyPickupDistanceKm, PickupDeliveryDistanceKm = x.PickupDeliveryDistanceKm, TotalDistanceKm = x.TotalDistanceKm, BaseAmount = x.BaseAmount, PricePerKm = x.PricePerKm, DistanceAmount = x.DistanceAmount, PickupAddressAmount = x.PickupAddressAmount, DeliveryAddressAmount = x.DeliveryAddressAmount, TransportItemsAmount = x.TransportItemsAmount, AssemblyAmount = x.AssemblyAmount, DisassemblyAmount = x.DisassemblyAmount, ProductsAmount = x.ProductsAmount, ServicesAmount = x.ServicesAmount, AdditionalFeesAmount = x.AdditionalFeesAmount, TotalAmount = x.TotalAmount, CalculationVersion = x.CalculationVersion, IsCurrent = x.IsCurrent, AddressPricingParameterId = x.AddressPricingParameterId };
 public async Task<PriceCalculationDto?> GetByIdAsync(Guid id) { var x = await repo.GetByIdAsync(id); return x == null ? null : Map(x); }
 public async Task<List<PriceCalculationDto>> GetAllAsync(Guid transportId) => (await repo.GetAllAsync(x => x.TransportId == transportId)).OrderByDescending(x=>x.CreatedDate).Select(Map).ToList();
 
@@ -35,7 +56,7 @@ private static decimal AddressAmount(TransportAddress a, AddressPricingParameter
  if(!a.FloorNumber.HasValue || !a.HasElevator.HasValue || (a.HasElevator==true && !a.IsElevatorSuitable.HasValue) || !a.WalkingDistance.HasValue || !a.HasParkingArea.HasValue || !a.RequiresParkingPermit.HasValue || !a.RequiresExternalLift.HasValue || !a.RequiresStreetClosure.HasValue || (a.RequiresStreetClosure==true && !a.StreetClosurePermitBy.HasValue)) throw new ValidationException("Complete address pricing information first.");
  return Money((a.HasElevator==false || a.IsElevatorSuitable==false ? Math.Abs((decimal)a.FloorNumber.Value)*p.FloorPricePerFloor:0) + a.WalkingDistance.Value*p.WalkingPricePerMeter + (a.HasParkingArea==false?p.NoParkingAreaFee:0) + (a.RequiresParkingPermit==true?p.ParkingPermitFee:0) + (a.RequiresExternalLift==true?p.ExternalLiftFee:0) + (a.RequiresStreetClosure==true?p.StreetClosureFee:0) + (a.RequiresStreetClosure==true && a.StreetClosurePermitBy==PermitResponsible.Company?p.StreetClosurePermitFee:0));
 }
-private async Task<decimal> Km(decimal? a,decimal? b,decimal? c,decimal? d) { if(!a.HasValue||!b.HasValue||!c.HasValue||!d.HasValue)throw new ValidationException("Coordinates required."); var k=await distance.GetDistanceKmAsync(a.Value,b.Value,c.Value,d.Value); if(k<0)throw new BusinessException("Invalid route distance."); return Math.Round(k,4,MidpointRounding.AwayFromZero); }
+
 public async Task<PriceCalculationDto> CalculateAsync(CalculatePriceDto request)
 {
  var t=await transports.GetByIdAsync(request.TransportId)??throw new NotFoundException("Transport not found.");
@@ -49,8 +70,29 @@ public async Task<PriceCalculationDto> CalculateAsync(CalculatePriceDto request)
  var aps=await addressTariffs.GetAllAsync(x=>x.IsActive && x.ValidFrom<=date && (!x.ValidUntil.HasValue||date<x.ValidUntil.Value));
  if(ps.Count!=1||aps.Count!=1)throw new ConflictException("Exactly one valid tariff of each type is required.");
  var p=ps[0]; var ap=aps[0];
- var k1=await Km(company.Latitude,company.Longitude,pickup.Latitude,pickup.Longitude); var k2=await Km(pickup.Latitude,pickup.Longitude,delivery.Latitude,delivery.Longitude);
- await uow.BeginTransactionAsync();
+        if (!t.CompanyPickupDistanceKm.HasValue)
+        {
+            throw new ValidationException(
+                "Company to pickup distance must be entered.");
+        }
+
+        if (!t.PickupDeliveryDistanceKm.HasValue)
+        {
+            throw new ValidationException(
+                "Pickup to delivery distance must be entered.");
+        }
+
+        var k1 = t.CompanyPickupDistanceKm.Value;
+
+        var k2 = t.PickupDeliveryDistanceKm.Value;
+
+        if (k1 < 0 || k2 < 0 ||
+            k1 > 999999 || k2 > 999999)
+        {
+            throw new ValidationException(
+                "Invalid transport distances.");
+        }
+        await uow.BeginTransactionAsync();
  try {
  var lines=await items.GetAllAsync(x=>x.TransportId==t.Id); var basket=await cart.GetAllAsync(x=>x.TransportId==t.Id); var history=await repo.GetAllAsync(x=>x.TransportId==t.Id);
  var x=new PriceCalculation { TransportId=t.Id, CompanyId=a.CompanyId, CompanyAddressId=a.CompanyAddressId, PricingParameterId=p.Id, AddressPricingParameterId=ap.Id, CompanyPickupDistanceKm=k1, PickupDeliveryDistanceKm=k2, TotalDistanceKm=k1+k2, BaseAmount=p.BaseAmount, PricePerKm=p.PricePerKm, DistanceAmount=Money((k1+k2)*p.PricePerKm), PickupAddressAmount=AddressAmount(pickup,ap), DeliveryAddressAmount=AddressAmount(delivery,ap), TransportItemsAmount=lines.Sum(i=>i.CalculatedAmount), AssemblyAmount=lines.Sum(i=>i.AssemblyAmount), DisassemblyAmount=lines.Sum(i=>i.DisassemblyAmount), ProductsAmount=basket.Where(i=>i.ItemType==CartItemType.Product).Sum(i=>i.TotalAmount), ServicesAmount=basket.Where(i=>i.ItemType==CartItemType.Service).Sum(i=>i.TotalAmount), AdditionalFeesAmount=basket.Where(i=>i.ItemType==CartItemType.AdditionalFee).Sum(i=>i.TotalAmount), CalculationVersion=history.Select(i=>i.CalculationVersion).DefaultIfEmpty(0).Max()+1, IsCurrent=true };

@@ -1157,6 +1157,10 @@ namespace TransportionWebApi.DAL.Migrations
                         .HasMaxLength(1000)
                         .HasColumnType("nvarchar(1000)");
 
+                    b.Property<decimal?>("CompanyPickupDistanceKm")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
+
                     b.Property<Guid>("CreatedBy")
                         .HasColumnType("uniqueidentifier");
 
@@ -1196,6 +1200,10 @@ namespace TransportionWebApi.DAL.Migrations
                     b.Property<decimal?>("OfferedAmount")
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("PickupDeliveryDistanceKm")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
 
                     b.Property<int>("SourceChannel")
                         .HasColumnType("int");

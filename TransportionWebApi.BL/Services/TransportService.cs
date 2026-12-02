@@ -25,7 +25,10 @@ private readonly IGenericRepository<PriceCalculation> calculations;
 private readonly IGenericRepository<TransportOfferHistory> offers;
 private readonly IUnitOfWork uow;
 public TransportService(IGenericRepository<Transport> repo, IGenericRepository<Customer> customers, IGenericRepository<Personnel> personnels, IGenericRepository<Company> companies, IGenericRepository<CompanyAddress> companyAddresses, IGenericRepository<TransportAssignment> assignments, IGenericRepository<TransportAddress> addresses, IGenericRepository<TransportItem> items, IGenericRepository<TransportCartItem> cart, IGenericRepository<PriceCalculation> calculations, IGenericRepository<TransportOfferHistory> offers, IUnitOfWork uow) { this.repo = repo; this.customers = customers; this.personnels = personnels; this.companies = companies; this.companyAddresses = companyAddresses; this.assignments = assignments; this.addresses = addresses; this.items = items; this.cart = cart; this.calculations = calculations; this.offers = offers; this.uow = uow; }
-private static TransportDto Map(Transport x) => new() { Id = x.Id, CreatedDate = x.CreatedDate, CreatedBy = x.CreatedBy, UpdatedDate = x.UpdatedDate, UpdatedBy = x.UpdatedBy, CustomerId = x.CustomerId, TransportNumber = x.TransportNumber, TransportType = x.TransportType, TransportScope = x.TransportScope, Status = x.Status, Description = x.Description, InternalNote = x.InternalNote, SourceChannel = x.SourceChannel, EstimatedTotalVolume = x.EstimatedTotalVolume, EstimatedTotalWeight = x.EstimatedTotalWeight, AssignedUserId = x.AssignedUserId, TargetPickupDate = x.TargetPickupDate, TargetDeliveryDate = x.TargetDeliveryDate, ActualPickupDate = x.ActualPickupDate, ActualDeliveryDate = x.ActualDeliveryDate, CalculatedAmount = x.CalculatedAmount, OfferedAmount = x.OfferedAmount, CancelledReason = x.CancelledReason, CancelledReasonDetail = x.CancelledReasonDetail };
+private static TransportDto Map(Transport x) => new() { Id = x.Id, CreatedDate = x.CreatedDate, CreatedBy = x.CreatedBy, UpdatedDate = x.UpdatedDate, UpdatedBy = x.UpdatedBy, CustomerId = x.CustomerId, TransportNumber = x.TransportNumber, TransportType = x.TransportType, TransportScope = x.TransportScope, Status = x.Status, Description = x.Description, InternalNote = x.InternalNote, SourceChannel = x.SourceChannel, EstimatedTotalVolume = x.EstimatedTotalVolume, EstimatedTotalWeight = x.EstimatedTotalWeight, AssignedUserId = x.AssignedUserId, TargetPickupDate = x.TargetPickupDate, TargetDeliveryDate = x.TargetDeliveryDate, ActualPickupDate = x.ActualPickupDate, ActualDeliveryDate = x.ActualDeliveryDate, CalculatedAmount = x.CalculatedAmount, OfferedAmount = x.OfferedAmount,
+    CompanyPickupDistanceKm = x.CompanyPickupDistanceKm,
+    PickupDeliveryDistanceKm = x.PickupDeliveryDistanceKm,
+    CancelledReason = x.CancelledReason, CancelledReasonDetail = x.CancelledReasonDetail };
 
 private async Task<TransportDto> MapAsync(Transport x) {
  var dto=Map(x);var c=await customers.GetByIdAsync(x.CustomerId); if(c!=null)dto.CustomerDisplayName=c.CustomerType==CustomerType.Corporate?c.CompanyName??string.Empty:$"{c.FirstName} {c.LastName}".Trim();
@@ -53,5 +56,49 @@ public async Task<TransportDto?> UpdateStatusAsync(Guid id,UpdateTransportStatus
  x.Status=request.Status;repo.Update(x);await uow.SaveChangesAsync();return await MapAsync(x);}
 public async Task<TransportDto?> UpdateActualDatesAsync(Guid id,UpdateTransportActualDatesDto request){var x=await repo.GetByIdAsync(id);if(x==null)return null;Open(x);if(request.ActualDeliveryDate.HasValue&&(!request.ActualPickupDate.HasValue||request.ActualDeliveryDate.Value<request.ActualPickupDate.Value))throw new ValidationException("Invalid actual dates.");if(request.ActualPickupDate>DateTime.UtcNow||request.ActualDeliveryDate>DateTime.UtcNow)throw new ValidationException("Actual dates cannot be in the future.");x.ActualPickupDate=request.ActualPickupDate;x.ActualDeliveryDate=request.ActualDeliveryDate;repo.Update(x);await uow.SaveChangesAsync();return await MapAsync(x);}
 public async Task<bool> DeleteAsync(Guid id){var x=await repo.GetByIdAsync(id);if(x==null)return false;if(x.Status!=TransportStatus.New)throw new ConflictException("Only new transports can be deleted.");if(await calculations.AnyAsync(i=>i.TransportId==id)||await offers.AnyAsync(i=>i.TransportId==id))throw new ConflictException("Pricing history exists.");if(await addresses.AnyAsync(i=>i.TransportId==id)||await items.AnyAsync(i=>i.TransportId==id)||await cart.AnyAsync(i=>i.TransportId==id))throw new ConflictException("Remove transport details first.");var rows=await assignments.GetAllAsync(i=>i.TransportId==id);if(rows.Count>1||rows.Any(i=>i.Status!=TransportAssignmentStatus.Assigned))throw new ConflictException("Assignment history exists.");foreach(var a in rows)assignments.Delete(a);repo.Delete(x);await uow.SaveChangesAsync();return true;}
+
+    public async Task<TransportDto?> UpdateDistancesAsync(
+    Guid id,
+    UpdateTransportDistanceDto request)
+    {
+        var x = await repo.GetByIdAsync(id);
+
+        if (x == null)
+            return null;
+
+        Open(x);
+
+        if (!request.CompanyPickupDistanceKm.HasValue ||
+            !request.PickupDeliveryDistanceKm.HasValue)
+        {
+            throw new ValidationException(
+                "Both distances must be provided.");
+        }
+
+        if (request.CompanyPickupDistanceKm.Value < 0 ||
+            request.PickupDeliveryDistanceKm.Value < 0 ||
+            request.CompanyPickupDistanceKm.Value > 999999 ||
+            request.PickupDeliveryDistanceKm.Value > 999999)
+        {
+            throw new ValidationException(
+                "Distances must be between 0 and 999999 km.");
+        }
+
+        x.CompanyPickupDistanceKm = Math.Round(
+            request.CompanyPickupDistanceKm.Value,
+            4,
+            MidpointRounding.AwayFromZero);
+
+        x.PickupDeliveryDistanceKm = Math.Round(
+            request.PickupDeliveryDistanceKm.Value,
+            4,
+            MidpointRounding.AwayFromZero);
+
+        repo.Update(x);
+
+        await uow.SaveChangesAsync();
+
+        return await MapAsync(x);
+    }
 
 }

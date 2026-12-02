@@ -71,7 +71,13 @@ public class TransportAddressService(IGenericRepository<TransportAddress> transp
         };
         await Validate(x);
         await transportAddressRepo.AddAsync(x);
+
+        await ResetDistancesAsync(
+            x.TransportId,
+            x.AddressRole);
+
         await unitOfWork.SaveChangesAsync();
+
         return await Map(x);
     }
     public async Task<TransportAddressDto?> UpdateAsync(Guid id, UpdateTransportAddressDto request)
@@ -79,6 +85,14 @@ public class TransportAddressService(IGenericRepository<TransportAddress> transp
         var x = await transportAddressRepo.GetByIdAsync(id);
         if (x == null) return null;
         await Parent(x.TransportId, true);
+        var isLocationChanged =
+    x.CountryId != request.CountryId ||
+    x.CityId != request.CityId ||
+    x.PostalCodeId != request.PostalCodeId ||
+    x.Street != request.Street ||
+    x.HouseNumber != request.HouseNumber ||
+    x.Latitude != request.Latitude ||
+    x.Longitude != request.Longitude;
         x.AddressType = request.AddressType;
         x.CountryId = request.CountryId;
         x.CityId = request.CityId;
@@ -98,17 +112,37 @@ public class TransportAddressService(IGenericRepository<TransportAddress> transp
         x.Latitude = request.Latitude;
         x.Longitude = request.Longitude;
         await Validate(x);
+
         transportAddressRepo.Update(x);
+
+        if (isLocationChanged)
+        {
+            await ResetDistancesAsync(
+                x.TransportId,
+                x.AddressRole);
+        }
+
         await unitOfWork.SaveChangesAsync();
+
         return await Map(x);
     }
     public async Task<bool> DeleteAsync(Guid id)
     {
         var x = await transportAddressRepo.GetByIdAsync(id);
-        if (x == null) return false;
+
+        if (x == null)
+            return false;
+
         await Parent(x.TransportId, true);
+
         transportAddressRepo.Delete(x);
+
+        await ResetDistancesAsync(
+            x.TransportId,
+            x.AddressRole);
+
         await unitOfWork.SaveChangesAsync();
+
         return true;
     }
     private async Task<TransportAddressDto> Map(TransportAddress x)
@@ -148,5 +182,27 @@ public class TransportAddressService(IGenericRepository<TransportAddress> transp
             CityName = city?.CityName ?? string.Empty,
             PostalCode = postal?.Code ?? string.Empty,
         };
+    }
+    private async Task ResetDistancesAsync(
+     Guid transportId,
+     AddressRole addressRole)
+    {
+        var transport =
+            await transportRepo.GetByIdAsync(transportId);
+
+        if (transport == null)
+            return;
+
+        if (addressRole == AddressRole.Pickup)
+        {
+            transport.CompanyPickupDistanceKm = null;
+            transport.PickupDeliveryDistanceKm = null;
+        }
+        else if (addressRole == AddressRole.Delivery)
+        {
+            transport.PickupDeliveryDistanceKm = null;
+        }
+
+        transportRepo.Update(transport);
     }
 }

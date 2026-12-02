@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TransportionWebApi.API.Middlewares;
 using TransportionWebApi.BL.Interfaces;
+using TransportionWebApi.BL.Options;
 using TransportionWebApi.BL.Services;
 using TransportionWebApi.Core.Interfaces;
 using TransportionWebApi.Core.Interfaces.Repositories;
@@ -62,7 +63,28 @@ builder.Services.AddScoped<ITransportCartItemService, TransportCartItemService>(
 // Price Calculation & Offer
 builder.Services.AddScoped<IPriceCalculationService, PriceCalculationService>();
 builder.Services.AddScoped<ITransportOfferHistoryService, TransportOfferHistoryService>();
-builder.Services.AddScoped<IDistanceService, UnavailableDistanceService>();
+/*
+var osrmOptions = builder.Configuration
+    .GetSection("Osrm")
+    .Get<OsrmOptions>()
+    ?? throw new InvalidOperationException(
+        "OSRM configuration is missing.");
+
+builder.Services.AddSingleton(osrmOptions);
+
+builder.Services.AddHttpClient<
+    IDistanceService,
+    OsrmDistanceService>(client =>
+    {
+        client.BaseAddress = new Uri(osrmOptions.BaseUrl);
+
+        client.Timeout = TimeSpan.FromSeconds(
+            osrmOptions.TimeoutSeconds);
+
+        client.DefaultRequestHeaders.UserAgent.ParseAdd(
+            "TransportionCRM/1.0");
+    });
+*/
 // Business Layer Dependency Injection
 //builder.Services.AddScoped<ICustomerService, CustomerService>();
 

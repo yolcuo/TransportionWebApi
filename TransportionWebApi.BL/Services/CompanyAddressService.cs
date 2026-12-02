@@ -24,7 +24,17 @@ public class CompanyAddressService : ICompanyAddressService
     private readonly IGenericRepository<TransportAssignment> _transportAssignment;
     private readonly IGenericRepository<PriceCalculation> _priceCalculation;
     private readonly IUnitOfWork _unitOfWork;
-    public CompanyAddressService(IGenericRepository<CompanyAddress> companyAddress, IGenericRepository<Company> company, IGenericRepository<Country> country, IGenericRepository<City> city, IGenericRepository<PostalCode> postalCode, IGenericRepository<TransportAssignment> transportAssignment, IGenericRepository<PriceCalculation> priceCalculation, IUnitOfWork unitOfWork)
+    private readonly IGenericRepository<Transport> _transport;
+    public CompanyAddressService(
+     IGenericRepository<CompanyAddress> companyAddress,
+     IGenericRepository<Company> company,
+     IGenericRepository<Country> country,
+     IGenericRepository<City> city,
+     IGenericRepository<PostalCode> postalCode,
+     IGenericRepository<TransportAssignment> transportAssignment,
+     IGenericRepository<PriceCalculation> priceCalculation,
+     IGenericRepository<Transport> transport,
+     IUnitOfWork unitOfWork)
     {
         _companyAddress = companyAddress;
         _company = company;
@@ -33,6 +43,7 @@ public class CompanyAddressService : ICompanyAddressService
         _postalCode = postalCode;
         _transportAssignment = transportAssignment;
         _priceCalculation = priceCalculation;
+        _transport = transport;
         _unitOfWork = unitOfWork;
     }
     public async Task<CompanyAddressDto?> GetByIdAsync(Guid id)
@@ -102,6 +113,14 @@ public class CompanyAddressService : ICompanyAddressService
         candidate.CompanyId = entity.CompanyId;
         candidate.Id = entity.Id;
         await ValidateAsync(candidate);
+        var isLocationChanged =
+    entity.CountryId != candidate.CountryId ||
+    entity.CityId != candidate.CityId ||
+    entity.PostalCodeId != candidate.PostalCodeId ||
+    entity.Street != candidate.Street ||
+    entity.HouseNumber != candidate.HouseNumber ||
+    entity.Latitude != candidate.Latitude ||
+    entity.Longitude != candidate.Longitude;
         entity.AddressTitle = candidate.AddressTitle;
         entity.CountryId = candidate.CountryId;
         entity.CityId = candidate.CityId;
@@ -112,7 +131,14 @@ public class CompanyAddressService : ICompanyAddressService
         entity.Latitude = candidate.Latitude;
         entity.Longitude = candidate.Longitude;
         _companyAddress.Update(entity);
+
+        if (isLocationChanged)
+        {
+            await ResetTransportDistancesAsync(entity.Id);
+        }
+
         await _unitOfWork.SaveChangesAsync();
+
         return await MapAsync(entity);
     }
     public async Task<bool> DeleteAsync(Guid id)
@@ -175,5 +201,33 @@ public class CompanyAddressService : ICompanyAddressService
             CityName = city?.CityName ?? string.Empty,
             CompanyName = company?.Name ?? string.Empty,
         };
+    }
+    private async Task ResetTransportDistancesAsync(
+    Guid companyAddressId)
+    {
+        var assignments =
+            await _transportAssignment.GetAllAsync(
+                x => x.CompanyAddressId == companyAddressId
+                     && x.IsCurrent);
+
+        var transportIds = assignments
+            .Select(x => x.TransportId)
+            .Distinct()
+            .ToList();
+
+        if (transportIds.Count == 0)
+            return;
+
+        var transports = await _transport.GetAllAsync(
+            x => transportIds.Contains(x.Id)
+                 && x.Status != TransportStatus.Completed
+                 && x.Status != TransportStatus.Cancelled);
+
+        foreach (var transport in transports)
+        {
+            transport.CompanyPickupDistanceKm = null;
+
+            _transport.Update(transport);
+        }
     }
 }

@@ -12,10 +12,10 @@ namespace TransportionWebApi.Entities.DTOs.PricingParameter
         [Required]
         public TransportScope TransportScope { get; set; }
 
-        [Range(typeof(decimal), "0", "999999999999.99")]
+        [Range(typeof(decimal), "0", "999999999999.99", ParseLimitsInInvariantCulture = true, ConvertValueInInvariantCulture = true)]
         public decimal BaseAmount { get; set; }
 
-        [Range(typeof(decimal), "0", "999999999999.99")]
+        [Range(typeof(decimal), "0", "999999999999.99", ParseLimitsInInvariantCulture = true, ConvertValueInInvariantCulture = true)]
         public decimal PricePerKm { get; set; }
 
         public DateTime ValidFrom { get; set; }

@@ -85,6 +85,14 @@ namespace TransportionWebApi.DAL.Configurations
             builder.Property(x => x.CancelledReasonDetail)
                 .HasMaxLength(1000);
 
+            builder.Property(x => x.CompanyPickupDistanceKm)
+    .HasPrecision(18, 4)
+    .IsRequired(false);
+
+            builder.Property(x => x.PickupDeliveryDistanceKm)
+                .HasPrecision(18, 4)
+                .IsRequired(false);
+
             // Relationships
             builder.HasOne(x => x.Customer)
                 .WithMany()

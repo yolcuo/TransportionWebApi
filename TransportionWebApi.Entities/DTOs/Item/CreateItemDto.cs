@@ -16,32 +16,32 @@ namespace TransportionWebApi.Entities.DTOs.Item
         [Required]
         public Guid CategoryId { get; set; }
 
-        [Range(typeof(decimal), "0", "999999999999.99")]
+        [Range(typeof(decimal), "0", "999999999999.99", ParseLimitsInInvariantCulture = true, ConvertValueInInvariantCulture = true)]
         public decimal DefaultWidth { get; set; }
 
-        [Range(typeof(decimal), "0", "999999999999.99")]
+        [Range(typeof(decimal), "0", "999999999999.99", ParseLimitsInInvariantCulture = true, ConvertValueInInvariantCulture = true)]
         public decimal DefaultHeight { get; set; }
 
-        [Range(typeof(decimal), "0", "999999999999.99")]
+        [Range(typeof(decimal), "0", "999999999999.99", ParseLimitsInInvariantCulture = true, ConvertValueInInvariantCulture = true)]
         public decimal DefaultDepth { get; set; }
 
-        [Range(typeof(decimal), "0", "999999999999.99")]
+        [Range(typeof(decimal), "0", "999999999999.99", ParseLimitsInInvariantCulture = true, ConvertValueInInvariantCulture = true)]
         public decimal DefaultVolume { get; set; }
 
-        [Range(typeof(decimal), "0", "999999999999.99")]
+        [Range(typeof(decimal), "0", "999999999999.99", ParseLimitsInInvariantCulture = true, ConvertValueInInvariantCulture = true)]
         public decimal DefaultWeight { get; set; }
 
-        [Range(typeof(decimal), "0", "999999999999.99")]
+        [Range(typeof(decimal), "0", "999999999999.99", ParseLimitsInInvariantCulture = true, ConvertValueInInvariantCulture = true)]
         public decimal DefaultPrice { get; set; }
 
         public bool CanBeAssembled { get; set; }
 
         public bool CanBeDisassembled { get; set; }
 
-        [Range(typeof(decimal), "0", "999999999999.99")]
+        [Range(typeof(decimal), "0", "999999999999.99", ParseLimitsInInvariantCulture = true, ConvertValueInInvariantCulture = true)]
         public decimal DefaultAssemblyPrice { get; set; }
 
-        [Range(typeof(decimal), "0", "999999999999.99")]
+        [Range(typeof(decimal), "0", "999999999999.99", ParseLimitsInInvariantCulture = true, ConvertValueInInvariantCulture = true)]
         public decimal DefaultDisassemblyPrice { get; set; }
 
     }

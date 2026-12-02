@@ -21,10 +21,10 @@ namespace TransportionWebApi.Entities.DTOs.Product
 
         public bool CanBeRented { get; set; }
 
-        [Range(typeof(decimal), "0", "999999999999.99")]
+        [Range(typeof(decimal), "0", "999999999999.99", ParseLimitsInInvariantCulture = true, ConvertValueInInvariantCulture = true)]
         public decimal? SalePrice { get; set; }
 
-        [Range(typeof(decimal), "0", "999999999999.99")]
+        [Range(typeof(decimal), "0", "999999999999.99", ParseLimitsInInvariantCulture = true, ConvertValueInInvariantCulture = true)]
         public decimal? RentalPrice { get; set; }
 
         public RentalPriceType? RentalPriceType { get; set; }

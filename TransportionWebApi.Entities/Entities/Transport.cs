@@ -35,6 +35,8 @@ namespace TransportionWebApi.Entities.Entities
 
         public CancelledReason? CancelledReason { get; set; }
         public string? CancelledReasonDetail { get; set; }
+        public decimal? CompanyPickupDistanceKm { get; set; }
+        public decimal? PickupDeliveryDistanceKm { get; set; }
 
         // Navigation Properties
         public Customer Customer { get; set; } = null!;

@@ -48,5 +48,15 @@ namespace TransportionWebApi.Entities.DTOs.Transport
 
         public string? AssignedUserName { get; set; }
 
+        public decimal? CompanyPickupDistanceKm { get; set; }
+
+        public decimal? PickupDeliveryDistanceKm { get; set; }
+
+        public decimal? TotalDistanceKm =>
+            CompanyPickupDistanceKm.HasValue &&
+            PickupDeliveryDistanceKm.HasValue
+                ? CompanyPickupDistanceKm.Value +
+                  PickupDeliveryDistanceKm.Value
+                : null;
     }
 }

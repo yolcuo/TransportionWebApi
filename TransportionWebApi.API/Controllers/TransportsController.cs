@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using TransportionWebApi.BL.Interfaces;
+using TransportionWebApi.BL.Services;
 using TransportionWebApi.Core.Exceptions;
 using TransportionWebApi.Core.Responses;
 using TransportionWebApi.Entities.DTOs.Transport;
@@ -76,6 +77,26 @@ namespace TransportionWebApi.API.Controllers
             if (!result)
                 throw new NotFoundException("Transport not found.");
             return Ok(ApiResponse<bool>.Ok(true, "Transport deleted successfully."));
+        }
+        [HttpPut("{id:guid}/distances")]
+        public async Task<IActionResult> UpdateDistances(
+     Guid id,
+     [FromBody] UpdateTransportDistanceDto request)
+        {
+            var result = await _service.UpdateDistancesAsync(
+                id,
+                request);
+
+            if (result == null)
+            {
+                throw new NotFoundException(
+                    "Transport not found.");
+            }
+
+            return Ok(
+                ApiResponse<TransportDto>.Ok(
+                    result,
+                    "Transport distances updated successfully."));
         }
     }
 }

@@ -56,7 +56,12 @@ public class TransportAssignmentService(IGenericRepository<TransportAssignment> 
             }
             x = new TransportAssignment { TransportId = request.TransportId, CompanyId = request.CompanyId, CompanyAddressId = request.CompanyAddressId, Description = request.Description, ChangeReason = request.ChangeReason, IsCurrent = true, AssignedDate = DateTime.UtcNow, Status = TransportAssignmentStatus.Assigned };
             await transportAssignmentRepo.AddAsync(x);
+
+            await ResetCompanyDistanceAsync(
+                request.TransportId);
+
             await unitOfWork.SaveChangesAsync();
+
             await unitOfWork.CommitTransactionAsync();
         }
         catch { await unitOfWork.RollbackTransactionAsync(); throw; }
@@ -74,7 +79,15 @@ public class TransportAssignmentService(IGenericRepository<TransportAssignment> 
             if (!(x.Status == TransportAssignmentStatus.Assigned && request.Status != TransportAssignmentStatus.Assigned) && !(x.Status == TransportAssignmentStatus.Accepted && request.Status == TransportAssignmentStatus.Cancelled)) throw new ConflictException("Invalid assignment status transition.");
             x.Status = request.Status;
             x.ResponseDate = DateTime.UtcNow;
-            if (x.Status is TransportAssignmentStatus.Rejected or TransportAssignmentStatus.Cancelled) { x.IsCurrent = false; x.UnassignedDate = DateTime.UtcNow; }
+            if (x.Status is TransportAssignmentStatus.Rejected
+    or TransportAssignmentStatus.Cancelled)
+            {
+                x.IsCurrent = false;
+                x.UnassignedDate = DateTime.UtcNow;
+
+                await ResetCompanyDistanceAsync(
+                    x.TransportId);
+            }
         }
         x.Description = request.Description;
         transportAssignmentRepo.Update(x);
@@ -103,5 +116,18 @@ public class TransportAssignmentService(IGenericRepository<TransportAssignment> 
             UnassignedDate = x.UnassignedDate,
             CompanyName = company?.Name ?? string.Empty,
         };
+    }
+    private async Task ResetCompanyDistanceAsync(
+    Guid transportId)
+    {
+        var transport =
+            await transportRepo.GetByIdAsync(transportId);
+
+        if (transport == null)
+            return;
+
+        transport.CompanyPickupDistanceKm = null;
+
+        transportRepo.Update(transport);
     }
 }

@@ -45,7 +45,7 @@ namespace TransportionWebApi.Entities.DTOs.TransportAddress
 
         public bool? HasParkingArea { get; set; }
 
-        [Range(typeof(decimal), "0", "999999999999.99")]
+        [Range(typeof(decimal), "0", "999999999999.99", ParseLimitsInInvariantCulture = true, ConvertValueInInvariantCulture = true)]
         public decimal? WalkingDistance { get; set; }
 
         public bool? RequiresParkingPermit { get; set; }
