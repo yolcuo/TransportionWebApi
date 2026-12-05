@@ -3,6 +3,8 @@ using TransportionWebApi.BL.Interfaces;
 using TransportionWebApi.Core.Exceptions;
 using TransportionWebApi.Core.Responses;
 using TransportionWebApi.Entities.DTOs.City;
+using TransportionWebApi.API.Authorization;
+using TransportionWebApi.Core.Constants;
 
 namespace TransportionWebApi.API.Controllers
 {
@@ -18,6 +20,7 @@ namespace TransportionWebApi.API.Controllers
             _cityService = cityService;
         }
 
+        [HasPermission(PermissionCodes.CityView)]
         [HttpGet]
         public async Task<IActionResult> GetAll(
             [FromQuery] Guid? countryId = null)
@@ -28,6 +31,7 @@ namespace TransportionWebApi.API.Controllers
                 ApiResponse<List<CityDto>>.Ok(cities));
         }
 
+        [HasPermission(PermissionCodes.CityView)]
         [HttpGet("{id:guid}")]
         public async Task<IActionResult> GetById(Guid id)
         {
@@ -40,6 +44,7 @@ namespace TransportionWebApi.API.Controllers
                 ApiResponse<CityDto>.Ok(city));
         }
 
+        [HasPermission(PermissionCodes.CityCreate)]
         [HttpPost]
         public async Task<IActionResult> Create(
             [FromBody] CreateCityDto request)
@@ -56,6 +61,7 @@ namespace TransportionWebApi.API.Controllers
                 response);
         }
 
+        [HasPermission(PermissionCodes.CityUpdate)]
         [HttpPut("{id:guid}")]
         public async Task<IActionResult> Update(
             Guid id,
@@ -74,6 +80,7 @@ namespace TransportionWebApi.API.Controllers
                     "City updated successfully."));
         }
 
+        [HasPermission(PermissionCodes.CityDelete)]
         [HttpDelete("{id:guid}")]
         public async Task<IActionResult> Delete(Guid id)
         {

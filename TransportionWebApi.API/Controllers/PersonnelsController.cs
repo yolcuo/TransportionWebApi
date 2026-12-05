@@ -1,8 +1,11 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using TransportionWebApi.API.Authorization;
 using TransportionWebApi.BL.Interfaces;
+using TransportionWebApi.Core.Constants;
 using TransportionWebApi.Core.Exceptions;
 using TransportionWebApi.Core.Responses;
 using TransportionWebApi.Entities.DTOs.Personnel;
+
 
 namespace TransportionWebApi.API.Controllers
 {
@@ -18,6 +21,7 @@ namespace TransportionWebApi.API.Controllers
             _service = service;
         }
 
+        [HasPermission(PermissionCodes.PersonnelView)]
         [HttpGet]
         public async Task<IActionResult> GetAll(
             [FromQuery] Guid? roleId = null,
@@ -33,6 +37,7 @@ namespace TransportionWebApi.API.Controllers
                 ApiResponse<List<PersonnelDto>>.Ok(result));
         }
 
+        [HasPermission(PermissionCodes.PersonnelView)]
         [HttpGet("{id:guid}")]
         public async Task<IActionResult> GetById(Guid id)
         {
@@ -48,6 +53,7 @@ namespace TransportionWebApi.API.Controllers
                 ApiResponse<PersonnelDto>.Ok(result));
         }
 
+        [HasPermission(PermissionCodes.PersonnelCreate)]
         [HttpPost]
         public async Task<IActionResult> Create(
             [FromBody] CreatePersonnelDto request)
@@ -62,6 +68,7 @@ namespace TransportionWebApi.API.Controllers
                     "Personnel created successfully."));
         }
 
+        [HasPermission(PermissionCodes.PersonnelUpdate)]
         [HttpPut("{id:guid}")]
         public async Task<IActionResult> Update(
             Guid id,
@@ -83,6 +90,7 @@ namespace TransportionWebApi.API.Controllers
                     "Personnel updated successfully."));
         }
 
+        [HasPermission(PermissionCodes.PersonnelDelete)]
         [HttpDelete("{id:guid}")]
         public async Task<IActionResult> Delete(Guid id)
         {
@@ -100,6 +108,7 @@ namespace TransportionWebApi.API.Controllers
                     "Personnel deleted successfully."));
         }
 
+        [HasPermission(PermissionCodes.PersonnelManageRoles)]
         [HttpPut("{id:guid}/roles")]
         public async Task<IActionResult> UpdateRoles(
             Guid id,
@@ -121,6 +130,7 @@ namespace TransportionWebApi.API.Controllers
                     "Personnel roles updated successfully."));
         }
 
+        [HasPermission(PermissionCodes.PersonnelManageStatus)]
         [HttpPut("{id:guid}/status")]
         public async Task<IActionResult> UpdateStatus(
             Guid id,
@@ -141,7 +151,8 @@ namespace TransportionWebApi.API.Controllers
                     result,
                     "Personnel status updated successfully."));
         }
-        [NonAction]
+        [HasPermission(PermissionCodes.PersonnelManageAccount)]
+        
         [HttpPut("{id:guid}/account")]
         public async Task<IActionResult> UpdateAccount(
     Guid id,
@@ -162,7 +173,8 @@ namespace TransportionWebApi.API.Controllers
                     result,
                     "Personnel login account updated successfully."));
         }
-        [NonAction]
+        [HasPermission(PermissionCodes.PersonnelResetPassword)]
+        
         [HttpPost("{id:guid}/reset-password")]
         public async Task<IActionResult> ResetPassword(
     Guid id,

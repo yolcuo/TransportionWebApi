@@ -5,6 +5,8 @@ using TransportionWebApi.Core.Exceptions;
 using TransportionWebApi.Core.Responses;
 using TransportionWebApi.Entities.DTOs.Transport;
 using TransportionWebApi.Entities.Enums;
+using TransportionWebApi.API.Authorization;
+using TransportionWebApi.Core.Constants;
 
 namespace TransportionWebApi.API.Controllers
 {
@@ -19,6 +21,7 @@ namespace TransportionWebApi.API.Controllers
             _service = service;
         }
 
+        [HasPermission(PermissionCodes.TransportView)]
         [HttpGet("{id:guid}")]
         public async Task<IActionResult> GetById(Guid id)
         {
@@ -28,6 +31,7 @@ namespace TransportionWebApi.API.Controllers
             return Ok(ApiResponse<TransportDto>.Ok(result));
         }
 
+        [HasPermission(PermissionCodes.TransportView)]
         [HttpGet]
         public async Task<IActionResult> GetAll([FromQuery] Guid? customerId = null, [FromQuery] TransportStatus? status = null, [FromQuery] string? search = null)
         {
@@ -35,6 +39,7 @@ namespace TransportionWebApi.API.Controllers
             return Ok(ApiResponse<List<TransportDto>>.Ok(result));
         }
 
+        [HasPermission(PermissionCodes.TransportCreate)]
         [HttpPost]
         public async Task<IActionResult> Create([FromBody] CreateTransportDto request)
         {
@@ -43,6 +48,7 @@ namespace TransportionWebApi.API.Controllers
                 ApiResponse<TransportDto>.Ok(result, "Transport created successfully."));
         }
 
+        [HasPermission(PermissionCodes.TransportUpdate)]
         [HttpPut("{id:guid}")]
         public async Task<IActionResult> Update(Guid id, [FromBody] UpdateTransportDto request)
         {
@@ -52,6 +58,8 @@ namespace TransportionWebApi.API.Controllers
             return Ok(ApiResponse<TransportDto>.Ok(result, "Transport updated successfully."));
         }
 
+        [DynamicPermission]
+        [HasPermission(PermissionCodes.TransportUpdate)]
         [HttpPut("{id:guid}/status")]
         public async Task<IActionResult> UpdateStatus(Guid id, [FromBody] UpdateTransportStatusDto request)
         {
@@ -61,6 +69,7 @@ namespace TransportionWebApi.API.Controllers
             return Ok(ApiResponse<TransportDto>.Ok(result, "Transport updated successfully."));
         }
 
+        [HasPermission(PermissionCodes.TransportUpdate)]
         [HttpPut("{id:guid}/actual-dates")]
         public async Task<IActionResult> UpdateActualDates(Guid id, [FromBody] UpdateTransportActualDatesDto request)
         {
@@ -70,6 +79,7 @@ namespace TransportionWebApi.API.Controllers
             return Ok(ApiResponse<TransportDto>.Ok(result, "Transport updated successfully."));
         }
 
+        [HasPermission(PermissionCodes.TransportDelete)]
         [HttpDelete("{id:guid}")]
         public async Task<IActionResult> Delete(Guid id)
         {
@@ -78,6 +88,8 @@ namespace TransportionWebApi.API.Controllers
                 throw new NotFoundException("Transport not found.");
             return Ok(ApiResponse<bool>.Ok(true, "Transport deleted successfully."));
         }
+
+        [HasPermission(PermissionCodes.TransportUpdate)]
         [HttpPut("{id:guid}/distances")]
         public async Task<IActionResult> UpdateDistances(
      Guid id,

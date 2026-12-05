@@ -4,6 +4,8 @@ using TransportionWebApi.Core.Exceptions;
 using TransportionWebApi.Core.Responses;
 using TransportionWebApi.Entities.DTOs.Customer;
 using TransportionWebApi.Entities.Enums;
+using TransportionWebApi.API.Authorization;
+using TransportionWebApi.Core.Constants;
 
 namespace TransportionWebApi.API.Controllers
 {
@@ -19,6 +21,7 @@ namespace TransportionWebApi.API.Controllers
             _customerService = customerService;
         }
 
+        [HasPermission(PermissionCodes.CustomerView)]
         [HttpGet]
         public async Task<IActionResult> GetAll(
             [FromQuery] CustomerType? customerType = null,
@@ -32,6 +35,7 @@ namespace TransportionWebApi.API.Controllers
                 ApiResponse<List<CustomerDto>>.Ok(customers));
         }
 
+        [HasPermission(PermissionCodes.CustomerView)]
         [HttpGet("{id:guid}")]
         public async Task<IActionResult> GetById(Guid id)
         {
@@ -44,6 +48,7 @@ namespace TransportionWebApi.API.Controllers
                 ApiResponse<CustomerDto>.Ok(customer));
         }
 
+        [HasPermission(PermissionCodes.CustomerCreate)]
         [HttpPost]
         public async Task<IActionResult> Create(
             [FromBody] CreateCustomerDto request)
@@ -60,6 +65,7 @@ namespace TransportionWebApi.API.Controllers
                 response);
         }
 
+        [HasPermission(PermissionCodes.CustomerUpdate)]
         [HttpPut("{id:guid}")]
         public async Task<IActionResult> Update(
             Guid id,
@@ -78,6 +84,7 @@ namespace TransportionWebApi.API.Controllers
                     "Customer updated successfully."));
         }
 
+        [HasPermission(PermissionCodes.CustomerDelete)]
         [HttpDelete("{id:guid}")]
         public async Task<IActionResult> Delete(Guid id)
         {

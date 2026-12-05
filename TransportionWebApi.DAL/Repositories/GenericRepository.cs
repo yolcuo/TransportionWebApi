@@ -58,7 +58,7 @@ namespace TransportionWebApi.DAL.Repositories
 
         public void Update(TEntity entity)
         {
-            entity.UpdatedDate = DateTime.UtcNow;
+            
 
             if (_context.Entry(entity).State == EntityState.Detached)
             {
@@ -74,7 +74,7 @@ namespace TransportionWebApi.DAL.Repositories
             }
 
             entity.IsDeleted = true;
-            entity.UpdatedDate = DateTime.UtcNow;
+            
 
             _context.Entry(entity)
                 .Property(x => x.IsDeleted)

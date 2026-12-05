@@ -18,7 +18,7 @@ namespace TransportionWebApi.BL.Services
         private readonly IGenericRepository<Permission> _permission;
         private readonly IGenericRepository<RolePermission> _rolePermission;
         private readonly IUnitOfWork _unitOfWork;
-
+        private readonly ICurrentUserService _currentUserService;
 
         private static readonly HashSet<string> ReservedRoleCodes =
     new(StringComparer.OrdinalIgnoreCase)
@@ -33,13 +33,15 @@ namespace TransportionWebApi.BL.Services
             IGenericRepository<PersonnelRole> personnelRole,
             IGenericRepository<Permission> permission,
             IGenericRepository<RolePermission> rolePermission,
-            IUnitOfWork unitOfWork)
+            IUnitOfWork unitOfWork,
+            ICurrentUserService currentUserService)
         {
             _role = role;
             _personnelRole = personnelRole;
             _permission = permission;
             _rolePermission = rolePermission;
             _unitOfWork = unitOfWork;
+            _currentUserService = currentUserService;
         }
 
         #region Get
@@ -84,6 +86,8 @@ namespace TransportionWebApi.BL.Services
         public async Task<RoleDto> AddAsync(
     CreateRoleDto request)
         {
+            await EnsureRoleManagementPermissionAsync(
+    PermissionCodes.RoleCreate);
             var name = Normalize(request.Name);
 
             var code = Normalize(request.Code)?
@@ -141,6 +145,8 @@ namespace TransportionWebApi.BL.Services
     Guid id,
     UpdateRoleDto request)
         {
+            await EnsureRoleManagementPermissionAsync(
+    PermissionCodes.RoleUpdate);
             await _unitOfWork.BeginTransactionAsync(
                 IsolationLevel.Serializable);
 
@@ -214,6 +220,8 @@ namespace TransportionWebApi.BL.Services
 
         public async Task<bool> DeleteAsync(Guid id)
         {
+            await EnsureRoleManagementPermissionAsync(
+    PermissionCodes.RoleDelete);
             await _unitOfWork.BeginTransactionAsync(
     IsolationLevel.Serializable);
 
@@ -291,6 +299,8 @@ namespace TransportionWebApi.BL.Services
                 Guid id,
                 UpdateRolePermissionsDto request)
         {
+            await EnsureRoleManagementPermissionAsync(
+    PermissionCodes.RoleManagePermissions);
             await _unitOfWork.BeginTransactionAsync(
     IsolationLevel.Serializable);
 
@@ -558,5 +568,15 @@ namespace TransportionWebApi.BL.Services
         }
 
         #endregion
+        private async Task EnsureRoleManagementPermissionAsync(
+    string permissionCode)
+        {
+            if (!await _currentUserService.IsInRoleAsync(RoleCodes.Admin) ||
+                !await _currentUserService.HasPermissionAsync(permissionCode))
+            {
+                throw new ForbiddenException(
+                    "You do not have permission to manage roles.");
+            }
+        }
     }
 }

@@ -3,6 +3,8 @@ using TransportionWebApi.BL.Interfaces;
 using TransportionWebApi.Core.Exceptions;
 using TransportionWebApi.Core.Responses;
 using TransportionWebApi.Entities.DTOs.PostalCode;
+using TransportionWebApi.API.Authorization;
+using TransportionWebApi.Core.Constants;
 
 namespace TransportionWebApi.API.Controllers
 {
@@ -18,6 +20,7 @@ namespace TransportionWebApi.API.Controllers
             _postalCodeService = postalCodeService;
         }
 
+        [HasPermission(PermissionCodes.PostalCodeView)]
         [HttpGet]
         public async Task<IActionResult> GetAll(
             [FromQuery] Guid? cityId = null)
@@ -29,6 +32,7 @@ namespace TransportionWebApi.API.Controllers
                 ApiResponse<List<PostalCodeDto>>.Ok(postalCodes));
         }
 
+        [HasPermission(PermissionCodes.PostalCodeView)]
         [HttpGet("{id:guid}")]
         public async Task<IActionResult> GetById(Guid id)
         {
@@ -42,6 +46,7 @@ namespace TransportionWebApi.API.Controllers
                 ApiResponse<PostalCodeDto>.Ok(postalCode));
         }
 
+        [HasPermission(PermissionCodes.PostalCodeCreate)]
         [HttpPost]
         public async Task<IActionResult> Create(
             [FromBody] CreatePostalCodeDto request)
@@ -59,6 +64,7 @@ namespace TransportionWebApi.API.Controllers
                 response);
         }
 
+        [HasPermission(PermissionCodes.PostalCodeUpdate)]
         [HttpPut("{id:guid}")]
         public async Task<IActionResult> Update(
             Guid id,
@@ -76,6 +82,7 @@ namespace TransportionWebApi.API.Controllers
                     "Postal code updated successfully."));
         }
 
+        [HasPermission(PermissionCodes.PostalCodeDelete)]
         [HttpDelete("{id:guid}")]
         public async Task<IActionResult> Delete(Guid id)
         {

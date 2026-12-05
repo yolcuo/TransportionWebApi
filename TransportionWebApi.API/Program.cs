@@ -1,10 +1,17 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Controllers;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.OpenApi;
 using System.Threading.RateLimiting;
+using TransportionWebApi.API.Authorization;
+using TransportionWebApi.API.Controllers;
 using TransportionWebApi.API.Extensions;
 using TransportionWebApi.API.Helpers;
 using TransportionWebApi.API.Middlewares;
 using TransportionWebApi.API.Options;
+using TransportionWebApi.API.Services;
 using TransportionWebApi.BL.Interfaces;
 using TransportionWebApi.BL.Options;
 using TransportionWebApi.BL.Seed;
@@ -13,12 +20,10 @@ using TransportionWebApi.Core.Interfaces;
 using TransportionWebApi.Core.Interfaces.Repositories;
 using TransportionWebApi.Core.Responses;
 using TransportionWebApi.DAL.Context;
+using TransportionWebApi.DAL.Interceptors;
 using TransportionWebApi.DAL.Repositories;
 using TransportionWebApi.DAL.Seed;
 using TransportionWebApi.DAL.UnitOfWork;
-using Microsoft.AspNetCore.Mvc.Controllers;
-using Microsoft.AspNetCore.RateLimiting;
-using TransportionWebApi.API.Controllers;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -27,11 +32,18 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 
 // Database Connection
-builder.Services.AddDbContext<TransportionDbContext>(options =>
-    options.UseSqlServer(
-        builder.Configuration.GetConnectionString("DefaultConnection")
-    )
-);
+builder.Services.AddScoped<AuditInterceptor>();
+
+builder.Services.AddDbContext<TransportionDbContext>(
+    (serviceProvider, options) =>
+    {
+        options.UseSqlServer(
+            builder.Configuration.GetConnectionString(
+                "DefaultConnection"));
+
+        options.AddInterceptors(
+            serviceProvider.GetRequiredService<AuditInterceptor>());
+    });
 
 // Repository Dependency Injection
 builder.Services.AddScoped(
@@ -105,33 +117,49 @@ builder.Services
     .ValidateOnStart();
 
 builder.Services.AddScoped<AuthCookieHelper>();
-/*
-var osrmOptions = builder.Configuration
-    .GetSection("Osrm")
-    .Get<OsrmOptions>()
-    ?? throw new InvalidOperationException(
-        "OSRM configuration is missing.");
-
-builder.Services.AddSingleton(osrmOptions);
-
-builder.Services.AddHttpClient<
-    IDistanceService,
-    OsrmDistanceService>(client =>
-    {
-        client.BaseAddress = new Uri(osrmOptions.BaseUrl);
-
-        client.Timeout = TimeSpan.FromSeconds(
-            osrmOptions.TimeoutSeconds);
-
-        client.DefaultRequestHeaders.UserAgent.ParseAdd(
-            "TransportionCRM/1.0");
-    });
-*/
-// Business Layer Dependency Injection
-//builder.Services.AddScoped<ICustomerService, CustomerService>();
 
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-builder.Services.AddOpenApi();
+builder.Services.AddOpenApi(options =>
+{
+    options.AddDocumentTransformer((document, context, cancellationToken) =>
+    {
+        document.Components ??= new OpenApiComponents();
+
+        document.Components.SecuritySchemes ??=
+            new Dictionary<string, IOpenApiSecurityScheme>();
+
+        document.Components.SecuritySchemes["Bearer"] =
+            new OpenApiSecurityScheme
+            {
+                Type = SecuritySchemeType.Http,
+                Scheme = "bearer",
+                BearerFormat = "JWT",
+                Description = "Enter your JWT access token."
+            };
+
+        return Task.CompletedTask;
+    });
+
+    options.AddOperationTransformer((operation, context, cancellationToken) =>
+    {
+        var metadata =
+            context.Description.ActionDescriptor.EndpointMetadata;
+
+        if (metadata.OfType<IAllowAnonymous>().Any())
+            return Task.CompletedTask;
+
+        operation.Security ??=
+            new List<OpenApiSecurityRequirement>();
+
+        operation.Security.Add(new OpenApiSecurityRequirement
+        {
+            [new OpenApiSecuritySchemeReference("Bearer")] =
+                new List<string>()
+        });
+
+        return Task.CompletedTask;
+    });
+});
 
 builder.Services.Configure<ApiBehaviorOptions>(options =>
 {
@@ -158,6 +186,18 @@ builder.Services.Configure<AdminSeedOptions>(
 builder.Services.AddScoped<AdminSeeder>();
 builder.Services.AddJwtAuthentication(
     builder.Configuration);
+
+builder.Services.AddScoped<
+    IPermissionAuthorizationService,
+    PermissionAuthorizationService>();
+
+builder.Services.AddSingleton<
+    IAuthorizationPolicyProvider,
+    PermissionPolicyProvider>();
+
+builder.Services.AddScoped<
+    IAuthorizationHandler,
+    PermissionAuthorizationHandler>();
 
 builder.Services.Configure<AuthRequestSecurityOptions>(
     builder.Configuration.GetSection(
@@ -197,6 +237,11 @@ builder.Services.AddRateLimiter(options =>
             cancellationToken: cancellationToken);
     };
 });
+builder.Services.AddHttpContextAccessor();
+
+builder.Services.AddScoped<
+    ICurrentUserService,
+    CurrentUserService>();
 var app = builder.Build();
 
 // Database Seeder
@@ -243,8 +288,9 @@ if (app.Environment.IsDevelopment())
     {
         options.SwaggerEndpoint(
             "/openapi/v1.json",
-            "Transportion Web API v1"
-        );
+            "Transportion Web API v1");
+
+        options.EnablePersistAuthorization();
     });
 }
 
@@ -276,7 +322,9 @@ app.UseAuthorization();
 
 app.Use(async (context, next) =>
 {
-    var action = context.GetEndpoint()?
+    var endpoint = context.GetEndpoint();
+
+    var action = endpoint?
         .Metadata
         .GetMetadata<ControllerActionDescriptor>();
 
@@ -284,17 +332,35 @@ app.Use(async (context, next) =>
         action.ControllerTypeInfo.AsType() !=
             typeof(AuthController))
     {
-        context.Response.StatusCode =
-            StatusCodes.Status403Forbidden;
+        var hasPermissionAttribute =
+            endpoint!.Metadata
+                .GetOrderedMetadata<HasPermissionAttribute>()
+                .Count > 0;
+        var hasDynamicPermissionAttribute =
+    endpoint.Metadata
+        .GetMetadata<DynamicPermissionAttribute>() != null;
+        var allowsAnonymous =
+            endpoint.Metadata
+                .GetMetadata<IAllowAnonymous>() != null;
 
-        var response = ApiResponse<object>.Fail(
-            "Permission authorization is not enabled yet.");
+        if ((!hasPermissionAttribute &&
+     !hasDynamicPermissionAttribute) ||
+    allowsAnonymous)
+        {
+            context.Response.StatusCode =
+                StatusCodes.Status403Forbidden;
 
-        await context.Response.WriteAsJsonAsync(
-            response,
-            cancellationToken: context.RequestAborted);
+            var response = ApiResponse<object>.Fail(
+                "Permission authorization is not " +
+                "configured for this endpoint.");
 
-        return;
+            await context.Response.WriteAsJsonAsync(
+                response,
+                cancellationToken:
+                    context.RequestAborted);
+
+            return;
+        }
     }
 
     await next(context);

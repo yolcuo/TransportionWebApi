@@ -54,6 +54,7 @@ namespace TransportionWebApi.API.Middlewares
 
                 UnauthorizedException =>
                     StatusCodes.Status401Unauthorized,
+                ForbiddenException => StatusCodes.Status403Forbidden,
 
                 NotFoundException =>
                     StatusCodes.Status404NotFound,

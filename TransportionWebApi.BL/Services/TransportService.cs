@@ -1,15 +1,18 @@
 using System;
-using System.Linq;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
+using TransportionWebApi.BL.Interfaces;
+using TransportionWebApi.Core.Constants;
+using TransportionWebApi.Core.Exceptions;
 using TransportionWebApi.Core.Interfaces;
 using TransportionWebApi.Core.Interfaces.Repositories;
-using TransportionWebApi.Core.Exceptions;
-using TransportionWebApi.BL.Interfaces;
+using TransportionWebApi.Entities.DTOs.Transport;
 using TransportionWebApi.Entities.Entities;
 using TransportionWebApi.Entities.Enums;
-using TransportionWebApi.Entities.DTOs.Transport;
 namespace TransportionWebApi.BL.Services;
+
+using TransportionWebApi.Core.Interfaces;
 public class TransportService : ITransportService
 {
 private readonly IGenericRepository<Transport> repo;
@@ -24,8 +27,13 @@ private readonly IGenericRepository<TransportCartItem> cart;
 private readonly IGenericRepository<PriceCalculation> calculations;
 private readonly IGenericRepository<TransportOfferHistory> offers;
 private readonly IUnitOfWork uow;
-public TransportService(IGenericRepository<Transport> repo, IGenericRepository<Customer> customers, IGenericRepository<Personnel> personnels, IGenericRepository<Company> companies, IGenericRepository<CompanyAddress> companyAddresses, IGenericRepository<TransportAssignment> assignments, IGenericRepository<TransportAddress> addresses, IGenericRepository<TransportItem> items, IGenericRepository<TransportCartItem> cart, IGenericRepository<PriceCalculation> calculations, IGenericRepository<TransportOfferHistory> offers, IUnitOfWork uow) { this.repo = repo; this.customers = customers; this.personnels = personnels; this.companies = companies; this.companyAddresses = companyAddresses; this.assignments = assignments; this.addresses = addresses; this.items = items; this.cart = cart; this.calculations = calculations; this.offers = offers; this.uow = uow; }
-private static TransportDto Map(Transport x) => new() { Id = x.Id, CreatedDate = x.CreatedDate, CreatedBy = x.CreatedBy, UpdatedDate = x.UpdatedDate, UpdatedBy = x.UpdatedBy, CustomerId = x.CustomerId, TransportNumber = x.TransportNumber, TransportType = x.TransportType, TransportScope = x.TransportScope, Status = x.Status, Description = x.Description, InternalNote = x.InternalNote, SourceChannel = x.SourceChannel, EstimatedTotalVolume = x.EstimatedTotalVolume, EstimatedTotalWeight = x.EstimatedTotalWeight, AssignedUserId = x.AssignedUserId, TargetPickupDate = x.TargetPickupDate, TargetDeliveryDate = x.TargetDeliveryDate, ActualPickupDate = x.ActualPickupDate, ActualDeliveryDate = x.ActualDeliveryDate, CalculatedAmount = x.CalculatedAmount, OfferedAmount = x.OfferedAmount,
+    private readonly ICurrentUserService _currentUserService;
+    public TransportService(IGenericRepository<Transport> repo, IGenericRepository<Customer> customers, IGenericRepository<Personnel> personnels, IGenericRepository<Company> companies, IGenericRepository<CompanyAddress> companyAddresses, IGenericRepository<TransportAssignment> assignments, IGenericRepository<TransportAddress> addresses, IGenericRepository<TransportItem> items, IGenericRepository<TransportCartItem> cart, IGenericRepository<PriceCalculation> calculations, IGenericRepository<TransportOfferHistory> offers, IUnitOfWork uow, ICurrentUserService currentUserService)
+    {
+        this.repo = repo; this.customers = customers; this.personnels = personnels; this.companies = companies; this.companyAddresses = companyAddresses; this.assignments = assignments; this.addresses = addresses; this.items = items; this.cart = cart; this.calculations = calculations; this.offers = offers; this.uow = uow;
+        _currentUserService = currentUserService;
+    }
+    private static TransportDto Map(Transport x) => new() { Id = x.Id, CreatedDate = x.CreatedDate, CreatedBy = x.CreatedBy, UpdatedDate = x.UpdatedDate, UpdatedBy = x.UpdatedBy, CustomerId = x.CustomerId, TransportNumber = x.TransportNumber, TransportType = x.TransportType, TransportScope = x.TransportScope, Status = x.Status, Description = x.Description, InternalNote = x.InternalNote, SourceChannel = x.SourceChannel, EstimatedTotalVolume = x.EstimatedTotalVolume, EstimatedTotalWeight = x.EstimatedTotalWeight, AssignedUserId = x.AssignedUserId, TargetPickupDate = x.TargetPickupDate, TargetDeliveryDate = x.TargetDeliveryDate, ActualPickupDate = x.ActualPickupDate, ActualDeliveryDate = x.ActualDeliveryDate, CalculatedAmount = x.CalculatedAmount, OfferedAmount = x.OfferedAmount,
     CompanyPickupDistanceKm = x.CompanyPickupDistanceKm,
     PickupDeliveryDistanceKm = x.PickupDeliveryDistanceKm,
     CancelledReason = x.CancelledReason, CancelledReasonDetail = x.CancelledReasonDetail };
@@ -50,7 +58,19 @@ public async Task<TransportDto> AddAsync(CreateTransportDto request){
  await repo.AddAsync(x);await assignments.AddAsync(new TransportAssignment{TransportId=x.Id,CompanyId=request.CompanyId,CompanyAddressId=request.CompanyAddressId,Status=TransportAssignmentStatus.Assigned,IsCurrent=true});await uow.SaveChangesAsync();return await MapAsync(x);
 }
 public async Task<TransportDto?> UpdateAsync(Guid id,UpdateTransportDto request){var x=await repo.GetByIdAsync(id);if(x==null)return null;Open(x);await Validate(request.TransportType,request.TransportScope,request.AssignedUserId,request.TargetPickupDate,request.TargetDeliveryDate,request.Description,request.InternalNote);x.TransportType=request.TransportType;x.TransportScope=request.TransportScope;x.AssignedUserId=request.AssignedUserId;x.TargetPickupDate=request.TargetPickupDate;x.TargetDeliveryDate=request.TargetDeliveryDate;x.Description=request.Description?.Trim();x.InternalNote=request.InternalNote?.Trim();repo.Update(x);await uow.SaveChangesAsync();return await MapAsync(x);}
-public async Task<TransportDto?> UpdateStatusAsync(Guid id,UpdateTransportStatusDto request){var x=await repo.GetByIdAsync(id);if(x==null)return null;if(!Enum.IsDefined(request.Status))throw new ValidationException("Invalid status.");if(x.Status==request.Status)return await MapAsync(x);Open(x);
+public async Task<TransportDto?> UpdateStatusAsync(Guid id,UpdateTransportStatusDto request){
+        var requiredPermission =
+    request.Status == TransportStatus.Cancelled
+        ? PermissionCodes.TransportCancel
+        : PermissionCodes.TransportManageStatus;
+
+        if (!await _currentUserService
+            .HasPermissionAsync(requiredPermission))
+        {
+            throw new ForbiddenException(
+                "You do not have permission to change the transport status.");
+        }
+        var x=await repo.GetByIdAsync(id);if(x==null)return null;if(!Enum.IsDefined(request.Status))throw new ValidationException("Invalid status.");if(x.Status==request.Status)return await MapAsync(x);Open(x);
  var allowed=request.Status==TransportStatus.Cancelled||(x.Status,request.Status) is (TransportStatus.New,TransportStatus.Sent) or (TransportStatus.Sent,TransportStatus.Approved) or (TransportStatus.Approved,TransportStatus.InProgress) or (TransportStatus.InProgress,TransportStatus.Completed);if(!allowed)throw new ConflictException("Invalid transport status transition.");
  if(request.Status==TransportStatus.Cancelled){if(!request.CancelledReason.HasValue||!Enum.IsDefined(request.CancelledReason.Value))throw new ValidationException("Cancellation reason required.");if(request.CancelledReasonDetail?.Length>1000)throw new ValidationException("Cancellation detail too long.");x.CancelledReason=request.CancelledReason;x.CancelledReasonDetail=request.CancelledReasonDetail?.Trim();}else if(request.CancelledReason.HasValue||!string.IsNullOrWhiteSpace(request.CancelledReasonDetail))throw new ValidationException("Cancellation details only allowed for cancellation.");
  x.Status=request.Status;repo.Update(x);await uow.SaveChangesAsync();return await MapAsync(x);}

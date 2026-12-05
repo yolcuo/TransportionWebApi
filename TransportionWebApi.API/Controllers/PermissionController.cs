@@ -3,6 +3,8 @@ using TransportionWebApi.BL.Interfaces;
 using TransportionWebApi.Core.Exceptions;
 using TransportionWebApi.Core.Responses;
 using TransportionWebApi.Entities.DTOs.Permission;
+using TransportionWebApi.API.Authorization;
+using TransportionWebApi.Core.Constants;
 
 namespace TransportionWebApi.API.Controllers
 {
@@ -18,6 +20,7 @@ namespace TransportionWebApi.API.Controllers
             _service = service;
         }
 
+        [HasPermission(PermissionCodes.PermissionView)]
         [HttpGet]
         public async Task<IActionResult> GetAll(
             [FromQuery] string? module = null,
@@ -34,6 +37,7 @@ namespace TransportionWebApi.API.Controllers
                     result));
         }
 
+        [HasPermission(PermissionCodes.PermissionView)]
         [HttpGet("{id:guid}")]
         public async Task<IActionResult> GetById(Guid id)
         {

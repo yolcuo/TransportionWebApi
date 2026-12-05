@@ -97,6 +97,9 @@ namespace TransportionWebApi.DAL.Seed
 
             await context.SaveChangesAsync(
                 cancellationToken);
+            await SeedManagerPersonnelPermissionsAsync(
+    context,
+    cancellationToken);
         }
 
         private static async Task AddMissingPermissionsAsync(
@@ -321,6 +324,84 @@ namespace TransportionWebApi.DAL.Seed
                 });
 
             return permissions;
+        }
+        private static async Task SeedManagerPersonnelPermissionsAsync(
+    TransportionDbContext context,
+    CancellationToken cancellationToken)
+        {
+            var alreadySeeded = await context.SeedHistories
+                .IgnoreQueryFilters()
+                .AnyAsync(x =>
+                    x.Code == SeedCodes.ManagerPersonnelPermissionsV2,
+                    cancellationToken);
+
+            if (alreadySeeded)
+                return;
+
+            var managerRole = await context.Roles
+                .SingleOrDefaultAsync(x =>
+                    x.Code == RoleCodes.Manager &&
+                    x.IsActive &&
+                    x.IsSystemRole,
+                    cancellationToken);
+
+            if (managerRole == null)
+            {
+                throw new InvalidOperationException(
+                    "Manager role was not found.");
+            }
+
+            var permissionCodes = new[]
+            {
+        PermissionCodes.PersonnelCreate,
+        PermissionCodes.PersonnelManageAccount,
+        PermissionCodes.PersonnelResetPassword
+    };
+
+            var permissions = await context.Permissions
+                .Where(x =>
+                    permissionCodes.Contains(x.Code) &&
+                    x.IsActive)
+                .ToListAsync(cancellationToken);
+
+            if (permissions.Count != permissionCodes.Length)
+            {
+                throw new InvalidOperationException(
+                    "Manager personnel permissions were not found.");
+            }
+
+            var existingPermissionIds = await context.RolePermissions
+                .Where(x => x.RoleId == managerRole.Id)
+                .Select(x => x.PermissionId)
+                .ToListAsync(cancellationToken);
+
+            foreach (var permission in permissions)
+            {
+                if (existingPermissionIds.Contains(permission.Id))
+                    continue;
+
+                context.RolePermissions.Add(new RolePermission
+                {
+                    Id = Guid.NewGuid(),
+                    RoleId = managerRole.Id,
+                    PermissionId = permission.Id,
+                    CreatedDate = DateTime.UtcNow,
+                    CreatedBy = Guid.Empty,
+                    IsDeleted = false
+                });
+            }
+
+            context.SeedHistories.Add(new SeedHistory
+            {
+                Id = Guid.NewGuid(),
+                Code = SeedCodes.ManagerPersonnelPermissionsV2,
+                Description = "Manager personnel management permissions.",
+                CreatedDate = DateTime.UtcNow,
+                CreatedBy = Guid.Empty,
+                IsDeleted = false
+            });
+
+            await context.SaveChangesAsync(cancellationToken);
         }
     }
 }

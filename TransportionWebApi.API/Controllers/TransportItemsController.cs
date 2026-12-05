@@ -4,6 +4,8 @@ using TransportionWebApi.Core.Exceptions;
 using TransportionWebApi.Core.Responses;
 using TransportionWebApi.Entities.DTOs.TransportItem;
 using TransportionWebApi.Entities.Enums;
+using TransportionWebApi.API.Authorization;
+using TransportionWebApi.Core.Constants;
 
 namespace TransportionWebApi.API.Controllers
 {
@@ -18,6 +20,7 @@ namespace TransportionWebApi.API.Controllers
             _service = service;
         }
 
+        [HasPermission(PermissionCodes.TransportItemView)]
         [HttpGet("{id:guid}")]
         public async Task<IActionResult> GetById(Guid id)
         {
@@ -27,6 +30,7 @@ namespace TransportionWebApi.API.Controllers
             return Ok(ApiResponse<TransportItemDto>.Ok(result));
         }
 
+        [HasPermission(PermissionCodes.TransportItemView)]
         [HttpGet]
         public async Task<IActionResult> GetAll([FromQuery] Guid transportId)
         {
@@ -34,6 +38,7 @@ namespace TransportionWebApi.API.Controllers
             return Ok(ApiResponse<List<TransportItemDto>>.Ok(result));
         }
 
+        [HasPermission(PermissionCodes.TransportItemCreate)]
         [HttpPost]
         public async Task<IActionResult> Create([FromBody] CreateTransportItemDto request)
         {
@@ -42,6 +47,7 @@ namespace TransportionWebApi.API.Controllers
                 ApiResponse<TransportItemDto>.Ok(result, "Transport Item created successfully."));
         }
 
+        [HasPermission(PermissionCodes.TransportItemUpdate)]
         [HttpPut("{id:guid}")]
         public async Task<IActionResult> Update(Guid id, [FromBody] UpdateTransportItemDto request)
         {
@@ -51,6 +57,7 @@ namespace TransportionWebApi.API.Controllers
             return Ok(ApiResponse<TransportItemDto>.Ok(result, "Transport Item updated successfully."));
         }
 
+        [HasPermission(PermissionCodes.TransportItemDelete)]
         [HttpDelete("{id:guid}")]
         public async Task<IActionResult> Delete(Guid id)
         {

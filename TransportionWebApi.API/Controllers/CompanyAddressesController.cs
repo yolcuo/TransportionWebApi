@@ -4,6 +4,8 @@ using TransportionWebApi.Core.Exceptions;
 using TransportionWebApi.Core.Responses;
 using TransportionWebApi.Entities.DTOs.CompanyAddress;
 using TransportionWebApi.Entities.Enums;
+using TransportionWebApi.API.Authorization;
+using TransportionWebApi.Core.Constants;
 
 namespace TransportionWebApi.API.Controllers
 {
@@ -18,6 +20,7 @@ namespace TransportionWebApi.API.Controllers
             _service = service;
         }
 
+        [HasPermission(PermissionCodes.CompanyAddressView)]
         [HttpGet("{id:guid}")]
         public async Task<IActionResult> GetById(Guid id)
         {
@@ -27,6 +30,7 @@ namespace TransportionWebApi.API.Controllers
             return Ok(ApiResponse<CompanyAddressDto>.Ok(result));
         }
 
+        [HasPermission(PermissionCodes.CompanyAddressView)]
         [HttpGet]
         public async Task<IActionResult> GetAll([FromQuery] Guid? companyId = null)
         {
@@ -34,6 +38,7 @@ namespace TransportionWebApi.API.Controllers
             return Ok(ApiResponse<List<CompanyAddressDto>>.Ok(result));
         }
 
+        [HasPermission(PermissionCodes.CompanyAddressCreate)]
         [HttpPost]
         public async Task<IActionResult> Create([FromBody] CreateCompanyAddressDto request)
         {
@@ -42,6 +47,7 @@ namespace TransportionWebApi.API.Controllers
                 ApiResponse<CompanyAddressDto>.Ok(result, "Company Address created successfully."));
         }
 
+        [HasPermission(PermissionCodes.CompanyAddressUpdate)]
         [HttpPut("{id:guid}")]
         public async Task<IActionResult> Update(Guid id, [FromBody] UpdateCompanyAddressDto request)
         {
@@ -51,6 +57,7 @@ namespace TransportionWebApi.API.Controllers
             return Ok(ApiResponse<CompanyAddressDto>.Ok(result, "Company Address updated successfully."));
         }
 
+        [HasPermission(PermissionCodes.CompanyAddressDelete)]
         [HttpDelete("{id:guid}")]
         public async Task<IActionResult> Delete(Guid id)
         {

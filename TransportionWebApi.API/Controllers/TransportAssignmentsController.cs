@@ -4,6 +4,8 @@ using TransportionWebApi.Core.Exceptions;
 using TransportionWebApi.Core.Responses;
 using TransportionWebApi.Entities.DTOs.TransportAssignment;
 using TransportionWebApi.Entities.Enums;
+using TransportionWebApi.API.Authorization;
+using TransportionWebApi.Core.Constants;
 
 namespace TransportionWebApi.API.Controllers
 {
@@ -18,6 +20,7 @@ namespace TransportionWebApi.API.Controllers
             _service = service;
         }
 
+        [HasPermission(PermissionCodes.TransportAssignmentView)]
         [HttpGet("{id:guid}")]
         public async Task<IActionResult> GetById(Guid id)
         {
@@ -27,6 +30,7 @@ namespace TransportionWebApi.API.Controllers
             return Ok(ApiResponse<TransportAssignmentDto>.Ok(result));
         }
 
+        [HasPermission(PermissionCodes.TransportAssignmentView)]
         [HttpGet]
         public async Task<IActionResult> GetAll([FromQuery] Guid transportId)
         {
@@ -34,6 +38,7 @@ namespace TransportionWebApi.API.Controllers
             return Ok(ApiResponse<List<TransportAssignmentDto>>.Ok(result));
         }
 
+        [HasPermission(PermissionCodes.TransportAssignmentView)]
         [HttpGet("current/{transportId:guid}")]
         public async Task<IActionResult> GetCurrent(Guid transportId)
         {
@@ -43,6 +48,7 @@ namespace TransportionWebApi.API.Controllers
             return Ok(ApiResponse<TransportAssignmentDto>.Ok(result));
         }
 
+        [HasPermission(PermissionCodes.TransportAssignmentCreate)]
         [HttpPost]
         public async Task<IActionResult> Create([FromBody] CreateTransportAssignmentDto request)
         {
@@ -51,6 +57,7 @@ namespace TransportionWebApi.API.Controllers
                 ApiResponse<TransportAssignmentDto>.Ok(result, "Transport Assignment created successfully."));
         }
 
+        [HasPermission(PermissionCodes.TransportAssignmentManageStatus)]
         [HttpPut("{id:guid}/status")]
         public async Task<IActionResult> UpdateStatus(Guid id, [FromBody] UpdateTransportAssignmentStatusDto request)
         {

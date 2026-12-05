@@ -4,6 +4,8 @@ using TransportionWebApi.Core.Exceptions;
 using TransportionWebApi.Core.Responses;
 using TransportionWebApi.Entities.DTOs.Role;
 using TransportionWebApi.Entities.DTOs.Permission;
+using TransportionWebApi.API.Authorization;
+using TransportionWebApi.Core.Constants;
 
 namespace TransportionWebApi.API.Controllers
 {
@@ -18,6 +20,7 @@ namespace TransportionWebApi.API.Controllers
             _service = service;
         }
 
+        [HasPermission(PermissionCodes.RoleView)]
         [HttpGet]
         public async Task<IActionResult> GetAll(
             [FromQuery] bool? isActive = null,
@@ -31,6 +34,7 @@ namespace TransportionWebApi.API.Controllers
                 ApiResponse<List<RoleDto>>.Ok(result));
         }
 
+        [HasPermission(PermissionCodes.RoleView)]
         [HttpGet("{id:guid}")]
         public async Task<IActionResult> GetById(Guid id)
         {
@@ -46,6 +50,7 @@ namespace TransportionWebApi.API.Controllers
                 ApiResponse<RoleDto>.Ok(result));
         }
 
+        [HasPermission(PermissionCodes.RoleCreate)]
         [HttpPost]
         public async Task<IActionResult> Create(
             [FromBody] CreateRoleDto request)
@@ -60,6 +65,7 @@ namespace TransportionWebApi.API.Controllers
                     "Role created successfully."));
         }
 
+        [HasPermission(PermissionCodes.RoleUpdate)]
         [HttpPut("{id:guid}")]
         public async Task<IActionResult> Update(
             Guid id,
@@ -81,6 +87,7 @@ namespace TransportionWebApi.API.Controllers
                     "Role updated successfully."));
         }
 
+        [HasPermission(PermissionCodes.RoleDelete)]
         [HttpDelete("{id:guid}")]
         public async Task<IActionResult> Delete(Guid id)
         {
@@ -98,6 +105,7 @@ namespace TransportionWebApi.API.Controllers
                     "Role deleted successfully."));
         }
 
+        [HasPermission(PermissionCodes.RoleView)]
         [HttpGet("{id:guid}/permissions")]
         public async Task<IActionResult> GetPermissions(
             Guid id)
@@ -116,6 +124,7 @@ namespace TransportionWebApi.API.Controllers
                     result));
         }
 
+        [HasPermission(PermissionCodes.RoleUpdate)]
         [HttpPut("{id:guid}/permissions")]
         public async Task<IActionResult> UpdatePermissions(
             Guid id,

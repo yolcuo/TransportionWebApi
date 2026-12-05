@@ -4,6 +4,8 @@ using TransportionWebApi.Core.Exceptions;
 using TransportionWebApi.Core.Responses;
 using TransportionWebApi.Entities.DTOs.AddressPricingParameter;
 using TransportionWebApi.Entities.Enums;
+using TransportionWebApi.API.Authorization;
+using TransportionWebApi.Core.Constants;
 
 namespace TransportionWebApi.API.Controllers
 {
@@ -18,6 +20,7 @@ namespace TransportionWebApi.API.Controllers
             _service = service;
         }
 
+        [HasPermission(PermissionCodes.AddressPricingParameterView)]
         [HttpGet("{id:guid}")]
         public async Task<IActionResult> GetById(Guid id)
         {
@@ -27,6 +30,7 @@ namespace TransportionWebApi.API.Controllers
             return Ok(ApiResponse<AddressPricingParameterDto>.Ok(result));
         }
 
+        [HasPermission(PermissionCodes.AddressPricingParameterView)]
         [HttpGet]
         public async Task<IActionResult> GetAll([FromQuery] bool? isActive = null)
         {
@@ -34,6 +38,7 @@ namespace TransportionWebApi.API.Controllers
             return Ok(ApiResponse<List<AddressPricingParameterDto>>.Ok(result));
         }
 
+        [HasPermission(PermissionCodes.AddressPricingParameterCreate)]
         [HttpPost]
         public async Task<IActionResult> Create([FromBody] CreateAddressPricingParameterDto request)
         {
@@ -42,6 +47,7 @@ namespace TransportionWebApi.API.Controllers
                 ApiResponse<AddressPricingParameterDto>.Ok(result, "Address Pricing Parameter created successfully."));
         }
 
+        [HasPermission(PermissionCodes.AddressPricingParameterUpdate)]
         [HttpPut("{id:guid}")]
         public async Task<IActionResult> Update(Guid id, [FromBody] UpdateAddressPricingParameterDto request)
         {
@@ -51,6 +57,7 @@ namespace TransportionWebApi.API.Controllers
             return Ok(ApiResponse<AddressPricingParameterDto>.Ok(result, "Address Pricing Parameter updated successfully."));
         }
 
+        [HasPermission(PermissionCodes.AddressPricingParameterDelete)]
         [HttpDelete("{id:guid}")]
         public async Task<IActionResult> Delete(Guid id)
         {

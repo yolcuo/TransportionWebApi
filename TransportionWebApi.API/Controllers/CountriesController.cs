@@ -3,6 +3,8 @@ using TransportionWebApi.BL.Interfaces;
 using TransportionWebApi.Core.Exceptions;
 using TransportionWebApi.Core.Responses;
 using TransportionWebApi.Entities.DTOs.Country;
+using TransportionWebApi.API.Authorization;
+using TransportionWebApi.Core.Constants;
 
 namespace TransportionWebApi.API.Controllers
 {
@@ -18,7 +20,8 @@ namespace TransportionWebApi.API.Controllers
             _countryService = countryService;
         }
 
-        [HttpGet]
+        [HasPermission(PermissionCodes.CountryView)]
+        [HttpGet] 
         public async Task<IActionResult> GetAll()
         {
             var countries = await _countryService.GetAllAsync();
@@ -27,6 +30,7 @@ namespace TransportionWebApi.API.Controllers
                 ApiResponse<List<CountryDto>>.Ok(countries));
         }
 
+        [HasPermission(PermissionCodes.CountryView)]
         [HttpGet("{id:guid}")]
         public async Task<IActionResult> GetById(Guid id)
         {
@@ -39,6 +43,7 @@ namespace TransportionWebApi.API.Controllers
                 ApiResponse<CountryDto>.Ok(country));
         }
 
+        [HasPermission(PermissionCodes.CountryCreate)]
         [HttpPost]
         public async Task<IActionResult> Create(
             [FromBody] CreateCountryDto request)
@@ -55,6 +60,7 @@ namespace TransportionWebApi.API.Controllers
                 response);
         }
 
+        [HasPermission(PermissionCodes.CountryUpdate)]
         [HttpPut("{id:guid}")]
         public async Task<IActionResult> Update(
             Guid id,
@@ -73,6 +79,7 @@ namespace TransportionWebApi.API.Controllers
                     "Country updated successfully."));
         }
 
+        [HasPermission(PermissionCodes.CountryDelete)]
         [HttpDelete("{id:guid}")]
         public async Task<IActionResult> Delete(Guid id)
         {

@@ -7,7 +7,7 @@ using TransportionWebApi.Entities.DTOs.Personnel;
 using TransportionWebApi.Entities.DTOs.Role;
 using TransportionWebApi.Entities.Entities;
 using TransportionWebApi.Core.Constants;
-
+using TransportionWebApi.Core.Interfaces;
 namespace TransportionWebApi.BL.Services
 {
     public class PersonnelService : IPersonnelService
@@ -20,8 +20,8 @@ namespace TransportionWebApi.BL.Services
 
         private readonly IPasswordService _passwordService;
         private readonly IUnitOfWork _unitOfWork;
+        private readonly ICurrentUserService _currentUserService;
 
-       
 
         public PersonnelService(
             IGenericRepository<Personnel> personnel,
@@ -30,7 +30,8 @@ namespace TransportionWebApi.BL.Services
             IGenericRepository<RefreshToken> refreshToken,
             IGenericRepository<Transport> transport,
             IPasswordService passwordService,
-            IUnitOfWork unitOfWork)
+            IUnitOfWork unitOfWork,
+            ICurrentUserService currentUserService)
         {
             _personnel = personnel;
             _role = role;
@@ -40,6 +41,7 @@ namespace TransportionWebApi.BL.Services
 
             _passwordService = passwordService;
             _unitOfWork = unitOfWork;
+            _currentUserService = currentUserService;
         }
 
         #region Get
@@ -102,6 +104,10 @@ namespace TransportionWebApi.BL.Services
         public async Task<PersonnelDto> AddAsync(
             CreatePersonnelDto request)
         {
+            await EnsurePersonnelPermissionAsync(
+    PermissionCodes.PersonnelCreate);
+
+            await EnsureCanAssignRolesAsync(request.RoleIds);
             ValidatePersonnel(
                 request.FirstName,
                 request.LastName,
@@ -204,6 +210,9 @@ namespace TransportionWebApi.BL.Services
             Guid id,
             UpdatePersonnelDto request)
         {
+            await EnsureCanManagePersonnelAsync(
+    id,
+    PermissionCodes.PersonnelUpdate);
             var entity = await _personnel.GetByIdAsync(id);
 
             if (entity == null)
@@ -247,6 +256,11 @@ namespace TransportionWebApi.BL.Services
             Guid id,
             UpdatePersonnelRolesDto request)
         {
+            await EnsureCanManagePersonnelAsync(
+    id,
+    PermissionCodes.PersonnelManageRoles);
+
+            await EnsureCanAssignRolesAsync(request.RoleIds);
             await _unitOfWork.BeginTransactionAsync(
     IsolationLevel.Serializable);
 
@@ -333,6 +347,9 @@ namespace TransportionWebApi.BL.Services
             Guid id,
             UpdatePersonnelStatusDto request)
         {
+            await EnsureCanManagePersonnelAsync(
+    id,
+    PermissionCodes.PersonnelManageStatus);
             if (!request.IsActive.HasValue)
             {
                 throw new ValidationException(
@@ -388,6 +405,9 @@ namespace TransportionWebApi.BL.Services
 
         public async Task<bool> DeleteAsync(Guid id)
         {
+            await EnsureCanManagePersonnelAsync(
+    id,
+    PermissionCodes.PersonnelDelete);
             await _unitOfWork.BeginTransactionAsync(
     IsolationLevel.Serializable);
 
@@ -773,6 +793,9 @@ namespace TransportionWebApi.BL.Services
     Guid id,
     UpdatePersonnelAccountDto request)
         {
+            await EnsureCanManagePersonnelAsync(
+    id,
+    PermissionCodes.PersonnelManageAccount);
             var username = Normalize(request.Username);
 
             if (string.IsNullOrWhiteSpace(username))
@@ -889,6 +912,9 @@ namespace TransportionWebApi.BL.Services
     Guid id,
     ResetPersonnelPasswordDto request)
         {
+            await EnsureCanManagePersonnelAsync(
+    id,
+    PermissionCodes.PersonnelResetPassword);
             if (request.NewPassword != request.ConfirmPassword)
             {
                 throw new ValidationException(
@@ -962,6 +988,78 @@ namespace TransportionWebApi.BL.Services
                 await _unitOfWork.RollbackTransactionAsync();
 
                 throw;
+            }
+        }
+
+        private async Task EnsurePersonnelPermissionAsync(
+    string permissionCode)
+        {
+            if (!await _currentUserService
+                .HasPermissionAsync(permissionCode))
+            {
+                throw new ForbiddenException(
+                    "You do not have permission to manage personnel.");
+            }
+
+            if (!await _currentUserService.IsInRoleAsync(RoleCodes.Admin) &&
+                !await _currentUserService.IsInRoleAsync(RoleCodes.Manager))
+            {
+                throw new ForbiddenException(
+                    "Personnel management is not allowed.");
+            }
+        }
+
+        private async Task EnsureCanManagePersonnelAsync(
+    Guid personnelId,
+    string permissionCode)
+        {
+            await EnsurePersonnelPermissionAsync(permissionCode);
+
+            if (_currentUserService.PersonnelId == personnelId)
+            {
+                throw new ForbiddenException(
+                    "You cannot manage your own account using this operation.");
+            }
+
+            if (await _currentUserService.IsInRoleAsync(RoleCodes.Admin))
+                return;
+
+            var personnelRoles =
+                await _personnelRole.GetAllAsync(x =>
+                    x.PersonnelId == personnelId);
+
+            var roleIds = personnelRoles
+                .Select(x => x.RoleId)
+                .Distinct()
+                .ToList();
+
+            await EnsureCanAssignRolesAsync(roleIds);
+        }
+        private async Task EnsureCanAssignRolesAsync(
+    IEnumerable<Guid> roleIds)
+        {
+            if (await _currentUserService.IsInRoleAsync(RoleCodes.Admin))
+                return;
+
+            var ids = roleIds.Distinct().ToList();
+
+            if (ids.Count == 0)
+            {
+                throw new ForbiddenException(
+                    "Personnel role is required.");
+            }
+
+            var roles = await _role.GetAllAsync(x =>
+                ids.Contains(x.Id));
+
+            if (roles.Count() != ids.Count ||
+                roles.Any(x =>
+                    !x.IsActive ||
+                    !x.IsSystemRole ||
+                    x.Code != RoleCodes.Personnel))
+            {
+                throw new ForbiddenException(
+                    "You can only manage personnel with the Personnel role.");
             }
         }
     }

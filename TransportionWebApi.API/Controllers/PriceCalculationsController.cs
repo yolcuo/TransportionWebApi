@@ -4,6 +4,8 @@ using TransportionWebApi.Core.Exceptions;
 using TransportionWebApi.Core.Responses;
 using TransportionWebApi.Entities.DTOs.PriceCalculation;
 using TransportionWebApi.Entities.Enums;
+using TransportionWebApi.API.Authorization;
+using TransportionWebApi.Core.Constants;
 
 namespace TransportionWebApi.API.Controllers
 {
@@ -18,6 +20,7 @@ namespace TransportionWebApi.API.Controllers
             _service = service;
         }
 
+        [HasPermission(PermissionCodes.PriceCalculationView)]
         [HttpGet("{id:guid}")]
         public async Task<IActionResult> GetById(Guid id)
         {
@@ -27,6 +30,7 @@ namespace TransportionWebApi.API.Controllers
             return Ok(ApiResponse<PriceCalculationDto>.Ok(result));
         }
 
+        [HasPermission(PermissionCodes.PriceCalculationView)]
         [HttpGet]
         public async Task<IActionResult> GetAll([FromQuery] Guid transportId)
         {
@@ -34,6 +38,7 @@ namespace TransportionWebApi.API.Controllers
             return Ok(ApiResponse<List<PriceCalculationDto>>.Ok(result));
         }
 
+        [HasPermission(PermissionCodes.PriceCalculationView)]
         [HttpGet("current/{transportId:guid}")]
         public async Task<IActionResult> GetCurrent(Guid transportId)
         {
@@ -43,6 +48,7 @@ namespace TransportionWebApi.API.Controllers
             return Ok(ApiResponse<PriceCalculationDto>.Ok(result));
         }
 
+        [HasPermission(PermissionCodes.PriceCalculationView)]
         [HttpPost("calculate")]
         public async Task<IActionResult> Calculate([FromBody] CalculatePriceDto request)
         {

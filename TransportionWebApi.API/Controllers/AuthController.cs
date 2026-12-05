@@ -37,8 +37,10 @@ namespace TransportionWebApi.API.Controllers
         [EnableRateLimiting("AuthSensitive")]
         [HttpPost("login")]
         public async Task<IActionResult> Login(
-            [FromBody] LoginDto request)
+            [FromBody] LoginDto request, [FromHeader(Name = "X-Transportion-Request")]
+string? transportionRequest)
         {
+            ValidateTransportionRequest(transportionRequest);
             var result = await _authService.LoginAsync(
                 request,
                 GetIpAddress(),
@@ -75,8 +77,10 @@ namespace TransportionWebApi.API.Controllers
         [AllowAnonymous]
         [EnableRateLimiting("AuthSensitive")]
         [HttpPost("refresh")]
-        public async Task<IActionResult> Refresh()
+        public async Task<IActionResult> Refresh([FromHeader(Name = "X-Transportion-Request")]
+string? transportionRequest)
         {
+            ValidateTransportionRequest(transportionRequest);
             var refreshToken =
                 _cookieHelper.GetRefreshToken(Request);
 
@@ -131,8 +135,10 @@ namespace TransportionWebApi.API.Controllers
         // LOGOUT
 
         [HttpPost("logout")]
-        public async Task<IActionResult> Logout()
+        public async Task<IActionResult> Logout([FromHeader(Name = "X-Transportion-Request")]
+string? transportionRequest)
         {
+            ValidateTransportionRequest(transportionRequest);
             var personnelId = GetPersonnelId();
 
             var sessionId = GetSessionId();
@@ -171,8 +177,10 @@ namespace TransportionWebApi.API.Controllers
         [EnableRateLimiting("AuthSensitive")]
         [HttpPost("change-password")]
         public async Task<IActionResult> ChangePassword(
-            [FromBody] ChangePasswordDto request)
+            [FromBody] ChangePasswordDto request, [FromHeader(Name = "X-Transportion-Request")]
+string? transportionRequest)
         {
+            ValidateTransportionRequest(transportionRequest);
             var personnelId = GetPersonnelId();
 
             var sessionId = GetSessionId();
@@ -237,6 +245,18 @@ namespace TransportionWebApi.API.Controllers
         {
             return Request.Headers["User-Agent"]
                 .ToString();
+        }
+        private static void ValidateTransportionRequest(
+    string? transportionRequest)
+        {
+            if (!string.Equals(
+                transportionRequest,
+                "1",
+                StringComparison.Ordinal))
+            {
+                throw new ValidationException(
+                    "Invalid or missing X-Transportion-Request header.");
+            }
         }
     }
 }
