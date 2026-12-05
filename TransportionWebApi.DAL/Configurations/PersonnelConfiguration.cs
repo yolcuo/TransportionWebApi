@@ -7,7 +7,8 @@ namespace TransportionWebApi.DAL.Configurations
     public class PersonnelConfiguration
         : BaseEntityConfiguration<Personnel>
     {
-        public override void Configure(EntityTypeBuilder<Personnel> builder)
+        public override void Configure(
+            EntityTypeBuilder<Personnel> builder)
         {
             base.Configure(builder);
 
@@ -27,6 +28,12 @@ namespace TransportionWebApi.DAL.Configurations
             builder.Property(x => x.PassportNo)
                 .HasMaxLength(50);
 
+            builder.Property(x => x.Gender)
+                .HasConversion<int>();
+
+            builder.Property(x => x.BirthDay)
+                .HasColumnType("date");
+
             builder.Property(x => x.DialCode)
                 .HasMaxLength(10);
 
@@ -39,21 +46,44 @@ namespace TransportionWebApi.DAL.Configurations
             builder.Property(x => x.Title)
                 .HasMaxLength(100);
 
-            builder.Property(x => x.Gender)
-                .HasConversion<int>()
+            // Authentication
+
+            builder.Property(x => x.Username)
+                .HasMaxLength(100)
+                .UseCollation("Latin1_General_100_CI_AS")
                 .IsRequired(false);
 
-            builder.Property(x => x.BirthDay)
-                .HasColumnType("date");
+            builder.Property(x => x.PasswordHash)
+                .HasMaxLength(255)
+                .IsRequired(false);
 
-            builder.Property(x => x.RoleId)
-                .IsRequired();
+            builder.Property(x => x.IsActive)
+                .IsRequired()
+                .HasDefaultValue(true);
 
-            // Relationships
-            builder.HasOne(x => x.Role)
-                .WithMany()
-                .HasForeignKey(x => x.RoleId)
-                .OnDelete(DeleteBehavior.Restrict);
+            builder.Property(x => x.LastLoginDate)
+                .HasColumnType("datetime2");
+
+            builder.Property(x => x.FailedLoginCount)
+                .IsRequired()
+                .HasDefaultValue(0);
+
+            builder.Property(x => x.LockoutEndDate)
+                .HasColumnType("datetime2");
+
+            builder.Property(x => x.MustChangePassword)
+                .IsRequired()
+                .HasDefaultValue(true);
+
+            builder.Property(x => x.PasswordChangedDate)
+                .HasColumnType("datetime2");
+
+            // Indexes
+
+            builder.HasIndex(x => x.Username)
+                .IsUnique()
+                .HasFilter(
+                    "[Username] IS NOT NULL AND [IsDeleted] = 0");
         }
     }
 }

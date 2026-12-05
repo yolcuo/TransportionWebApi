@@ -6,7 +6,10 @@ namespace TransportionWebApi.BL.Interfaces
     {
         Task<PersonnelDto?> GetByIdAsync(Guid id);
 
-        Task<List<PersonnelDto>> GetAllAsync();
+        Task<List<PersonnelDto>> GetAllAsync(
+            Guid? roleId = null,
+            bool? isActive = null,
+            string? search = null);
 
         Task<PersonnelDto> AddAsync(
             CreatePersonnelDto request);
@@ -16,5 +19,20 @@ namespace TransportionWebApi.BL.Interfaces
             UpdatePersonnelDto request);
 
         Task<bool> DeleteAsync(Guid id);
+
+        Task<PersonnelDto?> UpdateRolesAsync(
+            Guid id,
+            UpdatePersonnelRolesDto request);
+
+        Task<PersonnelDto?> UpdateStatusAsync(
+            Guid id,
+            UpdatePersonnelStatusDto request);
+        Task<PersonnelDto?> UpdateAccountAsync(
+    Guid id,
+    UpdatePersonnelAccountDto request);
+
+        Task<PersonnelDto?> ResetPasswordAsync(
+            Guid id,
+            ResetPersonnelPasswordDto request);
     }
 }

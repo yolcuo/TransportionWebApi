@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using TransportionWebApi.Entities.Enums;
+﻿using TransportionWebApi.Entities.Enums;
 
 namespace TransportionWebApi.Entities.Entities
 {
@@ -12,19 +9,31 @@ namespace TransportionWebApi.Entities.Entities
 
         public string? GovernmentId { get; set; }
         public string? PassportNo { get; set; }
-
-        public string? Telephone { get; set; }
-        public string? Mail { get; set; }
-        public string? DialCode { get; set; }
-
         public Gender? Gender { get; set; }
         public DateTime? BirthDay { get; set; }
 
+        public string? DialCode { get; set; }
+        public string? Telephone { get; set; }
+        public string? Mail { get; set; }
         public string? Title { get; set; }
 
-        public Guid RoleId { get; set; }
+        // Authentication
+        public string? Username { get; set; }
+        public string? PasswordHash { get; set; }
+        public bool IsActive { get; set; } = true;
 
-        // Navigation Property
-        public Role Role { get; set; } = null!;
+        public DateTime? LastLoginDate { get; set; }
+        public int FailedLoginCount { get; set; } = 0;
+        public DateTime? LockoutEndDate { get; set; }
+
+        public bool MustChangePassword { get; set; } = true;
+        public DateTime? PasswordChangedDate { get; set; }
+
+        // Navigation Properties
+        public ICollection<PersonnelRole> PersonnelRoles { get; set; }
+            = new List<PersonnelRole>();
+
+        public ICollection<RefreshToken> RefreshTokens { get; set; }
+            = new List<RefreshToken>();
     }
 }

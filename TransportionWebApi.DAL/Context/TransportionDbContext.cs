@@ -52,6 +52,17 @@ namespace TransportionWebApi.DAL.Context
         // Price and Offer History
         public DbSet<PriceCalculation> PriceCalculations { get; set; }
         public DbSet<TransportOfferHistory> TransportOfferHistories { get; set; }
+        // Authentication & Authorization
+
+        public DbSet<PersonnelRole> PersonnelRoles { get; set; }
+
+        public DbSet<Permission> Permissions { get; set; }
+
+        public DbSet<RolePermission> RolePermissions { get; set; }
+
+        public DbSet<RefreshToken> RefreshTokens { get; set; }
+
+        public DbSet<SeedHistory> SeedHistories { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

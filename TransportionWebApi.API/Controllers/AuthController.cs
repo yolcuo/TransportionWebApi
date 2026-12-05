@@ -1,0 +1,242 @@
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
+using System.IdentityModel.Tokens.Jwt;
+using TransportionWebApi.API.Helpers;
+using TransportionWebApi.BL.Interfaces;
+using TransportionWebApi.Core.Constants;
+using TransportionWebApi.Core.Exceptions;
+using TransportionWebApi.Core.Responses;
+using TransportionWebApi.Entities.DTOs.Auth;
+
+namespace TransportionWebApi.API.Controllers
+{
+    [ApiController]
+    [Route("api/[controller]")]
+    [Authorize]
+    [ResponseCache(
+        NoStore = true,
+        Location = ResponseCacheLocation.None)]
+    public class AuthController : ControllerBase
+    {
+        private readonly IAuthService _authService;
+
+        private readonly AuthCookieHelper _cookieHelper;
+
+        public AuthController(
+            IAuthService authService,
+            AuthCookieHelper cookieHelper)
+        {
+            _authService = authService;
+            _cookieHelper = cookieHelper;
+        }
+
+        // LOGIN
+
+        [AllowAnonymous]
+        [EnableRateLimiting("AuthSensitive")]
+        [HttpPost("login")]
+        public async Task<IActionResult> Login(
+            [FromBody] LoginDto request)
+        {
+            var result = await _authService.LoginAsync(
+                request,
+                GetIpAddress(),
+                GetUserAgent());
+
+            _cookieHelper.SetRefreshToken(
+                Response,
+                result.RefreshToken,
+                result.RefreshTokenExpirationDate);
+
+            var response = new LoginResponseDto
+            {
+                AccessToken = result.AccessToken,
+
+                TokenType = "Bearer",
+
+                AccessTokenExpirationDate =
+                    result.AccessTokenExpirationDate,
+
+                RefreshTokenExpirationDate =
+                    result.RefreshTokenExpirationDate,
+
+                User = result.User
+            };
+
+            return Ok(
+                ApiResponse<LoginResponseDto>.Ok(
+                    response,
+                    "Login successful."));
+        }
+
+        // REFRESH
+
+        [AllowAnonymous]
+        [EnableRateLimiting("AuthSensitive")]
+        [HttpPost("refresh")]
+        public async Task<IActionResult> Refresh()
+        {
+            var refreshToken =
+                _cookieHelper.GetRefreshToken(Request);
+
+            if (string.IsNullOrWhiteSpace(refreshToken))
+            {
+                throw new UnauthorizedException(
+                    "Refresh token is missing.");
+            }
+
+            TransportionWebApi.BL.Models.AuthenticationResult result;
+
+            try
+            {
+                result = await _authService.RefreshAsync(
+                    refreshToken,
+                    GetIpAddress(),
+                    GetUserAgent());
+            }
+            catch (UnauthorizedException)
+            {
+                _cookieHelper.DeleteRefreshToken(Response);
+
+                throw;
+            }
+
+            _cookieHelper.SetRefreshToken(
+                Response,
+                result.RefreshToken,
+                result.RefreshTokenExpirationDate);
+
+            var response = new RefreshTokenResponseDto
+            {
+                AccessToken = result.AccessToken,
+
+                TokenType = "Bearer",
+
+                AccessTokenExpirationDate =
+                    result.AccessTokenExpirationDate,
+
+                RefreshTokenExpirationDate =
+                    result.RefreshTokenExpirationDate,
+
+                User = result.User
+            };
+
+            return Ok(
+                ApiResponse<RefreshTokenResponseDto>.Ok(
+                    response,
+                    "Token refreshed successfully."));
+        }
+
+        // LOGOUT
+
+        [HttpPost("logout")]
+        public async Task<IActionResult> Logout()
+        {
+            var personnelId = GetPersonnelId();
+
+            var sessionId = GetSessionId();
+
+            await _authService.LogoutAsync(
+                personnelId,
+                sessionId,
+                GetIpAddress());
+
+            _cookieHelper.DeleteRefreshToken(Response);
+
+            return Ok(
+                ApiResponse<bool>.Ok(
+                    true,
+                    "Logout successful."));
+        }
+
+        // CURRENT USER
+
+        [HttpGet("me")]
+        public async Task<IActionResult> Me()
+        {
+            var personnelId = GetPersonnelId();
+
+            var result =
+                await _authService.GetCurrentUserAsync(
+                    personnelId);
+
+            return Ok(
+                ApiResponse<CurrentUserDto>.Ok(
+                    result));
+        }
+
+        // CHANGE PASSWORD
+
+        [EnableRateLimiting("AuthSensitive")]
+        [HttpPost("change-password")]
+        public async Task<IActionResult> ChangePassword(
+            [FromBody] ChangePasswordDto request)
+        {
+            var personnelId = GetPersonnelId();
+
+            var sessionId = GetSessionId();
+
+            await _authService.ChangePasswordAsync(
+                personnelId,
+                sessionId,
+                request,
+                GetIpAddress());
+
+            _cookieHelper.DeleteRefreshToken(Response);
+
+            return Ok(
+                ApiResponse<bool>.Ok(
+                    true,
+                    "Password changed successfully. " +
+                    "Please log in again."));
+        }
+
+        // PRIVATE METHODS
+
+        private Guid GetPersonnelId()
+        {
+            var claim = User.FindFirst(
+                JwtRegisteredClaimNames.Sub);
+
+            if (claim == null ||
+                !Guid.TryParse(claim.Value, out var personnelId) ||
+                personnelId == Guid.Empty)
+            {
+                throw new UnauthorizedException(
+                    "Invalid personnel identity.");
+            }
+
+            return personnelId;
+        }
+
+        private Guid GetSessionId()
+        {
+            var claim = User.FindFirst(
+                CustomClaimTypes.SessionId);
+
+            if (claim == null ||
+                !Guid.TryParse(claim.Value, out var sessionId) ||
+                sessionId == Guid.Empty)
+            {
+                throw new UnauthorizedException(
+                    "Invalid session identity.");
+            }
+
+            return sessionId;
+        }
+
+        private string? GetIpAddress()
+        {
+            return HttpContext.Connection
+                .RemoteIpAddress?
+                .ToString();
+        }
+
+        private string? GetUserAgent()
+        {
+            return Request.Headers["User-Agent"]
+                .ToString();
+        }
+    }
+}

@@ -3,6 +3,7 @@ using TransportionWebApi.BL.Interfaces;
 using TransportionWebApi.Core.Exceptions;
 using TransportionWebApi.Core.Responses;
 using TransportionWebApi.Entities.DTOs.Role;
+using TransportionWebApi.Entities.DTOs.Permission;
 
 namespace TransportionWebApi.API.Controllers
 {
@@ -10,48 +11,53 @@ namespace TransportionWebApi.API.Controllers
     [Route("api/[controller]")]
     public class RolesController : ControllerBase
     {
-        private readonly IRoleService _roleService;
+        private readonly IRoleService _service;
 
-        public RolesController(IRoleService roleService)
+        public RolesController(IRoleService service)
         {
-            _roleService = roleService;
+            _service = service;
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetAll()
+        public async Task<IActionResult> GetAll(
+            [FromQuery] bool? isActive = null,
+            [FromQuery] string? search = null)
         {
-            var roles = await _roleService.GetAllAsync();
+            var result = await _service.GetAllAsync(
+                isActive,
+                search);
 
             return Ok(
-                ApiResponse<List<RoleDto>>.Ok(roles));
+                ApiResponse<List<RoleDto>>.Ok(result));
         }
 
         [HttpGet("{id:guid}")]
         public async Task<IActionResult> GetById(Guid id)
         {
-            var role = await _roleService.GetByIdAsync(id);
+            var result = await _service.GetByIdAsync(id);
 
-            if (role == null)
-                throw new NotFoundException("Role not found.");
+            if (result == null)
+            {
+                throw new NotFoundException(
+                    "Role not found.");
+            }
 
             return Ok(
-                ApiResponse<RoleDto>.Ok(role));
+                ApiResponse<RoleDto>.Ok(result));
         }
 
         [HttpPost]
         public async Task<IActionResult> Create(
             [FromBody] CreateRoleDto request)
         {
-            var role = await _roleService.AddAsync(request);
-
-            var response = ApiResponse<RoleDto>.Ok(
-                role,
-                "Role created successfully.");
+            var result = await _service.AddAsync(request);
 
             return CreatedAtAction(
                 nameof(GetById),
-                new { id = role.Id },
-                response);
+                new { id = result.Id },
+                ApiResponse<RoleDto>.Ok(
+                    result,
+                    "Role created successfully."));
         }
 
         [HttpPut("{id:guid}")]
@@ -59,29 +65,77 @@ namespace TransportionWebApi.API.Controllers
             Guid id,
             [FromBody] UpdateRoleDto request)
         {
-            var role = await _roleService.UpdateAsync(id, request);
+            var result = await _service.UpdateAsync(
+                id,
+                request);
 
-            if (role == null)
-                throw new NotFoundException("Role not found.");
+            if (result == null)
+            {
+                throw new NotFoundException(
+                    "Role not found.");
+            }
 
             return Ok(
                 ApiResponse<RoleDto>.Ok(
-                    role,
+                    result,
                     "Role updated successfully."));
         }
 
         [HttpDelete("{id:guid}")]
         public async Task<IActionResult> Delete(Guid id)
         {
-            var result = await _roleService.DeleteAsync(id);
+            var result = await _service.DeleteAsync(id);
 
             if (!result)
-                throw new NotFoundException("Role not found.");
+            {
+                throw new NotFoundException(
+                    "Role not found.");
+            }
 
             return Ok(
                 ApiResponse<bool>.Ok(
                     true,
                     "Role deleted successfully."));
+        }
+
+        [HttpGet("{id:guid}/permissions")]
+        public async Task<IActionResult> GetPermissions(
+            Guid id)
+        {
+            var result =
+                await _service.GetPermissionsAsync(id);
+
+            if (result == null)
+            {
+                throw new NotFoundException(
+                    "Role not found.");
+            }
+
+            return Ok(
+                ApiResponse<List<PermissionDto>>.Ok(
+                    result));
+        }
+
+        [HttpPut("{id:guid}/permissions")]
+        public async Task<IActionResult> UpdatePermissions(
+            Guid id,
+            [FromBody] UpdateRolePermissionsDto request)
+        {
+            var result =
+                await _service.UpdatePermissionsAsync(
+                    id,
+                    request);
+
+            if (result == null)
+            {
+                throw new NotFoundException(
+                    "Role not found.");
+            }
+
+            return Ok(
+                ApiResponse<List<PermissionDto>>.Ok(
+                    result,
+                    "Role permissions updated successfully."));
         }
     }
 }

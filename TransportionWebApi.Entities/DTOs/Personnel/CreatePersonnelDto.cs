@@ -36,7 +36,17 @@ namespace TransportionWebApi.Entities.DTOs.Personnel
         [MaxLength(100)]
         public string? Title { get; set; }
 
+        [MaxLength(100)]
+        public string? Username { get; set; }
+
+        [MinLength(8)]
+        [MaxLength(72)]
+        public string? Password { get; set; }
+
         [Required]
-        public Guid RoleId { get; set; }
+        [MinLength(1)]
+        public List<Guid> RoleIds { get; set; } = new();
+
+        public bool IsActive { get; set; } = true;
     }
 }

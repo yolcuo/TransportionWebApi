@@ -1,4 +1,6 @@
-﻿using Microsoft.EntityFrameworkCore.Storage;
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
+using System.Data;
 using TransportionWebApi.Core.Interfaces;
 using TransportionWebApi.DAL.Context;
 
@@ -7,6 +9,7 @@ namespace TransportionWebApi.DAL.UnitOfWork
     public class UnitOfWork : IUnitOfWork
     {
         private readonly TransportionDbContext _context;
+
         private IDbContextTransaction? _transaction;
 
         public UnitOfWork(TransportionDbContext context)
@@ -21,7 +24,16 @@ namespace TransportionWebApi.DAL.UnitOfWork
                 cancellationToken);
         }
 
+        public Task BeginTransactionAsync(
+            CancellationToken cancellationToken = default)
+        {
+            return BeginTransactionAsync(
+                IsolationLevel.ReadCommitted,
+                cancellationToken);
+        }
+
         public async Task BeginTransactionAsync(
+            IsolationLevel isolationLevel,
             CancellationToken cancellationToken = default)
         {
             if (_transaction != null)
@@ -30,8 +42,10 @@ namespace TransportionWebApi.DAL.UnitOfWork
                     "An active transaction already exists.");
             }
 
-            _transaction = await _context.Database
-                .BeginTransactionAsync(cancellationToken);
+            _transaction =
+                await _context.Database.BeginTransactionAsync(
+                    isolationLevel,
+                    cancellationToken);
         }
 
         public async Task CommitTransactionAsync(
@@ -43,38 +57,51 @@ namespace TransportionWebApi.DAL.UnitOfWork
                     "No active transaction exists.");
             }
 
-            await _transaction.CommitAsync(cancellationToken);
+            await _transaction.CommitAsync(
+                cancellationToken);
 
-            await _transaction.DisposeAsync();
+            var transaction = _transaction;
+
             _transaction = null;
+
+            await transaction.DisposeAsync();
         }
 
         public async Task RollbackTransactionAsync(
             CancellationToken cancellationToken = default)
         {
             if (_transaction == null)
-            {
                 return;
-            }
+
+            var transaction = _transaction;
+
+            _transaction = null;
 
             try
             {
-                await _transaction.RollbackAsync(
+                await transaction.RollbackAsync(
                     cancellationToken);
             }
             finally
             {
-                await _transaction.DisposeAsync();
-                _transaction = null;
-
-                _context.ChangeTracker.Clear();
+                try
+                {
+                    await transaction.DisposeAsync();
+                }
+                finally
+                {
+                    _context.ChangeTracker.Clear();
+                }
             }
         }
 
         public void Dispose()
         {
-            _transaction?.Dispose();
+            var transaction = _transaction;
+
             _transaction = null;
+
+            transaction?.Dispose();
         }
     }
 }

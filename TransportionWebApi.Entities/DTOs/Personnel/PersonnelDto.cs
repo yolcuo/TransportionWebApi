@@ -1,4 +1,5 @@
 ﻿using TransportionWebApi.Entities.DTOs.Common;
+using TransportionWebApi.Entities.DTOs.Role;
 using TransportionWebApi.Entities.Enums;
 
 namespace TransportionWebApi.Entities.DTOs.Personnel
@@ -25,10 +26,25 @@ namespace TransportionWebApi.Entities.DTOs.Personnel
 
         public string? Title { get; set; }
 
-        public Guid RoleId { get; set; }
+        public string? Username { get; set; }
 
-        public string RoleName { get; set; } = string.Empty;
+        public bool IsActive { get; set; }
 
-        public string FullName => $"{FirstName} {LastName}";
+        public bool HasLoginAccount { get; set; }
+
+        public DateTime? LastLoginDate { get; set; }
+
+        public int FailedLoginCount { get; set; }
+
+        public DateTime? LockoutEndDate { get; set; }
+
+        public bool MustChangePassword { get; set; }
+
+        public DateTime? PasswordChangedDate { get; set; }
+
+        public List<RoleDto> Roles { get; set; } = new();
+
+        public string FullName =>
+            $"{FirstName} {LastName}".Trim();
     }
 }

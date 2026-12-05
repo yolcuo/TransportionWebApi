@@ -1,4 +1,6 @@
-﻿namespace TransportionWebApi.Core.Interfaces
+﻿using System.Data;
+
+namespace TransportionWebApi.Core.Interfaces
 {
     public interface IUnitOfWork : IDisposable
     {
@@ -6,6 +8,10 @@
             CancellationToken cancellationToken = default);
 
         Task BeginTransactionAsync(
+            CancellationToken cancellationToken = default);
+
+        Task BeginTransactionAsync(
+            IsolationLevel isolationLevel,
             CancellationToken cancellationToken = default);
 
         Task CommitTransactionAsync(

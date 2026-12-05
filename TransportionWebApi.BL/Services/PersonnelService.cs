@@ -1,75 +1,103 @@
-﻿using TransportionWebApi.BL.Interfaces;
+﻿using System.Data;
+using TransportionWebApi.BL.Interfaces;
 using TransportionWebApi.Core.Exceptions;
 using TransportionWebApi.Core.Interfaces;
 using TransportionWebApi.Core.Interfaces.Repositories;
 using TransportionWebApi.Entities.DTOs.Personnel;
+using TransportionWebApi.Entities.DTOs.Role;
 using TransportionWebApi.Entities.Entities;
-using TransportionWebApi.Entities.Enums;
+using TransportionWebApi.Core.Constants;
 
 namespace TransportionWebApi.BL.Services
 {
     public class PersonnelService : IPersonnelService
     {
-        private readonly IGenericRepository<Personnel> _personnelRepository;
-        private readonly IGenericRepository<Role> _roleRepository;
-        private readonly IGenericRepository<Transport> _transportRepository;
+        private readonly IGenericRepository<Personnel> _personnel;
+        private readonly IGenericRepository<Role> _role;
+        private readonly IGenericRepository<PersonnelRole> _personnelRole;
+        private readonly IGenericRepository<RefreshToken> _refreshToken;
+        private readonly IGenericRepository<Transport> _transport;
+
+        private readonly IPasswordService _passwordService;
         private readonly IUnitOfWork _unitOfWork;
 
+       
+
         public PersonnelService(
-            IGenericRepository<Personnel> personnelRepository,
-            IGenericRepository<Role> roleRepository,
-            IGenericRepository<Transport> transportRepository,
+            IGenericRepository<Personnel> personnel,
+            IGenericRepository<Role> role,
+            IGenericRepository<PersonnelRole> personnelRole,
+            IGenericRepository<RefreshToken> refreshToken,
+            IGenericRepository<Transport> transport,
+            IPasswordService passwordService,
             IUnitOfWork unitOfWork)
         {
-            _personnelRepository = personnelRepository;
-            _roleRepository = roleRepository;
-            _transportRepository = transportRepository;
+            _personnel = personnel;
+            _role = role;
+            _personnelRole = personnelRole;
+            _refreshToken = refreshToken;
+            _transport = transport;
+
+            _passwordService = passwordService;
             _unitOfWork = unitOfWork;
         }
 
+        #region Get
+
         public async Task<PersonnelDto?> GetByIdAsync(Guid id)
         {
-            var personnel = await _personnelRepository
-                .GetByIdAsync(id);
+            var entity = await _personnel.GetByIdAsync(id);
 
-            if (personnel == null)
+            if (entity == null)
                 return null;
 
-            var role = await _roleRepository
-                .GetByIdAsync(personnel.RoleId);
-
-            return MapToDto(
-                personnel,
-                role?.Name ?? string.Empty);
+            return await MapAsync(entity);
         }
 
-        public async Task<List<PersonnelDto>> GetAllAsync()
+        public async Task<List<PersonnelDto>> GetAllAsync(
+            Guid? roleId = null,
+            bool? isActive = null,
+            string? search = null)
         {
-            var personnels = await _personnelRepository
-                .GetAllAsync();
+            search = Normalize(search);
 
-            var roleIds = personnels
-                .Select(x => x.RoleId)
-                .Distinct()
-                .ToList();
+            var personnels = await _personnel.GetAllAsync(x =>
+                (!isActive.HasValue ||
+                    x.IsActive == isActive.Value)
+                &&
+                (search == null ||
+                    x.FirstName.Contains(search) ||
+                    x.LastName.Contains(search) ||
+                    (x.Username != null &&
+                        x.Username.Contains(search)) ||
+                    (x.Mail != null &&
+                        x.Mail.Contains(search)) ||
+                    (x.Telephone != null &&
+                        x.Telephone.Contains(search)) ||
+                    (x.GovernmentId != null &&
+                        x.GovernmentId.Contains(search))));
 
-            var roles = await _roleRepository
-                .GetAllAsync(x => roleIds.Contains(x.Id));
+            if (roleId.HasValue)
+            {
+                var roleAssignments =
+                    await _personnelRole.GetAllAsync(
+                        x => x.RoleId == roleId.Value);
 
-            var roleDictionary = roles.ToDictionary(
-                x => x.Id,
-                x => x.Name);
+                var personnelIds = roleAssignments
+                    .Select(x => x.PersonnelId)
+                    .ToHashSet();
 
-            return personnels
-                .OrderBy(x => x.FirstName)
-                .ThenBy(x => x.LastName)
-                .Select(x => MapToDto(
-                    x,
-                    roleDictionary.GetValueOrDefault(
-                        x.RoleId,
-                        string.Empty)))
-                .ToList();
+                personnels = personnels
+                    .Where(x => personnelIds.Contains(x.Id))
+                    .ToList();
+            }
+
+            return await MapListAsync(personnels);
         }
+
+        #endregion
+
+        #region Add
 
         public async Task<PersonnelDto> AddAsync(
             CreatePersonnelDto request)
@@ -78,117 +106,351 @@ namespace TransportionWebApi.BL.Services
                 request.FirstName,
                 request.LastName,
                 request.Gender,
-                request.BirthDay,
-                request.RoleId);
+                request.BirthDay);
 
-            var role = await GetRoleAsync(request.RoleId);
+            
+            var username = Normalize(request.Username);
 
-            var personnel = new Personnel
+            var hasUsername = username != null;
+            var hasPassword = request.Password != null;
+
+            if (hasUsername != hasPassword)
             {
+                throw new ValidationException(
+                    "Username and password must be provided together.");
+            }
+
+            string? passwordHash = null;
+
+            if (hasUsername)
+            {
+                await ValidateUsernameAsync(username!);
+
+                passwordHash = _passwordService.HashPassword(
+                    request.Password!);
+            }
+
+            var entity = new Personnel
+            {
+                Id = Guid.NewGuid(),
+
                 FirstName = request.FirstName.Trim(),
                 LastName = request.LastName.Trim(),
-                GovernmentId = NormalizeString(request.GovernmentId),
-                PassportNo = NormalizeString(request.PassportNo),
+
+                GovernmentId = Normalize(request.GovernmentId),
+                PassportNo = Normalize(request.PassportNo),
                 Gender = request.Gender,
                 BirthDay = request.BirthDay?.Date,
-                DialCode = NormalizeString(request.DialCode),
-                Telephone = NormalizeString(request.Telephone),
-                Mail = NormalizeString(request.Mail),
-                Title = NormalizeString(request.Title),
-                RoleId = request.RoleId,
+
+                DialCode = Normalize(request.DialCode),
+                Telephone = Normalize(request.Telephone),
+                Mail = Normalize(request.Mail),
+                Title = Normalize(request.Title),
+
+                Username = username,
+                PasswordHash = passwordHash,
+
+                IsActive = request.IsActive,
+                FailedLoginCount = 0,
+                MustChangePassword = hasUsername,
+
+                PasswordChangedDate = hasUsername
+                    ? DateTime.UtcNow
+                    : null,
+
                 CreatedDate = DateTime.UtcNow
             };
 
-            await _personnelRepository.AddAsync(personnel);
+            await _unitOfWork.BeginTransactionAsync(
+    IsolationLevel.Serializable);
 
-            await _unitOfWork.SaveChangesAsync();
+            try
+            {
+                var roleIds = await ValidateRolesAsync(
+                    request.RoleIds);
 
-            return MapToDto(personnel, role.Name);
+                await _personnel.AddAsync(entity);
+
+                var personnelRoles = roleIds.Select(roleId =>
+                    new PersonnelRole
+                    {
+                        Id = Guid.NewGuid(),
+                        PersonnelId = entity.Id,
+                        RoleId = roleId,
+                        CreatedDate = DateTime.UtcNow
+                    }).ToList();
+
+                await _personnelRole.AddRangeAsync(
+                    personnelRoles);
+
+                await _unitOfWork.SaveChangesAsync();
+
+                await _unitOfWork.CommitTransactionAsync();
+            }
+            catch
+            {
+                await _unitOfWork.RollbackTransactionAsync();
+                throw;
+            }
+
+            return await MapAsync(entity);
         }
+
+        #endregion
+
+        #region Update
 
         public async Task<PersonnelDto?> UpdateAsync(
             Guid id,
             UpdatePersonnelDto request)
         {
-            var personnel = await _personnelRepository
-                .GetByIdAsync(id);
+            var entity = await _personnel.GetByIdAsync(id);
 
-            if (personnel == null)
+            if (entity == null)
                 return null;
 
             ValidatePersonnel(
                 request.FirstName,
                 request.LastName,
                 request.Gender,
-                request.BirthDay,
-                request.RoleId);
+                request.BirthDay);
 
-            var role = await GetRoleAsync(request.RoleId);
+            entity.FirstName = request.FirstName.Trim();
+            entity.LastName = request.LastName.Trim();
 
-            personnel.FirstName = request.FirstName.Trim();
-            personnel.LastName = request.LastName.Trim();
-            personnel.GovernmentId = NormalizeString(request.GovernmentId);
-            personnel.PassportNo = NormalizeString(request.PassportNo);
-            personnel.Gender = request.Gender;
-            personnel.BirthDay = request.BirthDay?.Date;
-            personnel.DialCode = NormalizeString(request.DialCode);
-            personnel.Telephone = NormalizeString(request.Telephone);
-            personnel.Mail = NormalizeString(request.Mail);
-            personnel.Title = NormalizeString(request.Title);
-            personnel.RoleId = request.RoleId;
+            entity.GovernmentId =
+                Normalize(request.GovernmentId);
 
-            _personnelRepository.Update(personnel);
+            entity.PassportNo =
+                Normalize(request.PassportNo);
+
+            entity.Gender = request.Gender;
+            entity.BirthDay = request.BirthDay?.Date;
+
+            entity.DialCode = Normalize(request.DialCode);
+            entity.Telephone = Normalize(request.Telephone);
+            entity.Mail = Normalize(request.Mail);
+            entity.Title = Normalize(request.Title);
+
+            _personnel.Update(entity);
 
             await _unitOfWork.SaveChangesAsync();
 
-            return MapToDto(personnel, role.Name);
+            return await MapAsync(entity);
         }
+
+        #endregion
+
+        #region Update Roles
+
+        public async Task<PersonnelDto?> UpdateRolesAsync(
+            Guid id,
+            UpdatePersonnelRolesDto request)
+        {
+            await _unitOfWork.BeginTransactionAsync(
+    IsolationLevel.Serializable);
+
+            try
+            {
+                var entity = await _personnel.GetByIdAsync(id);
+
+                if (entity == null)
+                {
+                    await _unitOfWork.RollbackTransactionAsync();
+                    return null;
+                }
+
+                var newRoleIds = await ValidateRolesAsync(
+                    request.RoleIds);
+
+                var currentRoles =
+                    await _personnelRole.GetAllAsync(
+                        x => x.PersonnelId == id);
+
+                var currentRoleIds = currentRoles
+                    .Select(x => x.RoleId)
+                    .ToHashSet();
+
+                var adminRole = await GetAdminRoleAsync();
+
+                if (adminRole != null &&
+                    currentRoleIds.Contains(adminRole.Id) &&
+                    !newRoleIds.Contains(adminRole.Id))
+                {
+                    await EnsureAnotherAdminExistsAsync(entity);
+                }
+
+                var rolesToRemove = currentRoles
+                    .Where(x => !newRoleIds.Contains(x.RoleId))
+                    .ToList();
+
+                var rolesToAdd = newRoleIds
+                    .Where(x => !currentRoleIds.Contains(x))
+                    .Select(roleId => new PersonnelRole
+                    {
+                        Id = Guid.NewGuid(),
+                        PersonnelId = id,
+                        RoleId = roleId,
+                        CreatedDate = DateTime.UtcNow
+                    })
+                    .ToList();
+
+                if (rolesToRemove.Count > 0)
+                {
+                    _personnelRole.DeleteRange(rolesToRemove);
+                }
+
+                if (rolesToAdd.Count > 0)
+                {
+                    await _personnelRole.AddRangeAsync(
+                        rolesToAdd);
+                }
+
+                if (rolesToRemove.Count > 0 ||
+                    rolesToAdd.Count > 0)
+                {
+                    _personnel.Update(entity);
+                }
+
+                await _unitOfWork.SaveChangesAsync();
+
+                await _unitOfWork.CommitTransactionAsync();
+
+                return await MapAsync(entity);
+            }
+            catch
+            {
+                await _unitOfWork.RollbackTransactionAsync();
+                throw;
+            }
+        }
+
+        #endregion
+
+        #region Update Status
+
+        public async Task<PersonnelDto?> UpdateStatusAsync(
+            Guid id,
+            UpdatePersonnelStatusDto request)
+        {
+            if (!request.IsActive.HasValue)
+            {
+                throw new ValidationException(
+                    "IsActive is required.");
+            }
+
+            await _unitOfWork.BeginTransactionAsync(
+    IsolationLevel.Serializable);
+
+            try
+            {
+                var entity = await _personnel.GetByIdAsync(id);
+
+                if (entity == null)
+                {
+                    await _unitOfWork.RollbackTransactionAsync();
+                    return null;
+                }
+
+                var newStatus = request.IsActive.Value;
+
+                if (entity.IsActive != newStatus)
+                {
+                    if (!newStatus)
+                    {
+                        await EnsureAnotherAdminExistsAsync(
+                            entity);
+
+                        await RevokeAllSessionsAsync(id);
+                    }
+
+                    entity.IsActive = newStatus;
+
+                    _personnel.Update(entity);
+
+                    await _unitOfWork.SaveChangesAsync();
+                }
+
+                await _unitOfWork.CommitTransactionAsync();
+
+                return await MapAsync(entity);
+            }
+            catch
+            {
+                await _unitOfWork.RollbackTransactionAsync();
+                throw;
+            }
+        }
+
+        #endregion
+
+        #region Delete
 
         public async Task<bool> DeleteAsync(Guid id)
         {
-            var personnel = await _personnelRepository
-                .GetByIdAsync(id);
+            await _unitOfWork.BeginTransactionAsync(
+    IsolationLevel.Serializable);
 
-            if (personnel == null)
-                return false;
-
-            var hasTransport = await _transportRepository
-                .AnyAsync(x => x.AssignedUserId == id);
-
-            if (hasTransport)
+            try
             {
-                throw new ConflictException(
-                    "The personnel cannot be deleted because " +
-                    "they are assigned to transport records.");
+                var entity = await _personnel.GetByIdAsync(id);
+
+                if (entity == null)
+                {
+                    await _unitOfWork.RollbackTransactionAsync();
+                    return false;
+                }
+
+                var hasTransport =
+                    await _transport.AnyAsync(
+                        x => x.AssignedUserId == id);
+
+                if (hasTransport)
+                {
+                    throw new ConflictException(
+                        "The personnel cannot be deleted " +
+                        "because associated transport records exist.");
+                }
+
+                await EnsureAnotherAdminExistsAsync(entity);
+
+                await RevokeAllSessionsAsync(id);
+
+                var personnelRoles =
+                    await _personnelRole.GetAllAsync(
+                        x => x.PersonnelId == id);
+
+                if (personnelRoles.Count > 0)
+                {
+                    _personnelRole.DeleteRange(personnelRoles);
+                }
+
+                entity.IsActive = false;
+
+                _personnel.Delete(entity);
+
+                await _unitOfWork.SaveChangesAsync();
+
+                await _unitOfWork.CommitTransactionAsync();
+
+                return true;
             }
-
-            _personnelRepository.Delete(personnel);
-
-            await _unitOfWork.SaveChangesAsync();
-
-            return true;
+            catch
+            {
+                await _unitOfWork.RollbackTransactionAsync();
+                throw;
+            }
         }
 
-        private async Task<Role> GetRoleAsync(Guid roleId)
-        {
-            var role = await _roleRepository
-                .GetByIdAsync(roleId);
+        #endregion
 
-            if (role == null)
-            {
-                throw new NotFoundException(
-                    "Role not found.");
-            }
-
-            return role;
-        }
+        #region Validation
 
         private static void ValidatePersonnel(
-            string? firstName,
-            string? lastName,
-            Gender? gender,
-            DateTime? birthDay,
-            Guid roleId)
+            string firstName,
+            string lastName,
+            TransportionWebApi.Entities.Enums.Gender? gender,
+            DateTime? birthDay)
         {
             var errors = new List<string>();
 
@@ -196,31 +458,16 @@ namespace TransportionWebApi.BL.Services
             {
                 errors.Add("First name is required.");
             }
-            else if (firstName.Trim().Length > 100)
-            {
-                errors.Add(
-                    "First name cannot exceed 100 characters.");
-            }
 
             if (string.IsNullOrWhiteSpace(lastName))
             {
                 errors.Add("Last name is required.");
             }
-            else if (lastName.Trim().Length > 100)
-            {
-                errors.Add(
-                    "Last name cannot exceed 100 characters.");
-            }
-
-            if (roleId == Guid.Empty)
-            {
-                errors.Add("Role is required.");
-            }
 
             if (gender.HasValue &&
-                !Enum.IsDefined(typeof(Gender), gender.Value))
+                !Enum.IsDefined(gender.Value))
             {
-                errors.Add("Invalid gender value.");
+                errors.Add("Invalid gender.");
             }
 
             if (birthDay.HasValue &&
@@ -236,37 +483,486 @@ namespace TransportionWebApi.BL.Services
             }
         }
 
-        private static string? NormalizeString(string? value)
+        private async Task<List<Guid>> ValidateRolesAsync(
+            List<Guid>? roleIds)
+        {
+            if (roleIds == null || roleIds.Count == 0)
+            {
+                throw new ValidationException(
+                    "At least one role is required.");
+            }
+
+            if (roleIds.Any(x => x == Guid.Empty))
+            {
+                throw new ValidationException(
+                    "Invalid role ID.");
+            }
+
+            var distinctRoleIds = roleIds
+                .Distinct()
+                .ToList();
+
+            if (distinctRoleIds.Count != roleIds.Count)
+            {
+                throw new ValidationException(
+                    "Duplicate roles are not allowed.");
+            }
+
+            var roles = await _role.GetAllAsync(x =>
+                distinctRoleIds.Contains(x.Id) &&
+                x.IsActive);
+
+            if (roles.Count != distinctRoleIds.Count)
+            {
+                throw new ValidationException(
+                    "One or more roles do not exist or are inactive.");
+            }
+
+            return distinctRoleIds;
+        }
+
+        private async Task ValidateUsernameAsync(
+            string username,
+            Guid? excludedPersonnelId = null)
+        {
+            if (string.IsNullOrWhiteSpace(username))
+            {
+                throw new ValidationException(
+                    "Username is required.");
+            }
+
+            if (username.Length > 100)
+            {
+                throw new ValidationException(
+                    "Username cannot exceed 100 characters.");
+            }
+
+            if (username.Any(char.IsWhiteSpace))
+            {
+                throw new ValidationException(
+                    "Username cannot contain whitespace.");
+            }
+
+            var exists = await _personnel.AnyAsync(x =>
+                x.Username == username &&
+                (!excludedPersonnelId.HasValue ||
+                    x.Id != excludedPersonnelId.Value));
+
+            if (exists)
+            {
+                throw new ConflictException(
+                    "Username already exists.");
+            }
+        }
+
+        #endregion
+
+        #region Admin Protection
+
+        private async Task<Role?> GetAdminRoleAsync()
+        {
+            return await _role.GetAsync(x =>
+                x.Code == RoleCodes.Admin &&
+                x.IsActive);
+        }
+
+        private async Task EnsureAnotherAdminExistsAsync(
+            Personnel entity)
+        {
+            if (!entity.IsActive ||
+                string.IsNullOrWhiteSpace(entity.Username) ||
+                string.IsNullOrWhiteSpace(entity.PasswordHash))
+            {
+                return;
+            }
+
+            var adminRole = await GetAdminRoleAsync();
+
+            if (adminRole == null)
+                return;
+
+            var isAdmin = await _personnelRole.AnyAsync(x =>
+                x.PersonnelId == entity.Id &&
+                x.RoleId == adminRole.Id);
+
+            if (!isAdmin)
+                return;
+
+            var otherAdminRoles =
+                await _personnelRole.GetAllAsync(x =>
+                    x.RoleId == adminRole.Id &&
+                    x.PersonnelId != entity.Id);
+
+            var otherAdminIds = otherAdminRoles
+                .Select(x => x.PersonnelId)
+                .Distinct()
+                .ToList();
+
+            var anotherAdminExists =
+                await _personnel.AnyAsync(x =>
+                    otherAdminIds.Contains(x.Id) &&
+                    x.IsActive &&
+                    x.Username != null &&
+                    x.Username != "" &&
+                    x.PasswordHash != null &&
+                    x.PasswordHash != "");
+
+            if (!anotherAdminExists)
+            {
+                throw new ConflictException(
+                    "The last active administrator account " +
+                    "cannot be removed or deactivated.");
+            }
+        }
+
+        #endregion
+
+        #region Session Management
+
+        private async Task RevokeAllSessionsAsync(
+            Guid personnelId)
+        {
+            var tokens = await _refreshToken.GetAllAsync(x =>
+                x.PersonnelId == personnelId &&
+                x.RevokedDate == null);
+
+            var now = DateTime.UtcNow;
+
+            foreach (var token in tokens)
+            {
+                token.RevokedDate = now;
+
+                _refreshToken.Update(token);
+            }
+        }
+
+        #endregion
+
+        #region Mapping
+
+        private async Task<PersonnelDto> MapAsync(
+            Personnel entity)
+        {
+            var result = await MapListAsync(
+                new List<Personnel> { entity });
+
+            return result[0];
+        }
+
+        private async Task<List<PersonnelDto>> MapListAsync(
+            List<Personnel> personnels)
+        {
+            if (personnels.Count == 0)
+                return new List<PersonnelDto>();
+
+            var personnelIds = personnels
+                .Select(x => x.Id)
+                .ToList();
+
+            var personnelRoles =
+                await _personnelRole.GetAllAsync(x =>
+                    personnelIds.Contains(x.PersonnelId));
+
+            var roleIds = personnelRoles
+                .Select(x => x.RoleId)
+                .Distinct()
+                .ToList();
+
+            var roles = await _role.GetAllAsync(x =>
+                roleIds.Contains(x.Id));
+
+            var roleDictionary = roles.ToDictionary(
+                x => x.Id);
+
+            var personnelRoleLookup =
+                personnelRoles.ToLookup(
+                    x => x.PersonnelId);
+
+            return personnels.Select(entity =>
+            {
+                var assignedRoles =
+                    personnelRoleLookup[entity.Id]
+                        .Where(x =>
+                            roleDictionary.ContainsKey(x.RoleId))
+                        .Select(x =>
+                            MapRole(roleDictionary[x.RoleId]))
+                        .OrderBy(x => x.Name)
+                        .ToList();
+
+                return Map(entity, assignedRoles);
+            })
+            .OrderBy(x => x.FullName)
+            .ThenBy(x => x.Id)
+            .ToList();
+        }
+
+        private static PersonnelDto Map(
+            Personnel entity,
+            List<RoleDto> roles)
+        {
+            return new PersonnelDto
+            {
+                Id = entity.Id,
+
+                FirstName = entity.FirstName,
+                LastName = entity.LastName,
+
+                GovernmentId = entity.GovernmentId,
+                PassportNo = entity.PassportNo,
+                Gender = entity.Gender,
+                BirthDay = entity.BirthDay,
+
+                DialCode = entity.DialCode,
+                Telephone = entity.Telephone,
+                Mail = entity.Mail,
+                Title = entity.Title,
+
+                Username = entity.Username,
+                IsActive = entity.IsActive,
+
+                HasLoginAccount =
+                    !string.IsNullOrWhiteSpace(entity.Username) &&
+                    !string.IsNullOrWhiteSpace(entity.PasswordHash),
+
+                LastLoginDate = entity.LastLoginDate,
+                FailedLoginCount = entity.FailedLoginCount,
+                LockoutEndDate = entity.LockoutEndDate,
+                MustChangePassword = entity.MustChangePassword,
+                PasswordChangedDate = entity.PasswordChangedDate,
+
+                Roles = roles,
+
+                CreatedDate = entity.CreatedDate,
+                UpdatedDate = entity.UpdatedDate,
+                CreatedBy = entity.CreatedBy,
+                UpdatedBy = entity.UpdatedBy
+            };
+        }
+
+        private static RoleDto MapRole(Role entity)
+        {
+            return new RoleDto
+            {
+                Id = entity.Id,
+                Name = entity.Name,
+                Code = entity.Code,
+                Description = entity.Description,
+                IsActive = entity.IsActive,
+                IsSystemRole = entity.IsSystemRole,
+
+                CreatedDate = entity.CreatedDate,
+                UpdatedDate = entity.UpdatedDate,
+                CreatedBy = entity.CreatedBy,
+                UpdatedBy = entity.UpdatedBy
+            };
+        }
+
+        #endregion
+
+        #region Helpers
+
+        private static string? Normalize(string? value)
         {
             return string.IsNullOrWhiteSpace(value)
                 ? null
                 : value.Trim();
         }
 
-        private static PersonnelDto MapToDto(
-            Personnel personnel,
-            string roleName)
+        #endregion
+        public async Task<PersonnelDto?> UpdateAccountAsync(
+    Guid id,
+    UpdatePersonnelAccountDto request)
         {
-            return new PersonnelDto
+            var username = Normalize(request.Username);
+
+            if (string.IsNullOrWhiteSpace(username))
             {
-                Id = personnel.Id,
-                FirstName = personnel.FirstName,
-                LastName = personnel.LastName,
-                GovernmentId = personnel.GovernmentId,
-                PassportNo = personnel.PassportNo,
-                Gender = personnel.Gender,
-                BirthDay = personnel.BirthDay,
-                DialCode = personnel.DialCode,
-                Telephone = personnel.Telephone,
-                Mail = personnel.Mail,
-                Title = personnel.Title,
-                RoleId = personnel.RoleId,
-                RoleName = roleName,
-                CreatedDate = personnel.CreatedDate,
-                CreatedBy = personnel.CreatedBy,
-                UpdatedDate = personnel.UpdatedDate,
-                UpdatedBy = personnel.UpdatedBy
-            };
+                throw new ValidationException(
+                    "Username is required.");
+            }
+
+            await _unitOfWork.BeginTransactionAsync(
+                IsolationLevel.Serializable);
+
+            try
+            {
+                var entity = await _personnel.GetByIdAsync(id);
+
+                if (entity == null)
+                {
+                    await _unitOfWork.RollbackTransactionAsync();
+
+                    return null;
+                }
+
+                await ValidateUsernameAsync(username, id);
+
+                var hasUsername =
+                    !string.IsNullOrWhiteSpace(entity.Username);
+
+                var hasPassword =
+                    !string.IsNullOrWhiteSpace(entity.PasswordHash);
+
+                if (hasUsername != hasPassword)
+                {
+                    throw new ConflictException(
+                        "Personnel login account is inconsistent.");
+                }
+
+                var hasLoginAccount =
+                    hasUsername && hasPassword;
+
+                var now = DateTime.UtcNow;
+
+                if (!hasLoginAccount)
+                {
+                    // Yeni giriş hesabı oluşturuluyor.
+
+                    if (string.IsNullOrWhiteSpace(request.Password))
+                    {
+                        throw new ValidationException(
+                            "Password is required when creating " +
+                            "a login account.");
+                    }
+
+                    _passwordService.ValidatePassword(
+                        request.Password);
+
+                    entity.Username = username;
+
+                    entity.PasswordHash =
+                        _passwordService.HashPassword(
+                            request.Password);
+
+                    entity.MustChangePassword = true;
+
+                    entity.PasswordChangedDate = now;
+
+                    entity.FailedLoginCount = 0;
+
+                    entity.LockoutEndDate = null;
+                }
+                else
+                {
+                    // Mevcut giriş hesabı güncelleniyor.
+
+                    if (request.Password != null)
+                    {
+                        throw new ValidationException(
+                            "Use the reset password operation " +
+                            "to change an existing password.");
+                    }
+
+                    var usernameChanged = !string.Equals(
+                        entity.Username,
+                        username,
+                        StringComparison.Ordinal);
+
+                    if (!usernameChanged)
+                    {
+                        await _unitOfWork.CommitTransactionAsync();
+
+                        return await MapAsync(entity);
+                    }
+
+                    entity.Username = username;
+
+                    await RevokeAllSessionsAsync(entity.Id);
+                }
+
+                _personnel.Update(entity);
+
+                await _unitOfWork.SaveChangesAsync();
+
+                await _unitOfWork.CommitTransactionAsync();
+
+                return await MapAsync(entity);
+            }
+            catch
+            {
+                await _unitOfWork.RollbackTransactionAsync();
+
+                throw;
+            }
+        }
+        public async Task<PersonnelDto?> ResetPasswordAsync(
+    Guid id,
+    ResetPersonnelPasswordDto request)
+        {
+            if (request.NewPassword != request.ConfirmPassword)
+            {
+                throw new ValidationException(
+                    "Passwords do not match.");
+            }
+
+            _passwordService.ValidatePassword(
+                request.NewPassword);
+
+            await _unitOfWork.BeginTransactionAsync(
+                IsolationLevel.Serializable);
+
+            try
+            {
+                var entity = await _personnel.GetByIdAsync(id);
+
+                if (entity == null)
+                {
+                    await _unitOfWork.RollbackTransactionAsync();
+
+                    return null;
+                }
+
+                var hasLoginAccount =
+                    !string.IsNullOrWhiteSpace(entity.Username) &&
+                    !string.IsNullOrWhiteSpace(entity.PasswordHash);
+
+                if (!hasLoginAccount)
+                {
+                    throw new BusinessException(
+                        "Personnel does not have a login account.");
+                }
+
+                var samePassword =
+                    _passwordService.VerifyPassword(
+                        request.NewPassword,
+                        entity.PasswordHash!);
+
+                if (samePassword)
+                {
+                    throw new ValidationException(
+                        "New password must be different " +
+                        "from the current password.");
+                }
+
+                entity.PasswordHash =
+                    _passwordService.HashPassword(
+                        request.NewPassword);
+
+                entity.PasswordChangedDate =
+                    DateTime.UtcNow;
+
+                entity.MustChangePassword = true;
+
+                entity.FailedLoginCount = 0;
+
+                entity.LockoutEndDate = null;
+
+                _personnel.Update(entity);
+
+                await RevokeAllSessionsAsync(entity.Id);
+
+                await _unitOfWork.SaveChangesAsync();
+
+                await _unitOfWork.CommitTransactionAsync();
+
+                return await MapAsync(entity);
+            }
+            catch
+            {
+                await _unitOfWork.RollbackTransactionAsync();
+
+                throw;
+            }
         }
     }
 }
