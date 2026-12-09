@@ -1,11 +1,12 @@
 using Microsoft.AspNetCore.Mvc;
+using TransportionWebApi.API.Authorization;
 using TransportionWebApi.BL.Interfaces;
+using TransportionWebApi.Core.Constants;
 using TransportionWebApi.Core.Exceptions;
+using TransportionWebApi.Core.Models.Pagination;
 using TransportionWebApi.Core.Responses;
 using TransportionWebApi.Entities.DTOs.TransportAddress;
 using TransportionWebApi.Entities.Enums;
-using TransportionWebApi.API.Authorization;
-using TransportionWebApi.Core.Constants;
 
 namespace TransportionWebApi.API.Controllers
 {
@@ -65,6 +66,18 @@ namespace TransportionWebApi.API.Controllers
             if (!result)
                 throw new NotFoundException("Transport Address not found.");
             return Ok(ApiResponse<bool>.Ok(true, "Transport Address deleted successfully."));
+        }
+        [HasPermission(PermissionCodes.TransportAddressView)]
+        [HttpGet("paged")]
+        public async Task<IActionResult> GetPaged(
+    [FromQuery] TransportAddressListRequest request,
+    CancellationToken cancellationToken)
+        {
+            var result = await _service.GetPagedAsync(
+                request, cancellationToken);
+
+            return Ok(
+                ApiResponse<PagedResult<TransportAddressDto>>.Ok(result));
         }
     }
 }

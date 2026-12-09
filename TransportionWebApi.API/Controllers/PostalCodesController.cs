@@ -1,10 +1,11 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using TransportionWebApi.API.Authorization;
 using TransportionWebApi.BL.Interfaces;
+using TransportionWebApi.Core.Constants;
 using TransportionWebApi.Core.Exceptions;
+using TransportionWebApi.Core.Models.Pagination;
 using TransportionWebApi.Core.Responses;
 using TransportionWebApi.Entities.DTOs.PostalCode;
-using TransportionWebApi.API.Authorization;
-using TransportionWebApi.Core.Constants;
 
 namespace TransportionWebApi.API.Controllers
 {
@@ -95,6 +96,19 @@ namespace TransportionWebApi.API.Controllers
                 ApiResponse<bool>.Ok(
                     true,
                     "Postal code deleted successfully."));
+        }
+        [HasPermission(PermissionCodes.PostalCodeView)]
+        [HttpGet("paged")]
+        public async Task<IActionResult> GetPaged(
+    [FromQuery] PostalCodeListRequest request,
+    CancellationToken cancellationToken)
+        {
+            var result = await _postalCodeService.GetPagedAsync(
+                request,
+                cancellationToken);
+
+            return Ok(
+                ApiResponse<PagedResult<PostalCodeDto>>.Ok(result));
         }
     }
 }

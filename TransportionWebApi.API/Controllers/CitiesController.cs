@@ -1,10 +1,11 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using TransportionWebApi.API.Authorization;
 using TransportionWebApi.BL.Interfaces;
+using TransportionWebApi.Core.Constants;
 using TransportionWebApi.Core.Exceptions;
+using TransportionWebApi.Core.Models.Pagination;
 using TransportionWebApi.Core.Responses;
 using TransportionWebApi.Entities.DTOs.City;
-using TransportionWebApi.API.Authorization;
-using TransportionWebApi.Core.Constants;
 
 namespace TransportionWebApi.API.Controllers
 {
@@ -93,6 +94,20 @@ namespace TransportionWebApi.API.Controllers
                 ApiResponse<bool>.Ok(
                     true,
                     "City deleted successfully."));
+        }
+
+        [HasPermission(PermissionCodes.CityView)]
+        [HttpGet("paged")]
+        public async Task<IActionResult> GetPaged(
+    [FromQuery] CityListRequest request,
+    CancellationToken cancellationToken)
+        {
+            var result = await _cityService.GetPagedAsync(
+                request,
+                cancellationToken);
+
+            return Ok(
+                ApiResponse<PagedResult<CityDto>>.Ok(result));
         }
     }
 }

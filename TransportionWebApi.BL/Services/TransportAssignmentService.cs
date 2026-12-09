@@ -1,7 +1,9 @@
+using System.Linq.Expressions;
 using TransportionWebApi.BL.Interfaces;
 using TransportionWebApi.Core.Exceptions;
 using TransportionWebApi.Core.Interfaces;
 using TransportionWebApi.Core.Interfaces.Repositories;
+using TransportionWebApi.Core.Models.Pagination;
 using TransportionWebApi.Entities.DTOs.TransportAssignment;
 using TransportionWebApi.Entities.Entities;
 using TransportionWebApi.Entities.Enums;
@@ -129,5 +131,52 @@ public class TransportAssignmentService(IGenericRepository<TransportAssignment> 
         transport.CompanyPickupDistanceKm = null;
 
         transportRepo.Update(transport);
+    }
+    public async Task<PagedResult<TransportAssignmentDto>> GetPagedAsync(
+    TransportAssignmentListRequest request,
+    CancellationToken cancellationToken = default)
+    {
+        if (request.TransportId == Guid.Empty)
+            throw new ValidationException("TransportId is required.");
+
+        await Parent(request.TransportId);
+
+        var search = request.Search?.Trim();
+        var sortBy = request.SortBy?.Trim().ToLowerInvariant();
+
+        IOrderedQueryable<TransportAssignment> Sort<TKey>(
+            IQueryable<TransportAssignment> query,
+            Expression<Func<TransportAssignment, TKey>> key)
+            => request.SortDescending
+                ? query.OrderByDescending(key)
+                : query.OrderBy(key);
+
+        var result = await transportAssignmentRepo.GetPagedAsync(
+            request,
+            query => sortBy switch
+            {
+                "status" => Sort(query, x => x.Status),
+                "iscurrent" => Sort(query, x => x.IsCurrent),
+                "responsedate" => Sort(query, x => x.ResponseDate),
+                "createddate" => Sort(query, x => x.CreatedDate),
+                null or "" or "assigneddate" => Sort(query, x => x.AssignedDate),
+
+                _ => throw new ValidationException("Invalid SortBy.")
+            },
+            x => x.TransportId == request.TransportId
+                && (!request.CompanyId.HasValue ||
+                    x.CompanyId == request.CompanyId.Value)
+                && (!request.Status.HasValue ||
+                    x.Status == request.Status.Value)
+                && (!request.IsCurrent.HasValue ||
+                    x.IsCurrent == request.IsCurrent.Value)
+                && (string.IsNullOrEmpty(search) ||
+                    (x.Description != null &&
+                     x.Description.Contains(search)) ||
+                    (x.ChangeReason != null &&
+                     x.ChangeReason.Contains(search))),
+            cancellationToken);
+
+        return await result.MapItemsAsync(Map);
     }
 }

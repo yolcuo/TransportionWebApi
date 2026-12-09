@@ -961,6 +961,11 @@ namespace TransportionWebApi.DAL.Migrations
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<string>("InputSnapshotHash")
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)");
+
                     b.Property<bool>("IsCurrent")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("bit")
@@ -1959,6 +1964,142 @@ namespace TransportionWebApi.DAL.Migrations
                     b.ToTable("TransportItems", (string)null);
                 });
 
+            modelBuilder.Entity("TransportionWebApi.Entities.Entities.TransportOfferDocument", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<bool>("IsDeleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
+                    b.Property<string>("LanguageCode")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)")
+                        .HasDefaultValue("de-DE");
+
+                    b.Property<byte[]>("PdfContent")
+                        .IsRequired()
+                        .HasColumnType("varbinary(max)");
+
+                    b.Property<string>("SnapshotJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("SnapshotVersion")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(1);
+
+                    b.Property<Guid>("TransportOfferHistoryId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("UpdatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TransportOfferHistoryId")
+                        .IsUnique();
+
+                    b.ToTable("TransportOfferDocuments", (string)null);
+                });
+
+            modelBuilder.Entity("TransportionWebApi.Entities.Entities.TransportOfferEmail", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
+
+                    b.Property<string>("ErrorMessage")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<bool>("IsDeleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
+                    b.Property<string>("RecipientEmail")
+                        .IsRequired()
+                        .HasMaxLength(254)
+                        .HasColumnType("nvarchar(254)");
+
+                    b.Property<string>("ResolutionNote")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<Guid?>("ResolvedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("ResolvedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("SentDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Subject")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<Guid>("TransportOfferHistoryId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("UpdatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Status");
+
+                    b.HasIndex("TransportOfferHistoryId");
+
+                    b.HasIndex("Status", "CreatedDate");
+
+                    b.HasIndex("TransportOfferHistoryId", "CreatedDate");
+
+                    b.ToTable("TransportOfferEmails", (string)null);
+                });
+
             modelBuilder.Entity("TransportionWebApi.Entities.Entities.TransportOfferHistory", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2351,6 +2492,28 @@ namespace TransportionWebApi.DAL.Migrations
                     b.Navigation("Transport");
                 });
 
+            modelBuilder.Entity("TransportionWebApi.Entities.Entities.TransportOfferDocument", b =>
+                {
+                    b.HasOne("TransportionWebApi.Entities.Entities.TransportOfferHistory", "TransportOfferHistory")
+                        .WithOne("Document")
+                        .HasForeignKey("TransportionWebApi.Entities.Entities.TransportOfferDocument", "TransportOfferHistoryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("TransportOfferHistory");
+                });
+
+            modelBuilder.Entity("TransportionWebApi.Entities.Entities.TransportOfferEmail", b =>
+                {
+                    b.HasOne("TransportionWebApi.Entities.Entities.TransportOfferHistory", "TransportOfferHistory")
+                        .WithMany("Emails")
+                        .HasForeignKey("TransportOfferHistoryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("TransportOfferHistory");
+                });
+
             modelBuilder.Entity("TransportionWebApi.Entities.Entities.TransportOfferHistory", b =>
                 {
                     b.HasOne("TransportionWebApi.Entities.Entities.PriceCalculation", "PriceCalculation")
@@ -2427,6 +2590,13 @@ namespace TransportionWebApi.DAL.Migrations
                     b.Navigation("OfferHistories");
 
                     b.Navigation("PriceCalculations");
+                });
+
+            modelBuilder.Entity("TransportionWebApi.Entities.Entities.TransportOfferHistory", b =>
+                {
+                    b.Navigation("Document");
+
+                    b.Navigation("Emails");
                 });
 #pragma warning restore 612, 618
         }

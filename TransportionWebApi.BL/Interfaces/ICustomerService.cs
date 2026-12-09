@@ -1,4 +1,5 @@
-﻿using TransportionWebApi.Entities.DTOs.Customer;
+﻿using TransportionWebApi.Core.Models.Pagination;
+using TransportionWebApi.Entities.DTOs.Customer;
 using TransportionWebApi.Entities.Enums;
 
 namespace TransportionWebApi.BL.Interfaces
@@ -19,5 +20,9 @@ namespace TransportionWebApi.BL.Interfaces
             UpdateCustomerDto request);
 
         Task<bool> DeleteAsync(Guid id);
+
+        Task<PagedResult<CustomerDto>> GetPagedAsync(
+    CustomerListRequest request,
+    CancellationToken cancellationToken = default);
     }
 }

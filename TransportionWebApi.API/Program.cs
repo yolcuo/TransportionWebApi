@@ -24,8 +24,13 @@ using TransportionWebApi.DAL.Interceptors;
 using TransportionWebApi.DAL.Repositories;
 using TransportionWebApi.DAL.Seed;
 using TransportionWebApi.DAL.UnitOfWork;
+using PdfSharp.Fonts;
 
 var builder = WebApplication.CreateBuilder(args);
+if (OperatingSystem.IsWindows())
+{
+    GlobalFontSettings.UseWindowsFontsUnderWindows = true;
+}
 
 // Add services to the container.
 
@@ -84,6 +89,8 @@ builder.Services.AddScoped<ITransportCartItemService, TransportCartItemService>(
 // Price Calculation & Offer
 builder.Services.AddScoped<IPriceCalculationService, PriceCalculationService>();
 builder.Services.AddScoped<ITransportOfferHistoryService, TransportOfferHistoryService>();
+
+builder.Services.AddScoped<IPdfService, PdfService>();
 
 builder.Services.AddScoped<
     IPasswordService,
@@ -242,6 +249,92 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<
     ICurrentUserService,
     CurrentUserService>();
+
+// SMTP Configuration
+
+builder.Services
+    .AddOptions<SmtpOptions>()
+    .Bind(builder.Configuration.GetSection(
+        SmtpOptions.SectionName))
+    .Validate(
+        options =>
+        (builder.Environment.IsDevelopment() &&
+    builder.Configuration.GetValue<bool>("EmailSimulation:Enabled")) ||
+            !options.Enabled ||
+            (
+                !string.IsNullOrWhiteSpace(options.Host) &&
+                !string.IsNullOrWhiteSpace(options.Username) &&
+                !string.IsNullOrWhiteSpace(options.Password) &&
+                !string.IsNullOrWhiteSpace(options.SenderEmail) &&
+                !string.IsNullOrWhiteSpace(options.SenderName) &&
+                new System.ComponentModel.DataAnnotations
+                    .EmailAddressAttribute()
+                    .IsValid(options.SenderEmail) &&
+                options.Port > 0 &&
+                options.Port <= 65535 &&
+                options.TimeoutSeconds >= 5 &&
+                options.TimeoutSeconds <= 120
+            ),
+        "SMTP configuration is invalid.")
+    .ValidateOnStart();
+
+// Email Service
+
+var emailSimulationEnabled = builder.Configuration
+    .GetValue<bool>("EmailSimulation:Enabled");
+
+if (emailSimulationEnabled &&
+    !builder.Environment.IsDevelopment())
+{
+    throw new InvalidOperationException(
+        "Email simulation can only be enabled in Development.");
+}
+
+if (emailSimulationEnabled)
+{
+    builder.Services.AddScoped<
+        IEmailService,
+        DevelopmentEmailService>();
+
+    builder.Services.PostConfigure<SmtpOptions>(options =>
+    {
+        options.Enabled = true;
+    });
+}
+else
+{
+    builder.Services.AddScoped<
+        IEmailService,
+        EmailService>();
+}
+builder.Services.AddScoped<
+    ITransportOfferEmailResolutionService,
+    TransportOfferEmailResolutionService>();
+// Offer PDF Configuration
+
+builder.Services
+    .AddOptions<OfferPdfOptions>()
+    .Bind(builder.Configuration.GetSection(
+        OfferPdfOptions.SectionName))
+    .Validate(
+        options =>
+            !string.IsNullOrWhiteSpace(options.IssuerName) &&
+            !string.IsNullOrWhiteSpace(options.IssuerAddress) &&
+            string.Equals(
+                options.LanguageCode,
+                "de-DE",
+                StringComparison.OrdinalIgnoreCase),
+        "Offer PDF configuration is invalid.")
+    .ValidateOnStart();
+
+// Offer Document Service
+
+builder.Services.AddScoped<
+    ITransportOfferDocumentService,
+    TransportOfferDocumentService>();
+builder.Services.AddScoped<
+    ITransportOfferEmailService,
+    TransportOfferEmailService>();
 var app = builder.Build();
 
 // Database Seeder

@@ -3,6 +3,7 @@ using TransportionWebApi.BL.Interfaces;
 using TransportionWebApi.Core.Exceptions;
 using TransportionWebApi.Core.Interfaces;
 using TransportionWebApi.Core.Interfaces.Repositories;
+using TransportionWebApi.Core.Models.Pagination;
 using TransportionWebApi.Entities.DTOs.PostalCode;
 using TransportionWebApi.Entities.Entities;
 
@@ -354,6 +355,98 @@ namespace TransportionWebApi.BL.Services
                 UpdatedDate = postalCode.UpdatedDate,
                 UpdatedBy = postalCode.UpdatedBy
             };
+        }
+
+        public async Task<PagedResult<PostalCodeDto>> GetPagedAsync(
+    PostalCodeListRequest request,
+    CancellationToken cancellationToken = default)
+        {
+            if (request.CityId == Guid.Empty)
+            {
+                throw new ValidationException(
+                    "Invalid city id.");
+            }
+
+            if (request.CityId.HasValue)
+            {
+                await GetLocationAsync(request.CityId.Value);
+            }
+
+            var cityId = request.CityId;
+            var search = request.Search?.Trim();
+            var descending = request.SortDescending;
+
+            Func<IQueryable<PostalCode>,
+                IOrderedQueryable<PostalCode>> orderBy =
+                request.SortBy?.Trim().ToLowerInvariant() switch
+                {
+                    "code" => q => descending
+                        ? q.OrderByDescending(x => x.Code)
+                        : q.OrderBy(x => x.Code),
+
+                    null or "" or "createddate" => q => descending
+                        ? q.OrderByDescending(x => x.CreatedDate)
+                        : q.OrderBy(x => x.CreatedDate),
+
+                    _ => throw new ValidationException(
+                        "Invalid postal code sorting field.")
+                };
+
+            var result = await _postalCodeRepository.GetPagedAsync(
+                request,
+                orderBy,
+                x =>
+                    (!cityId.HasValue ||
+                     x.CityId == cityId.Value)
+                    &&
+                    (string.IsNullOrEmpty(search) ||
+                     x.Code.Contains(search)),
+                cancellationToken);
+
+            var cityIds = result.Items
+                .Select(x => x.CityId)
+                .Distinct()
+                .ToList();
+
+            var cities = await _cityRepository.GetAllAsync(
+                x => cityIds.Contains(x.Id));
+
+            var cityDictionary = cities.ToDictionary(
+                x => x.Id);
+
+            var countryIds = cities
+                .Select(x => x.CountryId)
+                .Distinct()
+                .ToList();
+
+            var countries = await _countryRepository.GetAllAsync(
+                x => countryIds.Contains(x.Id));
+
+            var countryDictionary = countries.ToDictionary(
+                x => x.Id);
+
+            var items = new List<PostalCodeDto>();
+
+            foreach (var row in result.Items)
+            {
+                if (!cityDictionary.TryGetValue(
+                    row.CityId, out var city))
+                {
+                    throw new BusinessException(
+                        "Postal code has an invalid city reference.");
+                }
+
+                if (!countryDictionary.TryGetValue(
+                    city.CountryId, out var country))
+                {
+                    throw new BusinessException(
+                        "Postal code has an invalid country reference.");
+                }
+
+                items.Add(MapToDto(row, city, country));
+            }
+
+            return result.WithItems(items);
         }
     }
 }

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using TransportionWebApi.Core.Models.Pagination;
 using TransportionWebApi.Entities.DTOs.CompanyAddress;
 
 namespace TransportionWebApi.BL.Interfaces
@@ -16,5 +17,8 @@ namespace TransportionWebApi.BL.Interfaces
         Task<CompanyAddressDto?> UpdateAsync(Guid id, UpdateCompanyAddressDto request);
 
         Task<bool> DeleteAsync(Guid id);
+        Task<PagedResult<CompanyAddressDto>> GetPagedAsync(
+    CompanyAddressListRequest request,
+    CancellationToken cancellationToken = default);
     }
 }

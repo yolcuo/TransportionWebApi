@@ -1,8 +1,10 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.Linq.Expressions;
 using TransportionWebApi.BL.Interfaces;
 using TransportionWebApi.Core.Exceptions;
 using TransportionWebApi.Core.Interfaces;
 using TransportionWebApi.Core.Interfaces.Repositories;
+using TransportionWebApi.Core.Models.Pagination;
 using TransportionWebApi.Entities.DTOs.Customer;
 using TransportionWebApi.Entities.Entities;
 using TransportionWebApi.Entities.Enums;
@@ -364,6 +366,117 @@ namespace TransportionWebApi.BL.Services
                 CreatedBy = customer.CreatedBy,
                 UpdatedDate = customer.UpdatedDate,
                 UpdatedBy = customer.UpdatedBy
+            };
+        }
+
+        public async Task<PagedResult<CustomerDto>> GetPagedAsync(
+    CustomerListRequest request,
+    CancellationToken cancellationToken = default)
+        {
+            if (request.CustomerType.HasValue &&
+                !Enum.IsDefined(request.CustomerType.Value))
+            {
+                throw new ValidationException(
+                    "Invalid customer type.");
+            }
+
+            var search = NormalizeString(request.Search);
+            var customerType = request.CustomerType;
+
+            Expression<Func<Customer, bool>> predicate = x =>
+                (!customerType.HasValue ||
+                 x.CustomerType == customerType.Value)
+                &&
+                (
+                    search == null ||
+
+                    (x.FirstName != null &&
+                     x.FirstName.Contains(search)) ||
+
+                    (x.LastName != null &&
+                     x.LastName.Contains(search)) ||
+
+                    ((x.FirstName ?? "") + " " +
+                     (x.LastName ?? "")).Contains(search) ||
+
+                    (x.CompanyName != null &&
+                     x.CompanyName.Contains(search)) ||
+
+                    (x.GovernmentId != null &&
+                     x.GovernmentId.Contains(search)) ||
+
+                    (x.PassportNo != null &&
+                     x.PassportNo.Contains(search)) ||
+
+                    (x.TaxNo != null &&
+                     x.TaxNo.Contains(search)) ||
+
+                    (x.Telephone1 != null &&
+                     x.Telephone1.Contains(search)) ||
+
+                    (x.Telephone2 != null &&
+                     x.Telephone2.Contains(search)) ||
+
+                    (x.Mail1 != null &&
+                     x.Mail1.Contains(search)) ||
+
+                    (x.Mail2 != null &&
+                     x.Mail2.Contains(search))
+                );
+
+            var sortBy = request.SortBy?
+                .Trim()
+                .ToLowerInvariant();
+
+            var descending = request.SortDescending;
+
+            Func<IQueryable<Customer>,
+                IOrderedQueryable<Customer>> orderBy =
+                sortBy switch
+                {
+                    "firstname" => q => descending
+                        ? q.OrderByDescending(x => x.FirstName)
+                        : q.OrderBy(x => x.FirstName),
+
+                    "lastname" => q => descending
+                        ? q.OrderByDescending(x => x.LastName)
+                        : q.OrderBy(x => x.LastName),
+
+                    "companyname" => q => descending
+                        ? q.OrderByDescending(x => x.CompanyName)
+                        : q.OrderBy(x => x.CompanyName),
+
+                    "customertype" => q => descending
+                        ? q.OrderByDescending(x => x.CustomerType)
+                        : q.OrderBy(x => x.CustomerType),
+
+                    "updateddate" => q => descending
+                        ? q.OrderByDescending(x => x.UpdatedDate)
+                        : q.OrderBy(x => x.UpdatedDate),
+
+                    null or "" or "createddate" => q => descending
+                        ? q.OrderByDescending(x => x.CreatedDate)
+                        : q.OrderBy(x => x.CreatedDate),
+
+                    _ => throw new ValidationException(
+                        "Invalid customer sorting field.")
+                };
+
+            var result = await _customerRepository.GetPagedAsync(
+                request,
+                orderBy,
+                predicate,
+                cancellationToken);
+
+            return new PagedResult<CustomerDto>
+            {
+                Items = result.Items
+                    .Select(MapToDto)
+                    .ToList(),
+
+                PageNumber = result.PageNumber,
+                PageSize = result.PageSize,
+                TotalCount = result.TotalCount
             };
         }
     }

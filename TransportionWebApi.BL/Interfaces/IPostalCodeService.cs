@@ -1,4 +1,5 @@
-﻿using TransportionWebApi.Entities.DTOs.PostalCode;
+﻿using TransportionWebApi.Core.Models.Pagination;
+using TransportionWebApi.Entities.DTOs.PostalCode;
 
 namespace TransportionWebApi.BL.Interfaces
 {
@@ -17,5 +18,8 @@ namespace TransportionWebApi.BL.Interfaces
             UpdatePostalCodeDto request);
 
         Task<bool> DeleteAsync(Guid id);
+        Task<PagedResult<PostalCodeDto>> GetPagedAsync(
+    PostalCodeListRequest request,
+    CancellationToken cancellationToken = default);
     }
 }

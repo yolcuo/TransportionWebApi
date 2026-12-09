@@ -1,15 +1,16 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Threading.Tasks;
-using System.ComponentModel.DataAnnotations;
+using TransportionWebApi.BL.Interfaces;
+using TransportionWebApi.Core.Exceptions;
 using TransportionWebApi.Core.Interfaces;
 using TransportionWebApi.Core.Interfaces.Repositories;
-using TransportionWebApi.Core.Exceptions;
+using TransportionWebApi.Core.Models.Pagination;
+using TransportionWebApi.Entities.DTOs.CompanyAddress;
 using TransportionWebApi.Entities.Entities;
 using TransportionWebApi.Entities.Enums;
-using TransportionWebApi.BL.Interfaces;
-using TransportionWebApi.Entities.DTOs.CompanyAddress;
 using ValidationException = TransportionWebApi.Core.Exceptions.ValidationException;
 
 namespace TransportionWebApi.BL.Services;
@@ -229,5 +230,53 @@ public class CompanyAddressService : ICompanyAddressService
 
             _transport.Update(transport);
         }
+    }
+
+    public async Task<PagedResult<CompanyAddressDto>> GetPagedAsync(
+    CompanyAddressListRequest request,
+    CancellationToken cancellationToken = default)
+    {
+        if (request.CompanyId == Guid.Empty)
+            throw new ValidationException("Invalid companyId.");
+
+        var search = Normalize(request.Search);
+        var descending = request.SortDescending;
+
+        Func<IQueryable<CompanyAddress>,
+            IOrderedQueryable<CompanyAddress>> orderBy =
+            request.SortBy?.Trim().ToLowerInvariant() switch
+            {
+                "addresstitle" => q => descending
+                    ? q.OrderByDescending(x => x.AddressTitle)
+                    : q.OrderBy(x => x.AddressTitle),
+
+                "street" => q => descending
+                    ? q.OrderByDescending(x => x.Street)
+                    : q.OrderBy(x => x.Street),
+
+                null or "" or "createddate" => q => descending
+                    ? q.OrderByDescending(x => x.CreatedDate)
+                    : q.OrderBy(x => x.CreatedDate),
+
+                _ => throw new ValidationException(
+                    "Invalid company address sorting field.")
+            };
+
+        var result = await _companyAddress.GetPagedAsync(
+            request,
+            orderBy,
+            x =>
+                (!request.CompanyId.HasValue ||
+                 x.CompanyId == request.CompanyId.Value)
+                &&
+                (search == null ||
+                 x.AddressTitle.Contains(search) ||
+                 x.Street.Contains(search) ||
+                 x.HouseNumber.Contains(search) ||
+                 (x.AddressDetail != null &&
+                  x.AddressDetail.Contains(search))),
+            cancellationToken);
+
+        return await result.MapItemsAsync(MapAsync);
     }
 }

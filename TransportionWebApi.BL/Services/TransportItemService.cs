@@ -1,14 +1,16 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Linq.Expressions;
 using System.Threading.Tasks;
+using TransportionWebApi.BL.Interfaces;
 using TransportionWebApi.Core.Exceptions;
 using TransportionWebApi.Core.Interfaces;
 using TransportionWebApi.Core.Interfaces.Repositories;
-using TransportionWebApi.BL.Interfaces;
+using TransportionWebApi.Core.Models.Pagination;
+using TransportionWebApi.Entities.DTOs.TransportItem;
 using TransportionWebApi.Entities.Entities;
 using TransportionWebApi.Entities.Enums;
-using TransportionWebApi.Entities.DTOs.TransportItem;
 
 namespace TransportionWebApi.BL.Services;
 
@@ -140,5 +142,49 @@ public class TransportItemService : ITransportItemService
         var t = await GetTransport(x.TransportId);
         await Save(t, () => _transportItem.Delete(x));
         return true;
+    }
+    public async Task<PagedResult<TransportItemDto>> GetPagedAsync(
+    TransportItemListRequest request,
+    CancellationToken cancellationToken = default)
+    {
+        await GetTransport(request.TransportId, false);
+
+        var search = request.Search?.Trim();
+        var sortBy = request.SortBy?.Trim().ToLowerInvariant();
+
+        IOrderedQueryable<TransportItem> Sort<TKey>(
+            IQueryable<TransportItem> query,
+            Expression<Func<TransportItem, TKey>> key)
+            => request.SortDescending
+                ? query.OrderByDescending(key)
+                : query.OrderBy(key);
+
+        var result = await _transportItem.GetPagedAsync(
+            request,
+            query => sortBy switch
+            {
+                "name" => Sort(query, x => x.Name),
+                "quantity" => Sort(query, x => x.Quantity),
+                "unitprice" => Sort(query, x => x.UnitPrice),
+                "volume" => Sort(query, x => x.Volume),
+                "weight" => Sort(query, x => x.Weight),
+                "calculatedamount" => Sort(query, x => x.CalculatedAmount),
+                null or "" or "createddate" => Sort(query, x => x.CreatedDate),
+
+                _ => throw new ValidationException("Invalid SortBy.")
+            },
+            x => x.TransportId == request.TransportId
+                && (!request.ItemId.HasValue ||
+                    x.ItemId == request.ItemId.Value)
+                && (!request.RequiresAssembly.HasValue ||
+                    x.RequiresAssembly == request.RequiresAssembly.Value)
+                && (!request.RequiresDisassembly.HasValue ||
+                    x.RequiresDisassembly == request.RequiresDisassembly.Value)
+                && (string.IsNullOrEmpty(search) ||
+                    x.Name.Contains(search)),
+            cancellationToken);
+
+        return result.WithItems(
+            result.Items.Select(Map).ToList());
     }
 }

@@ -1,13 +1,15 @@
-﻿using System.Text.RegularExpressions;
+﻿using System.Data;
+using System.Linq.Expressions;
+using System.Text.RegularExpressions;
 using TransportionWebApi.BL.Interfaces;
+using TransportionWebApi.Core.Constants;
 using TransportionWebApi.Core.Exceptions;
 using TransportionWebApi.Core.Interfaces;
 using TransportionWebApi.Core.Interfaces.Repositories;
-using TransportionWebApi.Entities.DTOs.Role;
+using TransportionWebApi.Core.Models.Pagination;
 using TransportionWebApi.Entities.DTOs.Permission;
+using TransportionWebApi.Entities.DTOs.Role;
 using TransportionWebApi.Entities.Entities;
-using System.Data;
-using TransportionWebApi.Core.Constants;
 
 namespace TransportionWebApi.BL.Services
 {
@@ -578,5 +580,57 @@ namespace TransportionWebApi.BL.Services
                     "You do not have permission to manage roles.");
             }
         }
+
+        public async Task<PagedResult<RoleDto>> GetPagedAsync(
+    RoleListRequest request,
+    CancellationToken cancellationToken = default)
+        {
+            var search = Normalize(request.Search);
+            var sortBy = request.SortBy?.Trim().ToLowerInvariant();
+
+            IOrderedQueryable<Role> Sort<TKey>(
+                IQueryable<Role> query,
+                Expression<Func<Role, TKey>> key)
+                => request.SortDescending
+                    ? query.OrderByDescending(key)
+                    : query.OrderBy(key);
+
+            var result = await _role.GetPagedAsync(
+                request,
+                query => sortBy switch
+                {
+                    "name" => Sort(query, x => x.Name),
+
+                    "code" => Sort(query, x => x.Code),
+
+                    "isactive" => Sort(query, x => x.IsActive),
+
+                    "issystemrole" => Sort(query, x => x.IsSystemRole),
+
+                    "updateddate" => Sort(query, x => x.UpdatedDate),
+
+                    null or "" or "createddate" =>
+                        Sort(query, x => x.CreatedDate),
+
+                    _ => throw new ValidationException("Invalid SortBy.")
+                },
+                x =>
+                    (!request.IsActive.HasValue ||
+                        x.IsActive == request.IsActive.Value)
+                    &&
+                    (!request.IsSystemRole.HasValue ||
+                        x.IsSystemRole == request.IsSystemRole.Value)
+                    &&
+                    (search == null ||
+                        x.Name.Contains(search) ||
+                        x.Code.Contains(search) ||
+                        (x.Description != null &&
+                            x.Description.Contains(search))),
+                cancellationToken);
+
+            return result.WithItems(
+                result.Items.Select(Map).ToList());
+        }
+
     }
 }

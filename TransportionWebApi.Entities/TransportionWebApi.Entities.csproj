@@ -7,7 +7,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Folder Include="DTOs\Product\" />
     <Folder Include="Responses\" />
     <Folder Include="Requests\" />
   </ItemGroup>

@@ -1,11 +1,12 @@
 using Microsoft.AspNetCore.Mvc;
+using TransportionWebApi.API.Authorization;
 using TransportionWebApi.BL.Interfaces;
+using TransportionWebApi.Core.Constants;
 using TransportionWebApi.Core.Exceptions;
+using TransportionWebApi.Core.Models.Pagination;
 using TransportionWebApi.Core.Responses;
 using TransportionWebApi.Entities.DTOs.Item;
 using TransportionWebApi.Entities.Enums;
-using TransportionWebApi.API.Authorization;
-using TransportionWebApi.Core.Constants;
 
 namespace TransportionWebApi.API.Controllers
 {
@@ -65,6 +66,18 @@ namespace TransportionWebApi.API.Controllers
             if (!result)
                 throw new NotFoundException("Item not found.");
             return Ok(ApiResponse<bool>.Ok(true, "Item deleted successfully."));
+        }
+        [HasPermission(PermissionCodes.ItemView)]
+        [HttpGet("paged")]
+        public async Task<IActionResult> GetPaged(
+    [FromQuery] ItemListRequest request,
+    CancellationToken cancellationToken)
+        {
+            var result = await _service.GetPagedAsync(
+                request, cancellationToken);
+
+            return Ok(
+                ApiResponse<PagedResult<ItemDto>>.Ok(result));
         }
     }
 }

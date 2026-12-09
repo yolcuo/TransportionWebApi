@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using TransportionWebApi.Core.Models.Pagination;
 using TransportionWebApi.Entities.DTOs.Transport;
 using TransportionWebApi.Entities.Enums;
 
@@ -24,5 +25,8 @@ namespace TransportionWebApi.BL.Interfaces
         Task<TransportDto?> UpdateDistancesAsync(
     Guid id,
     UpdateTransportDistanceDto request);
+        Task<PagedResult<TransportDto>> GetPagedAsync(
+    TransportListRequest request,
+    CancellationToken cancellationToken = default);
     }
 }

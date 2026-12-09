@@ -3,6 +3,7 @@ using TransportionWebApi.BL.Interfaces;
 using TransportionWebApi.Core.Exceptions;
 using TransportionWebApi.Core.Interfaces;
 using TransportionWebApi.Core.Interfaces.Repositories;
+using TransportionWebApi.Core.Models.Pagination;
 using TransportionWebApi.Entities.DTOs.Country;
 using TransportionWebApi.Entities.Entities;
 
@@ -265,6 +266,45 @@ namespace TransportionWebApi.BL.Services
                 UpdatedDate = country.UpdatedDate,
                 UpdatedBy = country.UpdatedBy
             };
+        }
+
+        public async Task<PagedResult<CountryDto>> GetPagedAsync(
+    PaginationRequest request,
+    CancellationToken cancellationToken = default)
+        {
+            var search = request.Search?.Trim();
+            var descending = request.SortDescending;
+
+            Func<IQueryable<Country>,
+                IOrderedQueryable<Country>> orderBy =
+                request.SortBy?.Trim().ToLowerInvariant() switch
+                {
+                    "countryname" => q => descending
+                        ? q.OrderByDescending(x => x.CountryName)
+                        : q.OrderBy(x => x.CountryName),
+
+                    "countrycode" => q => descending
+                        ? q.OrderByDescending(x => x.CountryCode)
+                        : q.OrderBy(x => x.CountryCode),
+
+                    null or "" or "createddate" => q => descending
+                        ? q.OrderByDescending(x => x.CreatedDate)
+                        : q.OrderBy(x => x.CreatedDate),
+
+                    _ => throw new ValidationException(
+                        "Invalid country sorting field.")
+                };
+
+            var result = await _countryRepository.GetPagedAsync(
+                request,
+                orderBy,
+                x => string.IsNullOrEmpty(search) ||
+                     x.CountryName.Contains(search) ||
+                     x.CountryCode.Contains(search),
+                cancellationToken);
+
+            return result.WithItems(
+                result.Items.Select(MapToDto).ToList());
         }
     }
 }

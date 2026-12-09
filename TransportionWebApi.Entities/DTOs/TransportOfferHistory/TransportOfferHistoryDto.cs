@@ -21,6 +21,7 @@ namespace TransportionWebApi.Entities.DTOs.TransportOfferHistory
         public OfferStatus OfferStatus { get; set; }
 
         public Guid PriceCalculationId { get; set; }
+        public bool HasPdf { get; set; }
 
     }
 }

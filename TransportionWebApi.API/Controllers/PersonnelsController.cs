@@ -3,6 +3,7 @@ using TransportionWebApi.API.Authorization;
 using TransportionWebApi.BL.Interfaces;
 using TransportionWebApi.Core.Constants;
 using TransportionWebApi.Core.Exceptions;
+using TransportionWebApi.Core.Models.Pagination;
 using TransportionWebApi.Core.Responses;
 using TransportionWebApi.Entities.DTOs.Personnel;
 
@@ -195,5 +196,21 @@ namespace TransportionWebApi.API.Controllers
                     result,
                     "Personnel password reset successfully."));
         }
+
+        [HasPermission(PermissionCodes.PersonnelView)]
+        [HttpGet("paged")]
+        public async Task<IActionResult> GetPaged(
+    [FromQuery] PersonnelListRequest request,
+    CancellationToken cancellationToken)
+        {
+            var result = await _service.GetPagedAsync(
+                request, cancellationToken);
+
+            return Ok(
+                ApiResponse<PagedResult<PersonnelDto>>.Ok(result));
+        }
+
     }
+
+
 }

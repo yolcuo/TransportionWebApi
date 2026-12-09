@@ -19,6 +19,10 @@ namespace TransportionWebApi.Entities.Entities
 
         public OfferStatus OfferStatus { get; set; }
             = OfferStatus.Draft;
+        public TransportOfferDocument? Document { get; set; }
+
+        public ICollection<TransportOfferEmail> Emails { get; set; }
+            = new List<TransportOfferEmail>();
 
         // Navigation Property
         public Transport Transport { get; set; } = null!;

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using TransportionWebApi.Core.Models.Pagination;
 using TransportionWebApi.Entities.DTOs.ItemCategory;
 
 namespace TransportionWebApi.BL.Interfaces
@@ -16,5 +17,9 @@ namespace TransportionWebApi.BL.Interfaces
         Task<ItemCategoryDto?> UpdateAsync(Guid id, UpdateItemCategoryDto request);
 
         Task<bool> DeleteAsync(Guid id);
+
+        Task<PagedResult<ItemCategoryDto>> GetPagedAsync(
+    PaginationRequest request,
+    CancellationToken cancellationToken = default);
     }
 }

@@ -35,6 +35,7 @@
         public int CalculationVersion { get; set; } = 1;
 
         public bool IsCurrent { get; set; } = true;
+        public string? InputSnapshotHash { get; set; }
 
         // Navigation Properties
         public Transport Transport { get; set; } = null!;

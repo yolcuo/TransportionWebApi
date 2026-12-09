@@ -1,10 +1,11 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using TransportionWebApi.API.Authorization;
 using TransportionWebApi.BL.Interfaces;
+using TransportionWebApi.Core.Constants;
 using TransportionWebApi.Core.Exceptions;
+using TransportionWebApi.Core.Models.Pagination;
 using TransportionWebApi.Core.Responses;
 using TransportionWebApi.Entities.DTOs.Country;
-using TransportionWebApi.API.Authorization;
-using TransportionWebApi.Core.Constants;
 
 namespace TransportionWebApi.API.Controllers
 {
@@ -92,6 +93,20 @@ namespace TransportionWebApi.API.Controllers
                 ApiResponse<bool>.Ok(
                     true,
                     "Country deleted successfully."));
+        }
+
+        [HasPermission(PermissionCodes.CountryView)]
+        [HttpGet("paged")]
+        public async Task<IActionResult> GetPaged(
+    [FromQuery] PaginationRequest request,
+    CancellationToken cancellationToken)
+        {
+            var result = await _countryService.GetPagedAsync(
+                request,
+                cancellationToken);
+
+            return Ok(
+                ApiResponse<PagedResult<CountryDto>>.Ok(result));
         }
     }
 }

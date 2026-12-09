@@ -1,4 +1,5 @@
-﻿using TransportionWebApi.Entities.DTOs.Permission;
+﻿using TransportionWebApi.Core.Models.Pagination;
+using TransportionWebApi.Entities.DTOs.Permission;
 
 namespace TransportionWebApi.BL.Interfaces
 {
@@ -10,5 +11,9 @@ namespace TransportionWebApi.BL.Interfaces
             string? module = null,
             bool? isActive = null,
             string? search = null);
+
+        Task<PagedResult<PermissionDto>> GetPagedAsync(
+    PermissionListRequest request,
+    CancellationToken cancellationToken = default);
     }
 }

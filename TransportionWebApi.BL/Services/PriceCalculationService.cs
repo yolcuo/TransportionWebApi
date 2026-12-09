@@ -1,15 +1,20 @@
 using System;
-using System.Linq;
 using System.Collections.Generic;
+using System.Linq;
+using System.Linq.Expressions;
 using System.Threading.Tasks;
+using TransportionWebApi.BL.Interfaces;
+using TransportionWebApi.Core.Exceptions;
 using TransportionWebApi.Core.Interfaces;
 using TransportionWebApi.Core.Interfaces.Repositories;
-using TransportionWebApi.Core.Exceptions;
-using TransportionWebApi.BL.Interfaces;
+using TransportionWebApi.Core.Models.Pagination;
+using TransportionWebApi.Entities.DTOs.PriceCalculation;
 using TransportionWebApi.Entities.Entities;
 using TransportionWebApi.Entities.Enums;
-using TransportionWebApi.Entities.DTOs.PriceCalculation;
 namespace TransportionWebApi.BL.Services;
+
+using TransportionWebApi.BL.Helpers;
+using System.Data;
 public class PriceCalculationService : IPriceCalculationService
 {
 private readonly IGenericRepository<PriceCalculation> repo;
@@ -57,10 +62,17 @@ private static decimal AddressAmount(TransportAddress a, AddressPricingParameter
  return Money((a.HasElevator==false || a.IsElevatorSuitable==false ? Math.Abs((decimal)a.FloorNumber.Value)*p.FloorPricePerFloor:0) + a.WalkingDistance.Value*p.WalkingPricePerMeter + (a.HasParkingArea==false?p.NoParkingAreaFee:0) + (a.RequiresParkingPermit==true?p.ParkingPermitFee:0) + (a.RequiresExternalLift==true?p.ExternalLiftFee:0) + (a.RequiresStreetClosure==true?p.StreetClosureFee:0) + (a.RequiresStreetClosure==true && a.StreetClosurePermitBy==PermitResponsible.Company?p.StreetClosurePermitFee:0));
 }
 
-public async Task<PriceCalculationDto> CalculateAsync(CalculatePriceDto request)
-{
- var t=await transports.GetByIdAsync(request.TransportId)??throw new NotFoundException("Transport not found.");
- if(t.Status is TransportStatus.Completed or TransportStatus.Cancelled)throw new ConflictException("Transport is closed.");
+    public async Task<PriceCalculationDto> CalculateAsync(
+        CalculatePriceDto request)
+    {
+        await uow.BeginTransactionAsync(
+            IsolationLevel.Serializable);
+
+        try
+        {
+            var t = await transports.GetByIdAsync(request.TransportId)
+                ?? throw new NotFoundException("Transport not found.");
+            if (t.Status is TransportStatus.Completed or TransportStatus.Cancelled)throw new ConflictException("Transport is closed.");
  var a=await assignments.GetAsync(x=>x.TransportId==t.Id && x.IsCurrent)??throw new ConflictException("Current assignment required.");
  var company=await companies.GetByIdAsync(a.CompanyAddressId)??throw new NotFoundException("Company address not found.");
  var pickup=await addresses.GetAsync(x=>x.TransportId==t.Id && x.AddressRole==AddressRole.Pickup)??throw new ConflictException("Pickup address required.");
@@ -92,17 +104,75 @@ public async Task<PriceCalculationDto> CalculateAsync(CalculatePriceDto request)
             throw new ValidationException(
                 "Invalid transport distances.");
         }
-        await uow.BeginTransactionAsync();
- try {
+
  var lines=await items.GetAllAsync(x=>x.TransportId==t.Id); var basket=await cart.GetAllAsync(x=>x.TransportId==t.Id); var history=await repo.GetAllAsync(x=>x.TransportId==t.Id);
  var x=new PriceCalculation { TransportId=t.Id, CompanyId=a.CompanyId, CompanyAddressId=a.CompanyAddressId, PricingParameterId=p.Id, AddressPricingParameterId=ap.Id, CompanyPickupDistanceKm=k1, PickupDeliveryDistanceKm=k2, TotalDistanceKm=k1+k2, BaseAmount=p.BaseAmount, PricePerKm=p.PricePerKm, DistanceAmount=Money((k1+k2)*p.PricePerKm), PickupAddressAmount=AddressAmount(pickup,ap), DeliveryAddressAmount=AddressAmount(delivery,ap), TransportItemsAmount=lines.Sum(i=>i.CalculatedAmount), AssemblyAmount=lines.Sum(i=>i.AssemblyAmount), DisassemblyAmount=lines.Sum(i=>i.DisassemblyAmount), ProductsAmount=basket.Where(i=>i.ItemType==CartItemType.Product).Sum(i=>i.TotalAmount), ServicesAmount=basket.Where(i=>i.ItemType==CartItemType.Service).Sum(i=>i.TotalAmount), AdditionalFeesAmount=basket.Where(i=>i.ItemType==CartItemType.AdditionalFee).Sum(i=>i.TotalAmount), CalculationVersion=history.Select(i=>i.CalculationVersion).DefaultIfEmpty(0).Max()+1, IsCurrent=true };
  var main=Money(x.BaseAmount+x.DistanceAmount+x.PickupAddressAmount+x.DeliveryAddressAmount+x.TransportItemsAmount+x.AssemblyAmount+x.DisassemblyAmount);
  x.TotalAmount=Money(main+x.ProductsAmount+x.ServicesAmount+x.AdditionalFeesAmount);
- foreach(var old in history.Where(i=>i.IsCurrent)){old.IsCurrent=false;repo.Update(old);} await uow.SaveChangesAsync();
+            x.InputSnapshotHash = PriceCalculationHashHelper.Generate(
+    t,
+    a,
+    company,
+    pickup,
+    delivery,
+    lines,
+    basket);
+            foreach (var old in history.Where(i=>i.IsCurrent)){old.IsCurrent=false;repo.Update(old);} await uow.SaveChangesAsync();
  var mainLines=basket.Where(i=>i.ItemType==CartItemType.Transport).ToList(); if(mainLines.Count>1)throw new ConflictException("Duplicate transport cart lines.");
  var line=mainLines.SingleOrDefault(); if(line==null){line=new TransportCartItem{TransportId=t.Id,ItemType=CartItemType.Transport,Name="Transport",Quantity=1,UnitPrice=main,TotalAmount=main};await cart.AddAsync(line);}else{line.Quantity=1;line.UnitPrice=main;line.TotalAmount=main;cart.Update(line);}
  await repo.AddAsync(x);t.CalculatedAmount=x.TotalAmount;transports.Update(t);await uow.SaveChangesAsync();await uow.CommitTransactionAsync();return Map(x);
  }catch{await uow.RollbackTransactionAsync();throw;}
 }
+    public async Task<PagedResult<PriceCalculationDto>> GetPagedAsync(
+    PriceCalculationListRequest request,
+    CancellationToken cancellationToken = default)
+    {
+        if (request.TransportId == Guid.Empty)
+            throw new ValidationException("TransportId is required.");
+
+        if (await transports.GetByIdAsync(request.TransportId) == null)
+            throw new NotFoundException("Transport not found.");
+
+        if (!string.IsNullOrWhiteSpace(request.Search))
+            throw new ValidationException("Search is not supported.");
+
+        if (request.CalculationVersion is <= 0)
+            throw new ValidationException("Invalid calculation version.");
+
+        var sortBy = request.SortBy?.Trim().ToLowerInvariant();
+
+        IOrderedQueryable<PriceCalculation> Sort<TKey>(
+            IQueryable<PriceCalculation> query,
+            Expression<Func<PriceCalculation, TKey>> key)
+            => request.SortDescending
+                ? query.OrderByDescending(key)
+                : query.OrderBy(key);
+
+        var result = await repo.GetPagedAsync(
+            request,
+            query => sortBy switch
+            {
+                "calculationversion" => Sort(query, x => x.CalculationVersion),
+                "totalamount" => Sort(query, x => x.TotalAmount),
+                "totaldistancekm" => Sort(query, x => x.TotalDistanceKm),
+                "baseamount" => Sort(query, x => x.BaseAmount),
+                "priceperkm" => Sort(query, x => x.PricePerKm),
+                "iscurrent" => Sort(query, x => x.IsCurrent),
+                null or "" or "createddate" => Sort(query, x => x.CreatedDate),
+
+                _ => throw new ValidationException("Invalid SortBy.")
+            },
+            x => x.TransportId == request.TransportId
+                && (!request.CompanyId.HasValue ||
+                    x.CompanyId == request.CompanyId.Value)
+                && (!request.IsCurrent.HasValue ||
+                    x.IsCurrent == request.IsCurrent.Value)
+                && (!request.CalculationVersion.HasValue ||
+                    x.CalculationVersion == request.CalculationVersion.Value),
+            cancellationToken);
+
+        return result.WithItems(
+            result.Items.Select(Map).ToList());
+    }
 
 }

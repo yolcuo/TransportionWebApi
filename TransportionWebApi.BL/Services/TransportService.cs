@@ -13,6 +13,8 @@ using TransportionWebApi.Entities.Enums;
 namespace TransportionWebApi.BL.Services;
 
 using TransportionWebApi.Core.Interfaces;
+using TransportionWebApi.Core.Models.Pagination;
+
 public class TransportService : ITransportService
 {
 private readonly IGenericRepository<Transport> repo;
@@ -119,6 +121,156 @@ public async Task<bool> DeleteAsync(Guid id){var x=await repo.GetByIdAsync(id);i
         await uow.SaveChangesAsync();
 
         return await MapAsync(x);
+    }
+    public async Task<PagedResult<TransportDto>> GetPagedAsync(
+    TransportListRequest request,
+    CancellationToken cancellationToken = default)
+    {
+        if (request.CustomerId == Guid.Empty)
+            throw new ValidationException("Invalid customer id.");
+
+        if (request.AssignedUserId == Guid.Empty)
+            throw new ValidationException("Invalid assigned user id.");
+
+        if (request.Status.HasValue &&
+            !Enum.IsDefined(request.Status.Value))
+            throw new ValidationException("Invalid status.");
+
+        if (request.TransportType.HasValue &&
+            !Enum.IsDefined(request.TransportType.Value))
+            throw new ValidationException("Invalid transport type.");
+
+        if (request.TransportScope.HasValue &&
+            !Enum.IsDefined(request.TransportScope.Value))
+            throw new ValidationException("Invalid transport scope.");
+
+        if (request.SourceChannel.HasValue &&
+            !Enum.IsDefined(request.SourceChannel.Value))
+            throw new ValidationException("Invalid source channel.");
+
+        if (request.TargetPickupDateFrom.HasValue &&
+            request.TargetPickupDateTo.HasValue &&
+            request.TargetPickupDateFrom.Value >
+            request.TargetPickupDateTo.Value)
+        {
+            throw new ValidationException(
+                "Invalid target pickup date range.");
+        }
+
+        if (request.CreatedDateFrom.HasValue &&
+            request.CreatedDateTo.HasValue &&
+            request.CreatedDateFrom.Value >
+            request.CreatedDateTo.Value)
+        {
+            throw new ValidationException(
+                "Invalid created date range.");
+        }
+
+        var search = string.IsNullOrWhiteSpace(request.Search)
+            ? null
+            : request.Search.Trim();
+
+        var descending = request.SortDescending;
+
+        Func<IQueryable<Transport>,
+            IOrderedQueryable<Transport>> orderBy =
+            request.SortBy?.Trim().ToLowerInvariant() switch
+            {
+                "transportnumber" => q => descending
+                    ? q.OrderByDescending(x => x.TransportNumber)
+                    : q.OrderBy(x => x.TransportNumber),
+
+                "status" => q => descending
+                    ? q.OrderByDescending(x => x.Status)
+                    : q.OrderBy(x => x.Status),
+
+                "transporttype" => q => descending
+                    ? q.OrderByDescending(x => x.TransportType)
+                    : q.OrderBy(x => x.TransportType),
+
+                "transportscope" => q => descending
+                    ? q.OrderByDescending(x => x.TransportScope)
+                    : q.OrderBy(x => x.TransportScope),
+
+                "targetpickupdate" => q => descending
+                    ? q.OrderByDescending(x => x.TargetPickupDate)
+                    : q.OrderBy(x => x.TargetPickupDate),
+
+                "targetdeliverydate" => q => descending
+                    ? q.OrderByDescending(x => x.TargetDeliveryDate)
+                    : q.OrderBy(x => x.TargetDeliveryDate),
+
+                "calculatedamount" => q => descending
+                    ? q.OrderByDescending(x => x.CalculatedAmount)
+                    : q.OrderBy(x => x.CalculatedAmount),
+
+                "offeredamount" => q => descending
+                    ? q.OrderByDescending(x => x.OfferedAmount)
+                    : q.OrderBy(x => x.OfferedAmount),
+
+                "estimatedtotalvolume" => q => descending
+                    ? q.OrderByDescending(x => x.EstimatedTotalVolume)
+                    : q.OrderBy(x => x.EstimatedTotalVolume),
+
+                "estimatedtotalweight" => q => descending
+                    ? q.OrderByDescending(x => x.EstimatedTotalWeight)
+                    : q.OrderBy(x => x.EstimatedTotalWeight),
+
+                "updateddate" => q => descending
+                    ? q.OrderByDescending(x => x.UpdatedDate)
+                    : q.OrderBy(x => x.UpdatedDate),
+
+                null or "" or "createddate" => q => descending
+                    ? q.OrderByDescending(x => x.CreatedDate)
+                    : q.OrderBy(x => x.CreatedDate),
+
+                _ => throw new ValidationException(
+                    "Invalid transport sorting field.")
+            };
+
+        var result = await repo.GetPagedAsync(
+            request,
+            orderBy,
+            x =>
+                (!request.CustomerId.HasValue ||
+                 x.CustomerId == request.CustomerId.Value)
+                &&
+                (!request.AssignedUserId.HasValue ||
+                 x.AssignedUserId == request.AssignedUserId.Value)
+                &&
+                (!request.Status.HasValue ||
+                 x.Status == request.Status.Value)
+                &&
+                (!request.TransportType.HasValue ||
+                 x.TransportType == request.TransportType.Value)
+                &&
+                (!request.TransportScope.HasValue ||
+                 x.TransportScope == request.TransportScope.Value)
+                &&
+                (!request.SourceChannel.HasValue ||
+                 x.SourceChannel == request.SourceChannel.Value)
+                &&
+                (!request.TargetPickupDateFrom.HasValue ||
+                 x.TargetPickupDate >= request.TargetPickupDateFrom.Value)
+                &&
+                (!request.TargetPickupDateTo.HasValue ||
+                 x.TargetPickupDate <= request.TargetPickupDateTo.Value)
+                &&
+                (!request.CreatedDateFrom.HasValue ||
+                 x.CreatedDate >= request.CreatedDateFrom.Value)
+                &&
+                (!request.CreatedDateTo.HasValue ||
+                 x.CreatedDate <= request.CreatedDateTo.Value)
+                &&
+                (
+                    search == null ||
+                    x.TransportNumber.Contains(search) ||
+                    (x.Description != null &&
+                     x.Description.Contains(search))
+                ),
+            cancellationToken);
+
+        return await result.MapItemsAsync(MapAsync);
     }
 
 }

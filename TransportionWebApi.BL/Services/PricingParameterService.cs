@@ -1,15 +1,16 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Threading.Tasks;
-using System.ComponentModel.DataAnnotations;
+using TransportionWebApi.BL.Interfaces;
+using TransportionWebApi.Core.Exceptions;
 using TransportionWebApi.Core.Interfaces;
 using TransportionWebApi.Core.Interfaces.Repositories;
-using TransportionWebApi.Core.Exceptions;
+using TransportionWebApi.Core.Models.Pagination;
+using TransportionWebApi.Entities.DTOs.PricingParameter;
 using TransportionWebApi.Entities.Entities;
 using TransportionWebApi.Entities.Enums;
-using TransportionWebApi.BL.Interfaces;
-using TransportionWebApi.Entities.DTOs.PricingParameter;
 using ValidationException = TransportionWebApi.Core.Exceptions.ValidationException;
 
 namespace TransportionWebApi.BL.Services;
@@ -138,5 +139,85 @@ public class PricingParameterService : IPricingParameterService
             ValidUntil = x.ValidUntil,
             IsActive = x.IsActive,
         };
+    }
+    public async Task<PagedResult<PricingParameterDto>> GetPagedAsync(
+    PricingParameterListRequest request,
+    CancellationToken cancellationToken = default)
+    {
+        if (request.TransportType.HasValue &&
+            !Enum.IsDefined(request.TransportType.Value))
+        {
+            throw new ValidationException("Invalid transport type.");
+        }
+
+        if (request.TransportScope.HasValue &&
+            !Enum.IsDefined(request.TransportScope.Value))
+        {
+            throw new ValidationException("Invalid transport scope.");
+        }
+
+        if (!string.IsNullOrWhiteSpace(request.Search))
+        {
+            throw new ValidationException(
+                "Text search is not supported for pricing parameters.");
+        }
+
+        var descending = request.SortDescending;
+
+        Func<IQueryable<PricingParameter>,
+            IOrderedQueryable<PricingParameter>> orderBy =
+            request.SortBy?.Trim().ToLowerInvariant() switch
+            {
+                "transporttype" => q => descending
+                    ? q.OrderByDescending(x => x.TransportType)
+                    : q.OrderBy(x => x.TransportType),
+
+                "transportscope" => q => descending
+                    ? q.OrderByDescending(x => x.TransportScope)
+                    : q.OrderBy(x => x.TransportScope),
+
+                "baseamount" => q => descending
+                    ? q.OrderByDescending(x => x.BaseAmount)
+                    : q.OrderBy(x => x.BaseAmount),
+
+                "priceperkm" => q => descending
+                    ? q.OrderByDescending(x => x.PricePerKm)
+                    : q.OrderBy(x => x.PricePerKm),
+
+                "validfrom" => q => descending
+                    ? q.OrderByDescending(x => x.ValidFrom)
+                    : q.OrderBy(x => x.ValidFrom),
+
+                "validuntil" => q => descending
+                    ? q.OrderByDescending(x => x.ValidUntil)
+                    : q.OrderBy(x => x.ValidUntil),
+
+                "isactive" => q => descending
+                    ? q.OrderByDescending(x => x.IsActive)
+                    : q.OrderBy(x => x.IsActive),
+
+                null or "" or "createddate" => q => descending
+                    ? q.OrderByDescending(x => x.CreatedDate)
+                    : q.OrderBy(x => x.CreatedDate),
+
+                _ => throw new ValidationException(
+                    "Invalid pricing parameter sorting field.")
+            };
+
+        var result = await _pricingParameter.GetPagedAsync(
+            request,
+            orderBy,
+            x =>
+                (!request.TransportType.HasValue ||
+                 x.TransportType == request.TransportType.Value)
+                &&
+                (!request.TransportScope.HasValue ||
+                 x.TransportScope == request.TransportScope.Value)
+                &&
+                (!request.IsActive.HasValue ||
+                 x.IsActive == request.IsActive.Value),
+            cancellationToken);
+
+        return await result.MapItemsAsync(MapAsync);
     }
 }

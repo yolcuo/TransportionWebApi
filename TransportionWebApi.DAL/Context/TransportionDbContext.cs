@@ -63,6 +63,13 @@ namespace TransportionWebApi.DAL.Context
         public DbSet<RefreshToken> RefreshTokens { get; set; }
 
         public DbSet<SeedHistory> SeedHistories { get; set; }
+        // Offer Documents & Emails
+
+        public DbSet<TransportOfferDocument> TransportOfferDocuments
+        { get; set; }
+
+        public DbSet<TransportOfferEmail> TransportOfferEmails
+        { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

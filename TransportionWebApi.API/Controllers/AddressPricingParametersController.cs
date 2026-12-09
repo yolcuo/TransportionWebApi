@@ -1,11 +1,12 @@
 using Microsoft.AspNetCore.Mvc;
+using TransportionWebApi.API.Authorization;
 using TransportionWebApi.BL.Interfaces;
+using TransportionWebApi.Core.Constants;
 using TransportionWebApi.Core.Exceptions;
+using TransportionWebApi.Core.Models.Pagination;
 using TransportionWebApi.Core.Responses;
 using TransportionWebApi.Entities.DTOs.AddressPricingParameter;
 using TransportionWebApi.Entities.Enums;
-using TransportionWebApi.API.Authorization;
-using TransportionWebApi.Core.Constants;
 
 namespace TransportionWebApi.API.Controllers
 {
@@ -66,5 +67,18 @@ namespace TransportionWebApi.API.Controllers
                 throw new NotFoundException("Address Pricing Parameter not found.");
             return Ok(ApiResponse<bool>.Ok(true, "Address Pricing Parameter deleted successfully."));
         }
+        [HasPermission(PermissionCodes.AddressPricingParameterView)]
+        [HttpGet("paged")]
+        public async Task<IActionResult> GetPaged(
+    [FromQuery] AddressPricingParameterListRequest request,
+    CancellationToken cancellationToken)
+        {
+            var result = await _service.GetPagedAsync(
+                request, cancellationToken);
+
+            return Ok(
+                ApiResponse<PagedResult<AddressPricingParameterDto>>.Ok(result));
+        }
+
     }
 }

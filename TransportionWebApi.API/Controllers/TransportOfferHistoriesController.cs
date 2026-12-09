@@ -3,8 +3,12 @@ using TransportionWebApi.API.Authorization;
 using TransportionWebApi.BL.Interfaces;
 using TransportionWebApi.Core.Constants;
 using TransportionWebApi.Core.Exceptions;
+using TransportionWebApi.Core.Models.Pagination;
 using TransportionWebApi.Core.Responses;
 using TransportionWebApi.Entities.DTOs.TransportOfferHistory;
+using TransportionWebApi.Entities.DTOs.TransportOfferDocument;
+using TransportionWebApi.Entities.DTOs.TransportOfferEmail;
+using TransportionWebApi.Entities.Enums;
 
 namespace TransportionWebApi.API.Controllers
 {
@@ -14,10 +18,22 @@ namespace TransportionWebApi.API.Controllers
     {
         private readonly ITransportOfferHistoryService _service;
 
+        private readonly ITransportOfferDocumentService _documentService;
+
+        private readonly ITransportOfferEmailService _emailService;
+
+        private readonly ITransportOfferEmailResolutionService _emailResolutionService;
+
         public TransportOfferHistoriesController(
-            ITransportOfferHistoryService service)
+            ITransportOfferHistoryService service,
+            ITransportOfferDocumentService documentService,
+            ITransportOfferEmailService emailService,
+            ITransportOfferEmailResolutionService emailResolutionService)
         {
             _service = service;
+            _documentService = documentService;
+            _emailService = emailService;
+            _emailResolutionService = emailResolutionService;
         }
 
         [HasPermission(PermissionCodes.TransportOfferView)]
@@ -76,6 +92,127 @@ namespace TransportionWebApi.API.Controllers
                 ApiResponse<TransportOfferHistoryDto>.Ok(
                     result,
                     "Transport Offer History updated successfully."));
+        }
+        [HasPermission(PermissionCodes.TransportOfferView)]
+        [HttpGet("paged")]
+        public async Task<IActionResult> GetPaged(
+    [FromQuery] TransportOfferHistoryListRequest request,
+    CancellationToken cancellationToken)
+        {
+            var result = await _service.GetPagedAsync(
+                request, cancellationToken);
+
+            return Ok(
+                ApiResponse<PagedResult<TransportOfferHistoryDto>>.Ok(result));
+        }
+
+        [HasPermission(PermissionCodes.TransportOfferView)]
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+        [HttpGet("{id:guid}/document")]
+        public async Task<IActionResult> GetDocument(Guid id)
+        {
+            var result = await _documentService.GetByOfferIdAsync(id);
+
+            if (result == null)
+            {
+                throw new NotFoundException(
+                    "Offer document not found.");
+            }
+
+            return Ok(
+                ApiResponse<TransportOfferDocumentDto>.Ok(result));
+        }
+        [HasPermission(PermissionCodes.TransportOfferView)]
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+        [HttpGet("{id:guid}/pdf")]
+        public async Task<IActionResult> DownloadPdf(Guid id)
+        {
+            var result = await _documentService.GetPdfAsync(id);
+
+            if (result == null)
+            {
+                throw new NotFoundException(
+                    "Offer PDF not found.");
+            }
+
+            return File(
+                result.Content,
+                result.ContentType,
+                result.FileName);
+        }
+
+        [HasPermission(PermissionCodes.TransportOfferSend)]
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+        [HttpPost("{id:guid}/send-email")]
+        public async Task<IActionResult> SendEmail(
+    Guid id,
+    [FromBody] SendTransportOfferEmailDto request,
+    CancellationToken cancellationToken)
+        {
+            var result = await _emailService.SendAsync(
+                id,
+                request,
+                cancellationToken);
+
+            var message = result.Status switch
+            {
+                OfferEmailStatus.Sent =>
+                    "Email accepted by the SMTP server.",
+
+                OfferEmailStatus.Failed =>
+                    "Email sending failed.",
+
+                OfferEmailStatus.Unknown =>
+                    "Email outcome is unknown. Manual review is required.",
+
+                OfferEmailStatus.Sending =>
+                    "Email sending is in progress or awaiting review.",
+
+                OfferEmailStatus.Pending =>
+                    "Email sending is pending.",
+
+                _ =>
+                    "Email operation recorded."
+            };
+
+            return Ok(
+                ApiResponse<TransportOfferEmailDto>.Ok(
+                    result,
+                    message));
+        }
+        [HasPermission(PermissionCodes.TransportOfferView)]
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+        [HttpGet("{id:guid}/emails")]
+        public async Task<IActionResult> GetEmails(
+    Guid id,
+    CancellationToken cancellationToken)
+        {
+            var result = await _emailService.GetAllAsync(
+                id,
+                cancellationToken);
+
+            return Ok(
+                ApiResponse<List<TransportOfferEmailDto>>.Ok(result));
+        }
+        [HasPermission(PermissionCodes.TransportOfferSend)]
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+        [HttpPut("{id:guid}/emails/{emailId:guid}/resolve")]
+        public async Task<IActionResult> ResolveEmail(
+    Guid id,
+    Guid emailId,
+    [FromBody] ResolveTransportOfferEmailDto request,
+    CancellationToken cancellationToken)
+        {
+            var result = await _emailResolutionService.ResolveAsync(
+                id,
+                emailId,
+                request,
+                cancellationToken);
+
+            return Ok(
+                ApiResponse<bool>.Ok(
+                    result,
+                    "Email operation resolved successfully."));
         }
     }
 }

@@ -1,11 +1,13 @@
 using Microsoft.AspNetCore.Mvc;
+using TransportionWebApi.API.Authorization;
 using TransportionWebApi.BL.Interfaces;
+using TransportionWebApi.Core.Constants;
 using TransportionWebApi.Core.Exceptions;
+using TransportionWebApi.Core.Models.Pagination;
 using TransportionWebApi.Core.Responses;
+using TransportionWebApi.Entities.DTOs.CompanyAddress;
 using TransportionWebApi.Entities.DTOs.CustomerAddress;
 using TransportionWebApi.Entities.Enums;
-using TransportionWebApi.API.Authorization;
-using TransportionWebApi.Core.Constants;
 
 namespace TransportionWebApi.API.Controllers
 {
@@ -66,5 +68,18 @@ namespace TransportionWebApi.API.Controllers
                 throw new NotFoundException("Customer Address not found.");
             return Ok(ApiResponse<bool>.Ok(true, "Customer Address deleted successfully."));
         }
+        [HasPermission(PermissionCodes.CustomerAddressView)]
+        [HttpGet("paged")]
+        public async Task<IActionResult> GetPaged(
+    [FromQuery] CustomerAddressListRequest request,
+    CancellationToken cancellationToken)
+        {
+            var result = await _service.GetPagedAsync(
+                request, cancellationToken);
+
+            return Ok(
+                ApiResponse<PagedResult<CustomerAddressDto>>.Ok(result));
+        }
+        
     }
 }

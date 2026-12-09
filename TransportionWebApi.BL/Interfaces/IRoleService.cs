@@ -1,5 +1,6 @@
-﻿using TransportionWebApi.Entities.DTOs.Role;
+﻿using TransportionWebApi.Core.Models.Pagination;
 using TransportionWebApi.Entities.DTOs.Permission;
+using TransportionWebApi.Entities.DTOs.Role;
 
 namespace TransportionWebApi.BL.Interfaces
 {
@@ -26,5 +27,9 @@ namespace TransportionWebApi.BL.Interfaces
         Task<List<PermissionDto>?> UpdatePermissionsAsync(
             Guid id,
             UpdateRolePermissionsDto request);
+
+        Task<PagedResult<RoleDto>> GetPagedAsync(
+    RoleListRequest request,
+    CancellationToken cancellationToken = default);
     }
 }

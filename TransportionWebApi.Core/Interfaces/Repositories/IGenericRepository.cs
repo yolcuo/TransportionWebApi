@@ -1,7 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq.Expressions;
 using System.Text;
 using TransportionWebApi.Core.Interfaces;
+using TransportionWebApi.Core.Models.Pagination;
 
 namespace TransportionWebApi.Core.Interfaces.Repositories
 {
@@ -33,5 +35,10 @@ namespace TransportionWebApi.Core.Interfaces.Repositories
 
         Task<int> CountAsync(
             System.Linq.Expressions.Expression<Func<TEntity, bool>>? predicate = null);
+        Task<PagedResult<TEntity>> GetPagedAsync(
+    PaginationRequest pagination,
+    Func<IQueryable<TEntity>, IOrderedQueryable<TEntity>> orderBy,
+    Expression<Func<TEntity, bool>>? predicate = null,
+    CancellationToken cancellationToken = default);
     }
 }

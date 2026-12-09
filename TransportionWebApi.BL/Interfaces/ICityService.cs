@@ -1,4 +1,5 @@
-﻿using TransportionWebApi.Entities.DTOs.City;
+﻿using TransportionWebApi.Core.Models.Pagination;
+using TransportionWebApi.Entities.DTOs.City;
 
 namespace TransportionWebApi.BL.Interfaces
 {
@@ -17,5 +18,8 @@ namespace TransportionWebApi.BL.Interfaces
             UpdateCityDto request);
 
         Task<bool> DeleteAsync(Guid id);
+        Task<PagedResult<CityDto>> GetPagedAsync(
+    CityListRequest request,
+    CancellationToken cancellationToken = default);
     }
 }

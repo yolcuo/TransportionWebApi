@@ -1,15 +1,16 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Threading.Tasks;
-using System.ComponentModel.DataAnnotations;
+using TransportionWebApi.BL.Interfaces;
+using TransportionWebApi.Core.Exceptions;
 using TransportionWebApi.Core.Interfaces;
 using TransportionWebApi.Core.Interfaces.Repositories;
-using TransportionWebApi.Core.Exceptions;
+using TransportionWebApi.Core.Models.Pagination;
+using TransportionWebApi.Entities.DTOs.Service;
 using TransportionWebApi.Entities.Entities;
 using TransportionWebApi.Entities.Enums;
-using TransportionWebApi.BL.Interfaces;
-using TransportionWebApi.Entities.DTOs.Service;
 using ValidationException = TransportionWebApi.Core.Exceptions.ValidationException;
 
 namespace TransportionWebApi.BL.Services;
@@ -123,5 +124,53 @@ public class ServiceService : IServiceService
             PricingType = x.PricingType,
             UnitPrice = x.UnitPrice,
         };
+    }
+    public async Task<PagedResult<ServiceDto>> GetPagedAsync(
+    PaginationRequest request,
+    CancellationToken cancellationToken = default)
+    {
+        var search = Normalize(request.Search);
+        var descending = request.SortDescending;
+
+        Func<IQueryable<Service>,
+            IOrderedQueryable<Service>> orderBy =
+            request.SortBy?.Trim().ToLowerInvariant() switch
+            {
+                "name" => q => descending
+                    ? q.OrderByDescending(x => x.Name)
+                    : q.OrderBy(x => x.Name),
+
+                "code" => q => descending
+                    ? q.OrderByDescending(x => x.Code)
+                    : q.OrderBy(x => x.Code),
+
+                "unitprice" => q => descending
+                    ? q.OrderByDescending(x => x.UnitPrice)
+                    : q.OrderBy(x => x.UnitPrice),
+
+                "pricingtype" => q => descending
+                    ? q.OrderByDescending(x => x.PricingType)
+                    : q.OrderBy(x => x.PricingType),
+
+                null or "" or "createddate" => q => descending
+                    ? q.OrderByDescending(x => x.CreatedDate)
+                    : q.OrderBy(x => x.CreatedDate),
+
+                _ => throw new ValidationException(
+                    "Invalid service sorting field.")
+            };
+
+        var result = await _service.GetPagedAsync(
+            request,
+            orderBy,
+            x =>
+                search == null ||
+                x.Name.Contains(search) ||
+                x.Code.Contains(search) ||
+                (x.Description != null &&
+                 x.Description.Contains(search)),
+            cancellationToken);
+
+        return await result.MapItemsAsync(MapAsync);
     }
 }

@@ -2,6 +2,7 @@
 using TransportionWebApi.Core.Exceptions;
 using TransportionWebApi.Core.Interfaces;
 using TransportionWebApi.Core.Interfaces.Repositories;
+using TransportionWebApi.Core.Models.Pagination;
 using TransportionWebApi.Entities.DTOs.City;
 using TransportionWebApi.Entities.Entities;
 
@@ -276,6 +277,71 @@ namespace TransportionWebApi.BL.Services
                 UpdatedDate = city.UpdatedDate,
                 UpdatedBy = city.UpdatedBy
             };
+        }
+        public async Task<PagedResult<CityDto>> GetPagedAsync(
+    CityListRequest request,
+    CancellationToken cancellationToken = default)
+        {
+            if (request.CountryId == Guid.Empty)
+            {
+                throw new ValidationException(
+                    "Invalid country id.");
+            }
+
+            if (request.CountryId.HasValue)
+            {
+                await GetCountryAsync(request.CountryId.Value);
+            }
+
+            var search = request.Search?.Trim();
+            var countryId = request.CountryId;
+            var descending = request.SortDescending;
+
+            Func<IQueryable<City>,
+                IOrderedQueryable<City>> orderBy =
+                request.SortBy?.Trim().ToLowerInvariant() switch
+                {
+                    "cityname" => q => descending
+                        ? q.OrderByDescending(x => x.CityName)
+                        : q.OrderBy(x => x.CityName),
+
+                    null or "" or "createddate" => q => descending
+                        ? q.OrderByDescending(x => x.CreatedDate)
+                        : q.OrderBy(x => x.CreatedDate),
+
+                    _ => throw new ValidationException(
+                        "Invalid city sorting field.")
+                };
+
+            var result = await _cityRepository.GetPagedAsync(
+                request,
+                orderBy,
+                x =>
+                    (!countryId.HasValue ||
+                     x.CountryId == countryId.Value)
+                    &&
+                    (string.IsNullOrEmpty(search) ||
+                     x.CityName.Contains(search)),
+                cancellationToken);
+
+            var countryIds = result.Items
+                .Select(x => x.CountryId)
+                .Distinct()
+                .ToList();
+
+            var countries = await _countryRepository.GetAllAsync(
+                x => countryIds.Contains(x.Id));
+
+            var countryDictionary = countries.ToDictionary(
+                x => x.Id);
+
+            var items = result.Items
+                .Select(x => MapToDto(
+                    x,
+                    countryDictionary.GetValueOrDefault(x.CountryId)))
+                .ToList();
+
+            return result.WithItems(items);
         }
     }
 }

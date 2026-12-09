@@ -1,15 +1,17 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 using System.ComponentModel.DataAnnotations;
+using System.Linq;
+using System.Linq.Expressions;
+using System.Threading.Tasks;
+using TransportionWebApi.BL.Interfaces;
+using TransportionWebApi.Core.Exceptions;
 using TransportionWebApi.Core.Interfaces;
 using TransportionWebApi.Core.Interfaces.Repositories;
-using TransportionWebApi.Core.Exceptions;
+using TransportionWebApi.Core.Models.Pagination;
+using TransportionWebApi.Entities.DTOs.Product;
 using TransportionWebApi.Entities.Entities;
 using TransportionWebApi.Entities.Enums;
-using TransportionWebApi.BL.Interfaces;
-using TransportionWebApi.Entities.DTOs.Product;
 using ValidationException = TransportionWebApi.Core.Exceptions.ValidationException;
 
 namespace TransportionWebApi.BL.Services;
@@ -141,5 +143,56 @@ public class ProductService : IProductService
             RentalPrice = x.RentalPrice,
             RentalPriceType = x.RentalPriceType,
         };
+    }
+    public async Task<PagedResult<ProductDto>> GetPagedAsync(
+    ProductListRequest request,
+    CancellationToken cancellationToken = default)
+    {
+        var search = request.Search?.Trim();
+        var sortBy = request.SortBy?.Trim().ToLowerInvariant();
+
+        IOrderedQueryable<Product> Sort<TKey>(
+            IQueryable<Product> query,
+            Expression<Func<Product, TKey>> key)
+            => request.SortDescending
+                ? query.OrderByDescending(key)
+                : query.OrderBy(key);
+
+        var result = await _product.GetPagedAsync(
+            request,
+            query => sortBy switch
+            {
+                "name" => Sort(query, x => x.Name),
+                "code" => Sort(query, x => x.Code),
+                "saleprice" => Sort(query, x => x.SalePrice),
+                "rentalprice" => Sort(query, x => x.RentalPrice),
+                "canbesold" => Sort(query, x => x.CanBeSold),
+                "canberented" => Sort(query, x => x.CanBeRented),
+                "rentalpricetype" => Sort(query, x => x.RentalPriceType),
+                "updateddate" => Sort(query, x => x.UpdatedDate),
+
+                null or "" or "createddate" =>
+                    Sort(query, x => x.CreatedDate),
+
+                _ => throw new ValidationException("Invalid SortBy.")
+            },
+            x =>
+                (!request.CanBeSold.HasValue ||
+                    x.CanBeSold == request.CanBeSold.Value)
+                &&
+                (!request.CanBeRented.HasValue ||
+                    x.CanBeRented == request.CanBeRented.Value)
+                &&
+                (!request.RentalPriceType.HasValue ||
+                    x.RentalPriceType == request.RentalPriceType.Value)
+                &&
+                (string.IsNullOrEmpty(search) ||
+                    x.Name.Contains(search) ||
+                    x.Code.Contains(search) ||
+                    (x.Description != null &&
+                        x.Description.Contains(search))),
+            cancellationToken);
+
+        return await result.MapItemsAsync(MapAsync);
     }
 }

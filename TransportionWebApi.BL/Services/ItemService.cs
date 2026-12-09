@@ -1,15 +1,16 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Threading.Tasks;
-using System.ComponentModel.DataAnnotations;
+using TransportionWebApi.BL.Interfaces;
+using TransportionWebApi.Core.Exceptions;
 using TransportionWebApi.Core.Interfaces;
 using TransportionWebApi.Core.Interfaces.Repositories;
-using TransportionWebApi.Core.Exceptions;
+using TransportionWebApi.Core.Models.Pagination;
+using TransportionWebApi.Entities.DTOs.Item;
 using TransportionWebApi.Entities.Entities;
 using TransportionWebApi.Entities.Enums;
-using TransportionWebApi.BL.Interfaces;
-using TransportionWebApi.Entities.DTOs.Item;
 using ValidationException = TransportionWebApi.Core.Exceptions.ValidationException;
 
 namespace TransportionWebApi.BL.Services;
@@ -177,5 +178,61 @@ public class ItemService : IItemService
             DefaultDisassemblyPrice = x.DefaultDisassemblyPrice,
             CategoryName = category?.Name ?? string.Empty,
         };
+    }
+    public async Task<PagedResult<ItemDto>> GetPagedAsync(
+    ItemListRequest request,
+    CancellationToken cancellationToken = default)
+    {
+        if (request.CategoryId == Guid.Empty)
+            throw new ValidationException("Invalid categoryId.");
+
+        var search = Normalize(request.Search);
+        var descending = request.SortDescending;
+
+        Func<IQueryable<Item>,
+            IOrderedQueryable<Item>> orderBy =
+            request.SortBy?.Trim().ToLowerInvariant() switch
+            {
+                "name" => q => descending
+                    ? q.OrderByDescending(x => x.Name)
+                    : q.OrderBy(x => x.Name),
+
+                "code" => q => descending
+                    ? q.OrderByDescending(x => x.Code)
+                    : q.OrderBy(x => x.Code),
+
+                "defaultprice" => q => descending
+                    ? q.OrderByDescending(x => x.DefaultPrice)
+                    : q.OrderBy(x => x.DefaultPrice),
+
+                "defaultweight" => q => descending
+                    ? q.OrderByDescending(x => x.DefaultWeight)
+                    : q.OrderBy(x => x.DefaultWeight),
+
+                "defaultvolume" => q => descending
+                    ? q.OrderByDescending(x => x.DefaultVolume)
+                    : q.OrderBy(x => x.DefaultVolume),
+
+                null or "" or "createddate" => q => descending
+                    ? q.OrderByDescending(x => x.CreatedDate)
+                    : q.OrderBy(x => x.CreatedDate),
+
+                _ => throw new ValidationException(
+                    "Invalid item sorting field.")
+            };
+
+        var result = await _item.GetPagedAsync(
+            request,
+            orderBy,
+            x =>
+                (!request.CategoryId.HasValue ||
+                 x.CategoryId == request.CategoryId.Value)
+                &&
+                (search == null ||
+                 x.Name.Contains(search) ||
+                 x.Code.Contains(search)),
+            cancellationToken);
+
+        return await result.MapItemsAsync(MapAsync);
     }
 }

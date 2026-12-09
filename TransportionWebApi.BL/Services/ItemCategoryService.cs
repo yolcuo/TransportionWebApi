@@ -1,15 +1,16 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Threading.Tasks;
-using System.ComponentModel.DataAnnotations;
+using TransportionWebApi.BL.Interfaces;
+using TransportionWebApi.Core.Exceptions;
 using TransportionWebApi.Core.Interfaces;
 using TransportionWebApi.Core.Interfaces.Repositories;
-using TransportionWebApi.Core.Exceptions;
+using TransportionWebApi.Core.Models.Pagination;
+using TransportionWebApi.Entities.DTOs.ItemCategory;
 using TransportionWebApi.Entities.Entities;
 using TransportionWebApi.Entities.Enums;
-using TransportionWebApi.BL.Interfaces;
-using TransportionWebApi.Entities.DTOs.ItemCategory;
 using ValidationException = TransportionWebApi.Core.Exceptions.ValidationException;
 
 namespace TransportionWebApi.BL.Services;
@@ -100,5 +101,37 @@ public class ItemCategoryService : IItemCategoryService
             UpdatedBy = x.UpdatedBy,
             Name = x.Name,
         };
+    }
+    public async Task<PagedResult<ItemCategoryDto>> GetPagedAsync(
+    PaginationRequest request,
+    CancellationToken cancellationToken = default)
+    {
+        var search = Normalize(request.Search);
+        var descending = request.SortDescending;
+
+        Func<IQueryable<ItemCategory>,
+            IOrderedQueryable<ItemCategory>> orderBy =
+            request.SortBy?.Trim().ToLowerInvariant() switch
+            {
+                "name" => q => descending
+                    ? q.OrderByDescending(x => x.Name)
+                    : q.OrderBy(x => x.Name),
+
+                null or "" or "createddate" => q => descending
+                    ? q.OrderByDescending(x => x.CreatedDate)
+                    : q.OrderBy(x => x.CreatedDate),
+
+                _ => throw new ValidationException(
+                    "Invalid item category sorting field.")
+            };
+
+        var result = await _itemCategory.GetPagedAsync(
+            request,
+            orderBy,
+            x => search == null ||
+                 x.Name.Contains(search),
+            cancellationToken);
+
+        return await result.MapItemsAsync(MapAsync);
     }
 }

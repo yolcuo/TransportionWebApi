@@ -1,11 +1,12 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using TransportionWebApi.BL.Interfaces;
-using TransportionWebApi.Core.Exceptions;
-using TransportionWebApi.Core.Responses;
-using TransportionWebApi.Entities.DTOs.Role;
-using TransportionWebApi.Entities.DTOs.Permission;
 using TransportionWebApi.API.Authorization;
+using TransportionWebApi.BL.Interfaces;
 using TransportionWebApi.Core.Constants;
+using TransportionWebApi.Core.Exceptions;
+using TransportionWebApi.Core.Models.Pagination;
+using TransportionWebApi.Core.Responses;
+using TransportionWebApi.Entities.DTOs.Permission;
+using TransportionWebApi.Entities.DTOs.Role;
 
 namespace TransportionWebApi.API.Controllers
 {
@@ -145,6 +146,19 @@ namespace TransportionWebApi.API.Controllers
                 ApiResponse<List<PermissionDto>>.Ok(
                     result,
                     "Role permissions updated successfully."));
+        }
+
+        [HasPermission(PermissionCodes.RoleView)]
+        [HttpGet("paged")]
+        public async Task<IActionResult> GetPaged(
+    [FromQuery] RoleListRequest request,
+    CancellationToken cancellationToken)
+        {
+            var result = await _service.GetPagedAsync(
+                request, cancellationToken);
+
+            return Ok(
+                ApiResponse<PagedResult<RoleDto>>.Ok(result));
         }
     }
 }

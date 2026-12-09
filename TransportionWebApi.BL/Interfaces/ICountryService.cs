@@ -1,4 +1,5 @@
-﻿using TransportionWebApi.Entities.DTOs.Country;
+﻿using TransportionWebApi.Core.Models.Pagination;
+using TransportionWebApi.Entities.DTOs.Country;
 
 namespace TransportionWebApi.BL.Interfaces
 {
@@ -16,5 +17,9 @@ namespace TransportionWebApi.BL.Interfaces
             UpdateCountryDto request);
 
         Task<bool> DeleteAsync(Guid id);
+
+        Task<PagedResult<CountryDto>> GetPagedAsync(
+    PaginationRequest request,
+    CancellationToken cancellationToken = default);
     }
 }

@@ -1,13 +1,15 @@
 ﻿using System.Data;
+using System.Linq.Expressions;
 using TransportionWebApi.BL.Interfaces;
+using TransportionWebApi.Core.Constants;
 using TransportionWebApi.Core.Exceptions;
 using TransportionWebApi.Core.Interfaces;
+using TransportionWebApi.Core.Interfaces;
 using TransportionWebApi.Core.Interfaces.Repositories;
+using TransportionWebApi.Core.Models.Pagination;
 using TransportionWebApi.Entities.DTOs.Personnel;
 using TransportionWebApi.Entities.DTOs.Role;
 using TransportionWebApi.Entities.Entities;
-using TransportionWebApi.Core.Constants;
-using TransportionWebApi.Core.Interfaces;
 namespace TransportionWebApi.BL.Services
 {
     public class PersonnelService : IPersonnelService
@@ -1062,5 +1064,102 @@ namespace TransportionWebApi.BL.Services
                     "You can only manage personnel with the Personnel role.");
             }
         }
+
+        public async Task<PagedResult<PersonnelDto>> GetPagedAsync(
+    PersonnelListRequest request,
+    CancellationToken cancellationToken = default)
+        {
+            if (request.RoleId == Guid.Empty)
+                throw new ValidationException("Invalid RoleId.");
+
+            var search = Normalize(request.Search);
+            var sortBy = request.SortBy?.Trim().ToLowerInvariant();
+
+            var personnelIds = new List<Guid>();
+
+            if (request.RoleId.HasValue)
+            {
+                var roleAssignments =
+                    await _personnelRole.GetAllAsync(
+                        x => x.RoleId == request.RoleId.Value);
+
+                personnelIds = roleAssignments
+                    .Select(x => x.PersonnelId)
+                    .Distinct()
+                    .ToList();
+            }
+
+            IOrderedQueryable<Personnel> Sort<TKey>(
+                IQueryable<Personnel> query,
+                Expression<Func<Personnel, TKey>> key)
+                => request.SortDescending
+                    ? query.OrderByDescending(key)
+                    : query.OrderBy(key);
+
+            var result = await _personnel.GetPagedAsync(
+                request,
+                query => sortBy switch
+                {
+                    "firstname" => Sort(query, x => x.FirstName),
+
+                    "lastname" => Sort(query, x => x.LastName),
+
+                    "fullname" => Sort(query,
+                        x => x.FirstName + " " + x.LastName),
+
+                    "username" => Sort(query, x => x.Username),
+
+                    "mail" => Sort(query, x => x.Mail),
+
+                    "title" => Sort(query, x => x.Title),
+
+                    "isactive" => Sort(query, x => x.IsActive),
+
+                    "lastlogindate" => Sort(query, x => x.LastLoginDate),
+
+                    "mustchangepassword" => Sort(query,
+                        x => x.MustChangePassword),
+
+                    null or "" or "createddate" =>
+                        Sort(query, x => x.CreatedDate),
+
+                    _ => throw new ValidationException("Invalid SortBy.")
+                },
+                x =>
+                    (!request.RoleId.HasValue ||
+                        personnelIds.Contains(x.Id))
+                    &&
+                    (!request.IsActive.HasValue ||
+                        x.IsActive == request.IsActive.Value)
+                    &&
+                    (!request.MustChangePassword.HasValue ||
+                        x.MustChangePassword ==
+                            request.MustChangePassword.Value)
+                    &&
+                    (search == null ||
+                        x.FirstName.Contains(search) ||
+                        x.LastName.Contains(search) ||
+                        (x.FirstName + " " + x.LastName).Contains(search) ||
+                        (x.Username != null &&
+                            x.Username.Contains(search)) ||
+                        (x.Mail != null &&
+                            x.Mail.Contains(search)) ||
+                        (x.Telephone != null &&
+                            x.Telephone.Contains(search)) ||
+                        (x.GovernmentId != null &&
+                            x.GovernmentId.Contains(search))),
+                cancellationToken);
+
+            var mappedItems = await MapListAsync(result.Items);
+
+            var mappedDictionary = mappedItems.ToDictionary(x => x.Id);
+
+            var orderedItems = result.Items
+                .Select(x => mappedDictionary[x.Id])
+                .ToList();
+
+            return result.WithItems(orderedItems);
+        }
+
     }
 }

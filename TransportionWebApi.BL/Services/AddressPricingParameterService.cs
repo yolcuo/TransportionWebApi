@@ -1,15 +1,16 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Threading.Tasks;
-using System.ComponentModel.DataAnnotations;
+using TransportionWebApi.BL.Interfaces;
+using TransportionWebApi.Core.Exceptions;
 using TransportionWebApi.Core.Interfaces;
 using TransportionWebApi.Core.Interfaces.Repositories;
-using TransportionWebApi.Core.Exceptions;
+using TransportionWebApi.Core.Models.Pagination;
+using TransportionWebApi.Entities.DTOs.AddressPricingParameter;
 using TransportionWebApi.Entities.Entities;
 using TransportionWebApi.Entities.Enums;
-using TransportionWebApi.BL.Interfaces;
-using TransportionWebApi.Entities.DTOs.AddressPricingParameter;
 using ValidationException = TransportionWebApi.Core.Exceptions.ValidationException;
 
 namespace TransportionWebApi.BL.Services;
@@ -154,5 +155,78 @@ public class AddressPricingParameterService : IAddressPricingParameterService
             ValidFrom = x.ValidFrom,
             ValidUntil = x.ValidUntil,
         };
+    }
+    public async Task<PagedResult<AddressPricingParameterDto>> GetPagedAsync(
+    AddressPricingParameterListRequest request,
+    CancellationToken cancellationToken = default)
+    {
+        if (!string.IsNullOrWhiteSpace(request.Search))
+        {
+            throw new ValidationException(
+                "Text search is not supported for address pricing parameters.");
+        }
+
+        var descending = request.SortDescending;
+
+        Func<IQueryable<AddressPricingParameter>,
+            IOrderedQueryable<AddressPricingParameter>> orderBy =
+            request.SortBy?.Trim().ToLowerInvariant() switch
+            {
+                "floorpriceperfloor" => q => descending
+                    ? q.OrderByDescending(x => x.FloorPricePerFloor)
+                    : q.OrderBy(x => x.FloorPricePerFloor),
+
+                "walkingpricepermeter" => q => descending
+                    ? q.OrderByDescending(x => x.WalkingPricePerMeter)
+                    : q.OrderBy(x => x.WalkingPricePerMeter),
+
+                "noparkingareafee" => q => descending
+                    ? q.OrderByDescending(x => x.NoParkingAreaFee)
+                    : q.OrderBy(x => x.NoParkingAreaFee),
+
+                "parkingpermitfee" => q => descending
+                    ? q.OrderByDescending(x => x.ParkingPermitFee)
+                    : q.OrderBy(x => x.ParkingPermitFee),
+
+                "externalliftfee" => q => descending
+                    ? q.OrderByDescending(x => x.ExternalLiftFee)
+                    : q.OrderBy(x => x.ExternalLiftFee),
+
+                "streetclosurefee" => q => descending
+                    ? q.OrderByDescending(x => x.StreetClosureFee)
+                    : q.OrderBy(x => x.StreetClosureFee),
+
+                "streetclosurepermitfee" => q => descending
+                    ? q.OrderByDescending(x => x.StreetClosurePermitFee)
+                    : q.OrderBy(x => x.StreetClosurePermitFee),
+
+                "validfrom" => q => descending
+                    ? q.OrderByDescending(x => x.ValidFrom)
+                    : q.OrderBy(x => x.ValidFrom),
+
+                "validuntil" => q => descending
+                    ? q.OrderByDescending(x => x.ValidUntil)
+                    : q.OrderBy(x => x.ValidUntil),
+
+                "isactive" => q => descending
+                    ? q.OrderByDescending(x => x.IsActive)
+                    : q.OrderBy(x => x.IsActive),
+
+                null or "" or "createddate" => q => descending
+                    ? q.OrderByDescending(x => x.CreatedDate)
+                    : q.OrderBy(x => x.CreatedDate),
+
+                _ => throw new ValidationException(
+                    "Invalid address pricing parameter sorting field.")
+            };
+
+        var result = await _addressPricingParameter.GetPagedAsync(
+            request,
+            orderBy,
+            x => !request.IsActive.HasValue ||
+                 x.IsActive == request.IsActive.Value,
+            cancellationToken);
+
+        return await result.MapItemsAsync(MapAsync);
     }
 }

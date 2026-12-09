@@ -1,5 +1,8 @@
-﻿using TransportionWebApi.BL.Interfaces;
+﻿using System.Linq.Expressions;
+using TransportionWebApi.BL.Interfaces;
+using TransportionWebApi.Core.Exceptions;
 using TransportionWebApi.Core.Interfaces.Repositories;
+using TransportionWebApi.Core.Models.Pagination;
 using TransportionWebApi.Entities.DTOs.Permission;
 using TransportionWebApi.Entities.Entities;
 
@@ -98,5 +101,59 @@ namespace TransportionWebApi.BL.Services
         }
 
         #endregion
+
+        public async Task<PagedResult<PermissionDto>> GetPagedAsync(
+    PermissionListRequest request,
+    CancellationToken cancellationToken = default)
+        {
+            var module = Normalize(request.Module);
+            var search = Normalize(request.Search);
+            var sortBy = request.SortBy?.Trim().ToLowerInvariant();
+
+            IOrderedQueryable<Permission> Sort<TKey>(
+                IQueryable<Permission> query,
+                Expression<Func<Permission, TKey>> key)
+                => request.SortDescending
+                    ? query.OrderByDescending(key)
+                    : query.OrderBy(key);
+
+            var result = await _permission.GetPagedAsync(
+                request,
+                query => sortBy switch
+                {
+                    "name" => Sort(query, x => x.Name),
+
+                    "code" => Sort(query, x => x.Code),
+
+                    "module" => Sort(query, x => x.Module)
+                        .ThenBy(x => x.Name),
+
+                    "isactive" => Sort(query, x => x.IsActive),
+
+                    "updateddate" => Sort(query, x => x.UpdatedDate),
+
+                    null or "" or "createddate" =>
+                        Sort(query, x => x.CreatedDate),
+
+                    _ => throw new ValidationException("Invalid SortBy.")
+                },
+                x =>
+                    (module == null ||
+                        x.Module == module)
+                    &&
+                    (!request.IsActive.HasValue ||
+                        x.IsActive == request.IsActive.Value)
+                    &&
+                    (search == null ||
+                        x.Name.Contains(search) ||
+                        x.Code.Contains(search) ||
+                        x.Module.Contains(search) ||
+                        (x.Description != null &&
+                            x.Description.Contains(search))),
+                cancellationToken);
+
+            return result.WithItems(
+                result.Items.Select(Map).ToList());
+        }
     }
 }

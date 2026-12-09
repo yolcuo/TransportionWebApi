@@ -1,15 +1,16 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Threading.Tasks;
-using System.ComponentModel.DataAnnotations;
+using TransportionWebApi.BL.Interfaces;
+using TransportionWebApi.Core.Exceptions;
 using TransportionWebApi.Core.Interfaces;
 using TransportionWebApi.Core.Interfaces.Repositories;
-using TransportionWebApi.Core.Exceptions;
+using TransportionWebApi.Core.Models.Pagination;
+using TransportionWebApi.Entities.DTOs.CustomerAddress;
 using TransportionWebApi.Entities.Entities;
 using TransportionWebApi.Entities.Enums;
-using TransportionWebApi.BL.Interfaces;
-using TransportionWebApi.Entities.DTOs.CustomerAddress;
 using ValidationException = TransportionWebApi.Core.Exceptions.ValidationException;
 
 namespace TransportionWebApi.BL.Services;
@@ -207,5 +208,62 @@ public class CustomerAddressService : ICustomerAddressService
                     ? customer.CompanyName ?? string.Empty
                     : $"{customer.FirstName} {customer.LastName}".Trim(),
         };
+    }
+    public async Task<PagedResult<CustomerAddressDto>> GetPagedAsync(
+    CustomerAddressListRequest request,
+    CancellationToken cancellationToken = default)
+    {
+        if (request.CustomerId == Guid.Empty)
+            throw new ValidationException("Invalid customerId.");
+
+        var search = Normalize(request.Search);
+        var descending = request.SortDescending;
+
+        Func<IQueryable<CustomerAddress>,
+            IOrderedQueryable<CustomerAddress>> orderBy =
+            request.SortBy?.Trim().ToLowerInvariant() switch
+            {
+                "addresstitle" => q => descending
+                    ? q.OrderByDescending(x => x.AddressTitle)
+                    : q.OrderBy(x => x.AddressTitle),
+
+                "street" => q => descending
+                    ? q.OrderByDescending(x => x.Street)
+                    : q.OrderBy(x => x.Street),
+
+                "addresstype" => q => descending
+                    ? q.OrderByDescending(x => x.AddressType)
+                    : q.OrderBy(x => x.AddressType),
+
+                null or "" or "createddate" => q => descending
+                    ? q.OrderByDescending(x => x.CreatedDate)
+                    : q.OrderBy(x => x.CreatedDate),
+
+                _ => throw new ValidationException(
+                    "Invalid customer address sorting field.")
+            };
+
+        var result = await _customerAddress.GetPagedAsync(
+            request,
+            orderBy,
+            x =>
+                (!request.CustomerId.HasValue ||
+                 x.CustomerId == request.CustomerId.Value)
+                &&
+                (!request.IsDefault.HasValue ||
+                 x.IsDefault == request.IsDefault.Value)
+                &&
+                (!request.IsBillingAddress.HasValue ||
+                 x.IsBillingAddress == request.IsBillingAddress.Value)
+                &&
+                (search == null ||
+                 x.AddressTitle.Contains(search) ||
+                 x.Street.Contains(search) ||
+                 x.HouseNumber.Contains(search) ||
+                 (x.AddressDetail != null &&
+                  x.AddressDetail.Contains(search))),
+            cancellationToken);
+
+        return await result.MapItemsAsync(MapAsync);
     }
 }

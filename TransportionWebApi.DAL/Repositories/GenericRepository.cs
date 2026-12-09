@@ -1,6 +1,8 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
+using TransportionWebApi.Core.Exceptions;
 using TransportionWebApi.Core.Interfaces.Repositories;
+using TransportionWebApi.Core.Models.Pagination;
 using TransportionWebApi.DAL.Context;
 using TransportionWebApi.Entities.Entities;
 
@@ -110,6 +112,64 @@ namespace TransportionWebApi.DAL.Repositories
             }
 
             return await query.CountAsync();
+        }
+
+        public async Task<PagedResult<TEntity>> GetPagedAsync(
+    PaginationRequest pagination,
+    Func<IQueryable<TEntity>, IOrderedQueryable<TEntity>> orderBy,
+    Expression<Func<TEntity, bool>>? predicate = null,
+    CancellationToken cancellationToken = default)
+        {
+            if (pagination.PageNumber < 1)
+            {
+                throw new ValidationException(
+                    "PageNumber must be greater than zero.");
+            }
+
+            if (pagination.PageSize < 1 ||
+                pagination.PageSize > 100)
+            {
+                throw new ValidationException(
+                    "PageSize must be between 1 and 100.");
+            }
+
+            var skip = ((long)pagination.PageNumber - 1)
+                * pagination.PageSize;
+
+            if (skip > int.MaxValue)
+            {
+                throw new ValidationException(
+                    "Requested page is too large.");
+            }
+
+            IQueryable<TEntity> query = _dbSet
+                .AsNoTracking()
+                .Where(x => !x.IsDeleted);
+
+            // Filtering
+            if (predicate != null)
+            {
+                query = query.Where(predicate);
+            }
+
+            // Total count
+            var totalCount = await query.CountAsync(
+                cancellationToken);
+
+            // Sorting and pagination
+            var items = await orderBy(query)
+                .ThenBy(x => x.Id)
+                .Skip((int)skip)
+                .Take(pagination.PageSize)
+                .ToListAsync(cancellationToken);
+
+            return new PagedResult<TEntity>
+            {
+                Items = items,
+                PageNumber = pagination.PageNumber,
+                PageSize = pagination.PageSize,
+                TotalCount = totalCount
+            };
         }
     }
 }

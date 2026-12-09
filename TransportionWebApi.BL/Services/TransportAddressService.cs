@@ -1,7 +1,9 @@
+using System.Linq.Expressions;
 using TransportionWebApi.BL.Interfaces;
 using TransportionWebApi.Core.Exceptions;
 using TransportionWebApi.Core.Interfaces;
 using TransportionWebApi.Core.Interfaces.Repositories;
+using TransportionWebApi.Core.Models.Pagination;
 using TransportionWebApi.Entities.DTOs.TransportAddress;
 using TransportionWebApi.Entities.Entities;
 using TransportionWebApi.Entities.Enums;
@@ -204,5 +206,51 @@ public class TransportAddressService(IGenericRepository<TransportAddress> transp
         }
 
         transportRepo.Update(transport);
+    }
+    public async Task<PagedResult<TransportAddressDto>> GetPagedAsync(
+    TransportAddressListRequest request,
+    CancellationToken cancellationToken = default)
+    {
+        if (request.TransportId == Guid.Empty)
+            throw new ValidationException("TransportId is required.");
+
+        await Parent(request.TransportId);
+
+        var search = request.Search?.Trim();
+        var sortBy = request.SortBy?.Trim().ToLowerInvariant();
+
+        IOrderedQueryable<TransportAddress> Sort<TKey>(
+            IQueryable<TransportAddress> query,
+            Expression<Func<TransportAddress, TKey>> key)
+            => request.SortDescending
+                ? query.OrderByDescending(key)
+                : query.OrderBy(key);
+
+        var result = await transportAddressRepo.GetPagedAsync(
+            request,
+            query => sortBy switch
+            {
+                "addressrole" => Sort(query, x => x.AddressRole),
+                "addresstype" => Sort(query, x => x.AddressType),
+                "street" => Sort(query, x => x.Street),
+                "floornumber" => Sort(query, x => x.FloorNumber),
+                "walkingdistance" => Sort(query, x => x.WalkingDistance),
+                null or "" or "createddate" => Sort(query, x => x.CreatedDate),
+
+                _ => throw new ValidationException("Invalid SortBy.")
+            },
+            x => x.TransportId == request.TransportId
+                && (!request.AddressRole.HasValue ||
+                    x.AddressRole == request.AddressRole.Value)
+                && (!request.AddressType.HasValue ||
+                    x.AddressType == request.AddressType.Value)
+                && (string.IsNullOrEmpty(search) ||
+                    x.Street.Contains(search) ||
+                    x.HouseNumber.Contains(search) ||
+                    (x.AddressDetail != null &&
+                     x.AddressDetail.Contains(search))),
+            cancellationToken);
+
+        return await result.MapItemsAsync(Map);
     }
 }

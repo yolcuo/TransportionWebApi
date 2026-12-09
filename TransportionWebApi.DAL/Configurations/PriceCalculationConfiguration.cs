@@ -96,7 +96,10 @@ namespace TransportionWebApi.DAL.Configurations
             builder.Property(x => x.IsCurrent)
                 .IsRequired()
                 .HasDefaultValue(true);
-
+            builder.Property(x => x.InputSnapshotHash)
+    .HasMaxLength(64)
+    .IsUnicode(false)
+    .IsRequired(false);
             // Relationships
             builder.HasOne(x => x.Transport)
                 .WithMany(x => x.PriceCalculations)

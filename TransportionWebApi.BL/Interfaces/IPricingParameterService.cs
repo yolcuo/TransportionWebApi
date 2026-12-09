@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using TransportionWebApi.Core.Models.Pagination;
 using TransportionWebApi.Entities.DTOs.PricingParameter;
 using TransportionWebApi.Entities.Enums;
 
@@ -17,5 +18,8 @@ namespace TransportionWebApi.BL.Interfaces
         Task<PricingParameterDto?> UpdateAsync(Guid id, UpdatePricingParameterDto request);
 
         Task<bool> DeleteAsync(Guid id);
+        Task<PagedResult<PricingParameterDto>> GetPagedAsync(
+    PricingParameterListRequest request,
+    CancellationToken cancellationToken = default);
     }
 }

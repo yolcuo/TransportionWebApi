@@ -1,4 +1,5 @@
-﻿using TransportionWebApi.Entities.DTOs.Personnel;
+﻿using TransportionWebApi.Core.Models.Pagination;
+using TransportionWebApi.Entities.DTOs.Personnel;
 
 namespace TransportionWebApi.BL.Interfaces
 {
@@ -34,5 +35,10 @@ namespace TransportionWebApi.BL.Interfaces
         Task<PersonnelDto?> ResetPasswordAsync(
             Guid id,
             ResetPersonnelPasswordDto request);
+
+        Task<PagedResult<PersonnelDto>> GetPagedAsync(
+    PersonnelListRequest request,
+    CancellationToken cancellationToken = default);
     }
+
 }
