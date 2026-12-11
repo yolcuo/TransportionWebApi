@@ -27,7 +27,7 @@ namespace TransportionWebApi.API.Controllers
         {
             var result = await _service.GetByIdAsync(id);
             if (result == null)
-                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.PricingParameter);
+                throw new NotFoundException(ApiMessageKeys.EntityNotFound, ApiEntityKeys.PricingParameter);
             return Ok(ApiResponse<AddressPricingParameterDto>.Ok(result,
         ApiMessageKeys.Success));
         }
@@ -57,7 +57,7 @@ namespace TransportionWebApi.API.Controllers
         {
             var result = await _service.UpdateAsync(id, request);
             if (result == null)
-                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.PricingParameter);
+                throw new NotFoundException(ApiMessageKeys.EntityNotFound, ApiEntityKeys.PricingParameter);
             return Ok(ApiResponse<AddressPricingParameterDto>.Ok(result, ApiMessageKeys.RecordUpdated));
         }
 
@@ -67,7 +67,7 @@ namespace TransportionWebApi.API.Controllers
         {
             var result = await _service.DeleteAsync(id);
             if (!result)
-                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.PricingParameter);
+                throw new NotFoundException(ApiMessageKeys.EntityNotFound, ApiEntityKeys.PricingParameter);
             return Ok(ApiResponse<bool>.Ok(true, ApiMessageKeys.RecordDeleted));
         }
         [HasPermission(PermissionCodes.AddressPricingParameterView)]

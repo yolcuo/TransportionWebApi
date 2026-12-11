@@ -152,10 +152,9 @@ namespace TransportionWebApi.API.Controllers
                     ApiEntityKeys.Role);
             }
 
-            return Ok(
-                ApiResponse<List<PermissionDto>>.Ok(
-                    result,
-                    ApiMessageKeys.RecordUpdated));
+            return Ok(ApiResponse<List<PermissionDto>>.Ok(
+    result,
+    ApiMessageKeys.RolePermissionsUpdated));
         }
 
         [HasPermission(PermissionCodes.RoleView)]

@@ -27,7 +27,7 @@ namespace TransportionWebApi.API.Controllers
         {
             var result = await _service.GetByIdAsync(id);
             if (result == null)
-                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.ItemCategory);
+                throw new NotFoundException(ApiMessageKeys.EntityNotFound, ApiEntityKeys.ItemCategory);
             return Ok(ApiResponse<ItemCategoryDto>.Ok(result,
         ApiMessageKeys.Success));
         }
@@ -55,7 +55,7 @@ namespace TransportionWebApi.API.Controllers
         {
             var result = await _service.UpdateAsync(id, request);
             if (result == null)
-                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.ItemCategory);
+                throw new NotFoundException(ApiMessageKeys.EntityNotFound, ApiEntityKeys.ItemCategory);
             return Ok(ApiResponse<ItemCategoryDto>.Ok(result, ApiMessageKeys.RecordUpdated));
         }
 
@@ -65,7 +65,7 @@ namespace TransportionWebApi.API.Controllers
         {
             var result = await _service.DeleteAsync(id);
             if (!result)
-                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.ItemCategory);
+                throw new NotFoundException(ApiMessageKeys.EntityNotFound, ApiEntityKeys.ItemCategory);
             return Ok(ApiResponse<bool>.Ok(true, ApiMessageKeys.RecordDeleted));
         }
 

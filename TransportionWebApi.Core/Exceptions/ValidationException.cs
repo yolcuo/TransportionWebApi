@@ -15,5 +15,14 @@
         {
             Errors = errors;
         }
+        public string? FieldNameKey { get; }
+
+        public ValidationException(
+            string messageKey,
+            string fieldNameKey)
+            : this(messageKey)
+        {
+            FieldNameKey = fieldNameKey;
+        }
     }
 }

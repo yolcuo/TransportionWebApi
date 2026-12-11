@@ -134,7 +134,9 @@ public class ItemService : IItemService
     }
     private async Task ValidateAsync(Item x)
     {
-        if (x.CategoryId == Guid.Empty) throw new ValidationException("CategoryId is required.");
+        if (x.CategoryId == Guid.Empty) throw new ValidationException(
+    ApiMessageKeys.FieldRequired,
+    ApiFieldKeys.ItemCategoryId);
         if (x.DefaultWidth < 0) throw new ValidationException("DefaultWidth cannot be negative.");
         if (x.DefaultHeight < 0) throw new ValidationException("DefaultHeight cannot be negative.");
         if (x.DefaultDepth < 0) throw new ValidationException("DefaultDepth cannot be negative.");

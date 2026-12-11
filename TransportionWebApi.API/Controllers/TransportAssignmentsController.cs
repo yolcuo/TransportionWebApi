@@ -27,7 +27,7 @@ namespace TransportionWebApi.API.Controllers
         {
             var result = await _service.GetByIdAsync(id);
             if (result == null)
-                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.TransportAssignment);
+                throw new NotFoundException(ApiMessageKeys.EntityNotFound, ApiEntityKeys.TransportAssignment);
             return Ok(ApiResponse<TransportAssignmentDto>.Ok(result, ApiMessageKeys.Success));
         }
 
@@ -45,7 +45,7 @@ namespace TransportionWebApi.API.Controllers
         {
             var result = await _service.GetCurrentAsync(transportId);
             if (result == null)
-                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.TransportAssignment);
+                throw new NotFoundException(ApiMessageKeys.EntityNotFound, ApiEntityKeys.TransportAssignment);
             return Ok(ApiResponse<TransportAssignmentDto>.Ok(result, ApiMessageKeys.Success));
         }
 
@@ -54,8 +54,12 @@ namespace TransportionWebApi.API.Controllers
         public async Task<IActionResult> Create([FromBody] CreateTransportAssignmentDto request)
         {
             var result = await _service.AddAsync(request);
-            return CreatedAtAction(nameof(GetById), new { id = result.Id },
-                ApiResponse<TransportAssignmentDto>.Ok(result, ApiMessageKeys.RecordCreated));
+            return CreatedAtAction(
+     nameof(GetById),
+     new { id = result.Id },
+     ApiResponse<TransportAssignmentDto>.Ok(
+         result,
+         ApiMessageKeys.TransportAssignmentCreated));
         }
 
         [HasPermission(PermissionCodes.TransportAssignmentManageStatus)]
@@ -64,8 +68,11 @@ namespace TransportionWebApi.API.Controllers
         {
             var result = await _service.UpdateStatusAsync(id, request);
             if (result == null)
-                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.TransportAssignment);
-            return Ok(ApiResponse<TransportAssignmentDto>.Ok(result, ApiMessageKeys.RecordUpdated));
+                throw new NotFoundException(ApiMessageKeys.EntityNotFound, ApiEntityKeys.TransportAssignment);
+            return Ok(
+                ApiResponse<TransportAssignmentDto>.Ok(
+                    result,
+                    ApiMessageKeys.TransportAssignmentStatusUpdated));
         }
         [HasPermission(PermissionCodes.TransportAssignmentView)]
         [HttpGet("paged")]

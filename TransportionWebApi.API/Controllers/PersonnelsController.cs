@@ -47,7 +47,7 @@ namespace TransportionWebApi.API.Controllers
 
             if (result == null)
             {
-                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.Personnel);
+                throw new NotFoundException(ApiMessageKeys.EntityNotFound, ApiEntityKeys.Personnel);
             }
 
             return Ok(
@@ -80,7 +80,7 @@ namespace TransportionWebApi.API.Controllers
 
             if (result == null)
             {
-                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.Personnel);
+                throw new NotFoundException(ApiMessageKeys.EntityNotFound, ApiEntityKeys.Personnel);
             }
 
             return Ok(
@@ -96,7 +96,7 @@ namespace TransportionWebApi.API.Controllers
 
             if (!result)
             {
-                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.Personnel);
+                throw new NotFoundException(ApiMessageKeys.EntityNotFound, ApiEntityKeys.Personnel);
             }
 
             return Ok(
@@ -116,12 +116,12 @@ namespace TransportionWebApi.API.Controllers
 
             if (result == null)
             {
-                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.Personnel);
+                throw new NotFoundException(ApiMessageKeys.EntityNotFound, ApiEntityKeys.Personnel);
             }
 
-            return Ok(
-                ApiResponse<PersonnelDto>.Ok(
-                    result, ApiMessageKeys.RecordUpdated));
+            return Ok(ApiResponse<PersonnelDto>.Ok(
+    result,
+    ApiMessageKeys.PersonnelRolesUpdated));
         }
 
         [HasPermission(PermissionCodes.PersonnelManageStatus)]
@@ -136,12 +136,12 @@ namespace TransportionWebApi.API.Controllers
 
             if (result == null)
             {
-                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.Personnel);
+                throw new NotFoundException(ApiMessageKeys.EntityNotFound, ApiEntityKeys.Personnel);
             }
 
-            return Ok(
-                ApiResponse<PersonnelDto>.Ok(
-                    result, ApiMessageKeys.RecordUpdated));
+            return Ok(ApiResponse<PersonnelDto>.Ok(
+    result,
+    ApiMessageKeys.PersonnelStatusUpdated));
         }
         [HasPermission(PermissionCodes.PersonnelManageAccount)]
         
@@ -156,12 +156,12 @@ namespace TransportionWebApi.API.Controllers
 
             if (result == null)
             {
-                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.Personnel);
+                throw new NotFoundException(ApiMessageKeys.EntityNotFound, ApiEntityKeys.Personnel);
             }
 
-            return Ok(
-                ApiResponse<PersonnelDto>.Ok(
-                    result, ApiMessageKeys.RecordUpdated));
+            return Ok(ApiResponse<PersonnelDto>.Ok(
+    result,
+    ApiMessageKeys.PersonnelAccountUpdated));
         }
         [HasPermission(PermissionCodes.PersonnelResetPassword)]
         
@@ -176,7 +176,7 @@ namespace TransportionWebApi.API.Controllers
 
             if (result == null)
             {
-                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.Personnel);
+                throw new NotFoundException(ApiMessageKeys.EntityNotFound, ApiEntityKeys.Personnel);
             }
 
             return Ok(

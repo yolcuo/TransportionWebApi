@@ -56,7 +56,7 @@ namespace TransportionWebApi.BL.Seed
 
                 if (adminRole == null)
                 {
-                    throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.Role);
+                    throw new NotFoundException(ApiMessageKeys.EntityNotFound, ApiEntityKeys.Role);
                 }
 
                 var adminRelations =

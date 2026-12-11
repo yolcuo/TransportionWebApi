@@ -40,7 +40,7 @@ namespace TransportionWebApi.API.Controllers
             var city = await _cityService.GetByIdAsync(id);
 
             if (city == null)
-                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.City);
+                throw new NotFoundException(ApiMessageKeys.EntityNotFound, ApiEntityKeys.City);
 
             return Ok(
                 ApiResponse<CityDto>.Ok(city, ApiMessageKeys.Success));
@@ -74,7 +74,7 @@ namespace TransportionWebApi.API.Controllers
                 request);
 
             if (city == null)
-                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.City);
+                throw new NotFoundException(ApiMessageKeys.EntityNotFound, ApiEntityKeys.City);
 
             return Ok(
                 ApiResponse<CityDto>.Ok(
@@ -88,7 +88,7 @@ namespace TransportionWebApi.API.Controllers
             var result = await _cityService.DeleteAsync(id);
 
             if (!result)
-                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.City);
+                throw new NotFoundException(ApiMessageKeys.EntityNotFound, ApiEntityKeys.City);
 
             return Ok(
                 ApiResponse<bool>.Ok(

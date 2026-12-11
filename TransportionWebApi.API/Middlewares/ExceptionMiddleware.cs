@@ -122,22 +122,37 @@ namespace TransportionWebApi.API.Middlewares
 
             // Response
 
-            var localizedMessage =
-    exception is NotFoundException notFoundException &&
-    notFoundException.EntityNameKey != null
-        ? _localizer[
-            ApiMessageKeys.EntityNotFound,
-            Translate(notFoundException.EntityNameKey)
-          ].Value
-        : Translate(message);
+            var localizedMessage = exception switch
+            {
+                NotFoundException notFound
+                    when notFound.EntityNameKey != null =>
+                        _localizer[
+                            ApiMessageKeys.EntityNotFound,
+                            Translate(notFound.EntityNameKey)
+                        ].Value,
+
+                ValidationException validation
+                    when validation.FieldNameKey != null =>
+                        _localizer[
+                            message,
+                            Translate(validation.FieldNameKey)
+                        ].Value,
+
+                _ => Translate(message)
+            };
 
             var localizedErrors = errors
-                .Select(Translate)
-                .ToList();
+        .Select(error =>
+            exception is ValidationException validation &&
+            validation.FieldNameKey != null &&
+            error == exception.Message
+                ? localizedMessage
+                : Translate(error))
+        .ToList();
 
             var response = ApiResponse<object>.Fail(
-                localizedMessage,
-                localizedErrors);
+     localizedMessage,
+     localizedErrors);
 
             context.Response.Clear();
 

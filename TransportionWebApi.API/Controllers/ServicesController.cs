@@ -27,7 +27,7 @@ namespace TransportionWebApi.API.Controllers
         {
             var result = await _service.GetByIdAsync(id);
             if (result == null)
-                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.Service);
+                throw new NotFoundException(ApiMessageKeys.EntityNotFound, ApiEntityKeys.Service);
             return Ok(ApiResponse<ServiceDto>.Ok(result,
         ApiMessageKeys.Success));
         }
@@ -55,7 +55,7 @@ namespace TransportionWebApi.API.Controllers
         {
             var result = await _service.UpdateAsync(id, request);
             if (result == null)
-                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.Service);
+                throw new NotFoundException(ApiMessageKeys.EntityNotFound, ApiEntityKeys.Service);
             return Ok(ApiResponse<ServiceDto>.Ok(result, ApiMessageKeys.RecordUpdated));
         }
 
@@ -65,7 +65,7 @@ namespace TransportionWebApi.API.Controllers
         {
             var result = await _service.DeleteAsync(id);
             if (!result)
-                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.Service);
+                throw new NotFoundException(ApiMessageKeys.EntityNotFound, ApiEntityKeys.Service);
             return Ok(ApiResponse<bool>.Ok(true, ApiMessageKeys.RecordDeleted));
         }
         [HasPermission(PermissionCodes.ServiceView)]

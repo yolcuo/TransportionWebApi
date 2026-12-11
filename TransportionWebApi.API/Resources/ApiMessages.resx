@@ -210,6 +210,123 @@
   <data name="EntityNotFound" xml:space="preserve">
     <value>{0} not found.</value>
   </data>
+  <data name="Field.AddressRole" xml:space="preserve">
+    <value>Address role</value>
+  </data>
+  <data name="Field.AddressType" xml:space="preserve">
+    <value>Address type</value>
+  </data>
+  <data name="Field.AssignedUserId" xml:space="preserve">
+    <value>Assigned personnel</value>
+  </data>
+  <data name="Field.CalculationVersion" xml:space="preserve">
+    <value>Calculation version</value>
+  </data>
+  <data name="Field.ChangeReason" xml:space="preserve">
+    <value> Change reason</value>
+  </data>
+  <data name="Field.CityId" xml:space="preserve">
+    <value>City</value>
+  </data>
+  <data name="Field.Code" xml:space="preserve">
+    <value>Code</value>
+  </data>
+  <data name="Field.CompanyAddressId" xml:space="preserve">
+    <value>Company address</value>
+  </data>
+  <data name="Field.CompanyId" xml:space="preserve">
+    <value>Company</value>
+  </data>
+  <data name="Field.CountryId" xml:space="preserve">
+    <value>Country</value>
+  </data>
+  <data name="Field.CustomerId" xml:space="preserve">
+    <value>Customer</value>
+  </data>
+  <data name="Field.CustomerType" xml:space="preserve">
+    <value>Customer type</value>
+  </data>
+  <data name="Field.Email" xml:space="preserve">
+    <value>Email address</value>
+  </data>
+  <data name="Field.FeeName" xml:space="preserve">
+    <value>Fee name</value>
+  </data>
+  <data name="Field.Gender" xml:space="preserve">
+    <value>Gender</value>
+  </data>
+  <data name="Field.Id" xml:space="preserve">
+    <value>Identifier</value>
+  </data>
+  <data name="Field.ItemCategoryId" xml:space="preserve">
+    <value>Item category</value>
+  </data>
+  <data name="Field.ItemId" xml:space="preserve">
+    <value>Item</value>
+  </data>
+  <data name="Field.Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Field.OfferStatus" xml:space="preserve">
+    <value>Offer status</value>
+  </data>
+  <data name="Field.Password" xml:space="preserve">
+    <value>Password</value>
+  </data>
+  <data name="Field.PersonnelId" xml:space="preserve">
+    <value>Personnel</value>
+  </data>
+  <data name="Field.PostalCodeId" xml:space="preserve">
+    <value>Postal code</value>
+  </data>
+  <data name="Field.PriceCalculationId" xml:space="preserve">
+    <value>Price calculation</value>
+  </data>
+  <data name="Field.PricingType" xml:space="preserve">
+    <value>Pricing type</value>
+  </data>
+  <data name="Field.ProductId" xml:space="preserve">
+    <value>Product</value>
+  </data>
+  <data name="Field.RentalPriceType" xml:space="preserve">
+    <value>Rental price type</value>
+  </data>
+  <data name="Field.RoleId" xml:space="preserve">
+    <value>Role</value>
+  </data>
+  <data name="Field.ServiceId" xml:space="preserve">
+    <value>Service</value>
+  </data>
+  <data name="Field.SortBy" xml:space="preserve">
+    <value>Sort field</value>
+  </data>
+  <data name="Field.SourceChannel" xml:space="preserve">
+    <value> Source channel</value>
+  </data>
+  <data name="Field.TargetPickupDate" xml:space="preserve">
+    <value>Target pickup date</value>
+  </data>
+  <data name="Field.TransportId" xml:space="preserve">
+    <value>Transport</value>
+  </data>
+  <data name="Field.TransportScope" xml:space="preserve">
+    <value>Transport scope</value>
+  </data>
+  <data name="Field.TransportStatus" xml:space="preserve">
+    <value>Transport status</value>
+  </data>
+  <data name="Field.TransportType" xml:space="preserve">
+    <value>Transport type</value>
+  </data>
+  <data name="Field.Username" xml:space="preserve">
+    <value>Username</value>
+  </data>
+  <data name="Field.WalkingDistance" xml:space="preserve">
+    <value>Walking distance</value>
+  </data>
+  <data name="FieldRequired" xml:space="preserve">
+    <value>The {0} field is required.</value>
+  </data>
   <data name="Forbidden" xml:space="preserve">
     <value>Access denied.</value>
   </data>
@@ -218,6 +335,9 @@
   </data>
   <data name="InvalidEndDate" xml:space="preserve">
     <value>Invalid end date.</value>
+  </data>
+  <data name="InvalidFieldValue" xml:space="preserve">
+    <value>Invalid value for {0}.</value>
   </data>
   <data name="InvalidPersonnelIdentity" xml:space="preserve">
     <value>Invalid personnel identity.</value>
@@ -240,11 +360,50 @@
   <data name="NotFound" xml:space="preserve">
     <value>Record not found.</value>
   </data>
+  <data name="OfferDocumentCreated" xml:space="preserve">
+    <value>Offer document created successfully.</value>
+  </data>
+  <data name="OfferEmailFailed" xml:space="preserve">
+    <value>Offer email could not be sent.</value>
+  </data>
+  <data name="OfferEmailPending" xml:space="preserve">
+    <value>Email sending is pending.</value>
+  </data>
+  <data name="OfferEmailProcessed" xml:space="preserve">
+    <value>Offer email request processed.</value>
+  </data>
+  <data name="OfferEmailSending" xml:space="preserve">
+    <value>Email sending is in progress or awaiting review.</value>
+  </data>
+  <data name="OfferEmailSent" xml:space="preserve">
+    <value>Email accepted by the SMTP server.</value>
+  </data>
+  <data name="OfferEmailStatusUpdated" xml:space="preserve">
+    <value>Offer email status updated successfully.</value>
+  </data>
+  <data name="OfferEmailUnknown" xml:space="preserve">
+    <value>Email outcome is unknown. Manual review is required.</value>
+  </data>
   <data name="PasswordChanged" xml:space="preserve">
     <value>Password changed successfully. Please log in again.</value>
   </data>
   <data name="PersonnelAccountUnavailable" xml:space="preserve">
     <value>Personnel account is unavailable.</value>
+  </data>
+  <data name="PersonnelAccountUpdated" xml:space="preserve">
+    <value>Personnel login account updated successfully.</value>
+  </data>
+  <data name="PersonnelPasswordReset" xml:space="preserve">
+    <value>Personnel password reset successfully.</value>
+  </data>
+  <data name="PersonnelRolesUpdated" xml:space="preserve">
+    <value> Personnel roles updated successfully.</value>
+  </data>
+  <data name="PersonnelStatusUpdated" xml:space="preserve">
+    <value>Personnel status updated successfully.</value>
+  </data>
+  <data name="PriceCalculated" xml:space="preserve">
+    <value>Price calculated successfully.</value>
   </data>
   <data name="RecordCreated" xml:space="preserve">
     <value>Record created successfully.</value>
@@ -254,6 +413,9 @@
   </data>
   <data name="RecordUpdated" xml:space="preserve">
     <value>Record updated successfully.</value>
+  </data>
+  <data name="RolePermissionsUpdated" xml:space="preserve">
+    <value>Role permissions updated successfully.</value>
   </data>
   <data name="Success" xml:space="preserve">
     <value>Operation successful.</value>
@@ -266,6 +428,27 @@
   </data>
   <data name="TransactionConflict" xml:space="preserve">
     <value>The operation conflicts with another transaction. Please try again.</value>
+  </data>
+  <data name="TransportActualDatesUpdated" xml:space="preserve">
+    <value>Actual transport dates updated successfully.</value>
+  </data>
+  <data name="TransportAssignmentCreate" xml:space="preserve">
+    <value>Company assignment created successfully.</value>
+  </data>
+  <data name="TransportAssignmentStatusUpdated" xml:space="preserve">
+    <value>Assignment status updated successfully.</value>
+  </data>
+  <data name="TransportDistancesUpdated" xml:space="preserve">
+    <value>Transport distances updated successfully.</value>
+  </data>
+  <data name="TransportOfferCreated" xml:space="preserve">
+    <value>Transport offer created successfully.</value>
+  </data>
+  <data name="TransportOfferStatusUpdated" xml:space="preserve">
+    <value>Offer status updated successfully.</value>
+  </data>
+  <data name="TransportStatusUpdated" xml:space="preserve">
+    <value>Transport status updated successfully.</value>
   </data>
   <data name="Unauthorized" xml:space="preserve">
     <value>Authentication required.</value>

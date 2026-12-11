@@ -47,7 +47,7 @@ namespace TransportionWebApi.API.Controllers
 
             if (result == null)
             {
-                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.Permission);
+                throw new NotFoundException(ApiMessageKeys.EntityNotFound, ApiEntityKeys.Permission);
             }
 
             return Ok(

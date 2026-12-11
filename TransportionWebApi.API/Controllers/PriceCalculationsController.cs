@@ -28,7 +28,7 @@ namespace TransportionWebApi.API.Controllers
         {
             var result = await _service.GetByIdAsync(id);
             if (result == null)
-                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.PriceCalculation);
+                throw new NotFoundException(ApiMessageKeys.EntityNotFound, ApiEntityKeys.PriceCalculation);
             return Ok(ApiResponse<PriceCalculationDto>.Ok(result, ApiMessageKeys.Success));
         }
 
@@ -46,7 +46,7 @@ namespace TransportionWebApi.API.Controllers
         {
             var result = await _service.GetCurrentAsync(transportId);
             if (result == null)
-                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.PriceCalculation);
+                throw new NotFoundException(ApiMessageKeys.EntityNotFound, ApiEntityKeys.PriceCalculation);
             return Ok(ApiResponse<PriceCalculationDto>.Ok(result, ApiMessageKeys.Success));
         }
 
@@ -55,8 +55,12 @@ namespace TransportionWebApi.API.Controllers
         public async Task<IActionResult> Calculate([FromBody] CalculatePriceDto request)
         {
             var result = await _service.CalculateAsync(request);
-            return CreatedAtAction(nameof(GetById), new { id = result.Id },
-                ApiResponse<PriceCalculationDto>.Ok(result, ApiMessageKeys.RecordCreated));
+            return CreatedAtAction(
+    nameof(GetById),
+    new { id = result.Id },
+    ApiResponse<PriceCalculationDto>.Ok(
+        result,
+        ApiMessageKeys.PriceCalculated));
         }
         [HasPermission(PermissionCodes.PriceCalculationView)]
         [HttpGet("paged")]

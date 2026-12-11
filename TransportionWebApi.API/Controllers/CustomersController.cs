@@ -44,7 +44,7 @@ namespace TransportionWebApi.API.Controllers
             var customer = await _customerService.GetByIdAsync(id);
 
             if (customer == null)
-                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.Customer);
+                throw new NotFoundException(ApiMessageKeys.EntityNotFound, ApiEntityKeys.Customer);
 
             return Ok(
                 ApiResponse<CustomerDto>.Ok(customer, ApiMessageKeys.Success));
@@ -77,7 +77,7 @@ namespace TransportionWebApi.API.Controllers
                 request);
 
             if (customer == null)
-                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.Customer);
+                throw new NotFoundException(ApiMessageKeys.EntityNotFound, ApiEntityKeys.Customer);
 
             return Ok(
                 ApiResponse<CustomerDto>.Ok(
@@ -91,7 +91,7 @@ namespace TransportionWebApi.API.Controllers
             var result = await _customerService.DeleteAsync(id);
 
             if (!result)
-                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.Customer);
+                throw new NotFoundException(ApiMessageKeys.EntityNotFound, ApiEntityKeys.Customer);
 
             return Ok(
                 ApiResponse<bool>.Ok(

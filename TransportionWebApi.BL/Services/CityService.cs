@@ -179,7 +179,7 @@ namespace TransportionWebApi.BL.Services
 
             if (country == null)
             {
-                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.Country);
+                throw new NotFoundException(ApiMessageKeys.EntityNotFound, ApiEntityKeys.Country);
             }
 
             return country;

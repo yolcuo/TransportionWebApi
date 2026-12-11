@@ -210,6 +210,123 @@
   <data name="EntityNotFound" xml:space="preserve">
     <value>{0} bulunamadı.</value>
   </data>
+  <data name="Field.AddressRole" xml:space="preserve">
+    <value>Adres işlevi</value>
+  </data>
+  <data name="Field.AddressType" xml:space="preserve">
+    <value>Adres türü</value>
+  </data>
+  <data name="Field.AssignedUserId" xml:space="preserve">
+    <value>Atanan personel</value>
+  </data>
+  <data name="Field.CalculationVersion" xml:space="preserve">
+    <value>Hesaplama versiyonu</value>
+  </data>
+  <data name="Field.ChangeReason" xml:space="preserve">
+    <value>	Değişiklik nedeni</value>
+  </data>
+  <data name="Field.CityId" xml:space="preserve">
+    <value>Şehir</value>
+  </data>
+  <data name="Field.Code" xml:space="preserve">
+    <value>Kod</value>
+  </data>
+  <data name="Field.CompanyAddressId" xml:space="preserve">
+    <value>Firma adresi</value>
+  </data>
+  <data name="Field.CompanyId" xml:space="preserve">
+    <value>Firma</value>
+  </data>
+  <data name="Field.CountryId" xml:space="preserve">
+    <value>Ülke</value>
+  </data>
+  <data name="Field.CustomerId" xml:space="preserve">
+    <value>Müşteri</value>
+  </data>
+  <data name="Field.CustomerType" xml:space="preserve">
+    <value>Müşteri türü</value>
+  </data>
+  <data name="Field.Email" xml:space="preserve">
+    <value>E-posta adresi</value>
+  </data>
+  <data name="Field.FeeName" xml:space="preserve">
+    <value>Ücret adı</value>
+  </data>
+  <data name="Field.Gender" xml:space="preserve">
+    <value>Cinsiyet</value>
+  </data>
+  <data name="Field.Id" xml:space="preserve">
+    <value>Kimlik</value>
+  </data>
+  <data name="Field.ItemCategoryId" xml:space="preserve">
+    <value>Eşya kategorisi</value>
+  </data>
+  <data name="Field.ItemId" xml:space="preserve">
+    <value>Eşya</value>
+  </data>
+  <data name="Field.Name" xml:space="preserve">
+    <value>Ad</value>
+  </data>
+  <data name="Field.OfferStatus" xml:space="preserve">
+    <value>Teklif durumu</value>
+  </data>
+  <data name="Field.Password" xml:space="preserve">
+    <value>Şifre</value>
+  </data>
+  <data name="Field.PersonnelId" xml:space="preserve">
+    <value>Personel</value>
+  </data>
+  <data name="Field.PostalCodeId" xml:space="preserve">
+    <value>Posta kodu</value>
+  </data>
+  <data name="Field.PriceCalculationId" xml:space="preserve">
+    <value>Fiyat hesaplaması</value>
+  </data>
+  <data name="Field.PricingType" xml:space="preserve">
+    <value>Fiyatlandırma türü</value>
+  </data>
+  <data name="Field.ProductId" xml:space="preserve">
+    <value>Ürün</value>
+  </data>
+  <data name="Field.RentalPriceType" xml:space="preserve">
+    <value>Kiralama fiyat türü</value>
+  </data>
+  <data name="Field.RoleId" xml:space="preserve">
+    <value>Rol</value>
+  </data>
+  <data name="Field.ServiceId" xml:space="preserve">
+    <value>Hizmet</value>
+  </data>
+  <data name="Field.SortBy" xml:space="preserve">
+    <value>Sıralama alanı</value>
+  </data>
+  <data name="Field.SourceChannel" xml:space="preserve">
+    <value>Kaynak kanal</value>
+  </data>
+  <data name="Field.TargetPickupDate" xml:space="preserve">
+    <value>Hedef alış tarihi</value>
+  </data>
+  <data name="Field.TransportId" xml:space="preserve">
+    <value>Taşıma</value>
+  </data>
+  <data name="Field.TransportScope" xml:space="preserve">
+    <value>Taşıma kapsamı</value>
+  </data>
+  <data name="Field.TransportStatus" xml:space="preserve">
+    <value>Taşıma durumu</value>
+  </data>
+  <data name="Field.TransportType" xml:space="preserve">
+    <value>Taşıma türü</value>
+  </data>
+  <data name="Field.Username" xml:space="preserve">
+    <value>Kullanıcı adı</value>
+  </data>
+  <data name="Field.WalkingDistance" xml:space="preserve">
+    <value>Yürüme mesafesi</value>
+  </data>
+  <data name="FieldRequired" xml:space="preserve">
+    <value>{0} alanı zorunludur.</value>
+  </data>
   <data name="Forbidden" xml:space="preserve">
     <value>Erişim yetkiniz bulunmuyor.</value>
   </data>
@@ -218,6 +335,9 @@
   </data>
   <data name="InvalidEndDate" xml:space="preserve">
     <value>Geçersiz bitiş tarihi.</value>
+  </data>
+  <data name="InvalidFieldValue" xml:space="preserve">
+    <value>{0} için geçersiz değer.</value>
   </data>
   <data name="InvalidPersonnelIdentity" xml:space="preserve">
     <value>Geçersiz personel kimliği.</value>
@@ -240,11 +360,50 @@
   <data name="NotFound" xml:space="preserve">
     <value>Kayıt bulunamadı.</value>
   </data>
+  <data name="OfferDocumentCreated" xml:space="preserve">
+    <value>Teklif belgesi başarıyla oluşturuldu.</value>
+  </data>
+  <data name="OfferEmailFailed" xml:space="preserve">
+    <value>Teklif e-postası gönderilemedi.</value>
+  </data>
+  <data name="OfferEmailPending" xml:space="preserve">
+    <value>E-posta gönderimi beklemede.</value>
+  </data>
+  <data name="OfferEmailProcessed" xml:space="preserve">
+    <value>Teklif e-postası gönderim talebi işlendi.</value>
+  </data>
+  <data name="OfferEmailSending" xml:space="preserve">
+    <value>E-posta gönderimi devam ediyor veya inceleme bekliyor.</value>
+  </data>
+  <data name="OfferEmailSent" xml:space="preserve">
+    <value>E-posta SMTP sunucusu tarafından kabul edildi.</value>
+  </data>
+  <data name="OfferEmailStatusUpdated" xml:space="preserve">
+    <value>Teklif e-postasının gönderim durumu başarıyla güncellendi.</value>
+  </data>
+  <data name="OfferEmailUnknown" xml:space="preserve">
+    <value>E-posta gönderim sonucu belirsiz. Manuel inceleme gerekiyor.</value>
+  </data>
   <data name="PasswordChanged" xml:space="preserve">
     <value>Şifre başarıyla değiştirildi. Lütfen tekrar giriş yapın.</value>
   </data>
   <data name="PersonnelAccountUnavailable" xml:space="preserve">
     <value>Personel hesabı kullanılamıyor.</value>
+  </data>
+  <data name="PersonnelAccountUpdated" xml:space="preserve">
+    <value>Personel giriş hesabı başarıyla güncellendi.</value>
+  </data>
+  <data name="PersonnelPasswordReset" xml:space="preserve">
+    <value>Personel şifresi başarıyla sıfırlandı.</value>
+  </data>
+  <data name="PersonnelRolesUpdated" xml:space="preserve">
+    <value>Personel rolleri başarıyla güncellendi.</value>
+  </data>
+  <data name="PersonnelStatusUpdated" xml:space="preserve">
+    <value>Personel durumu başarıyla güncellendi.</value>
+  </data>
+  <data name="PriceCalculated" xml:space="preserve">
+    <value>Fiyat başarıyla hesaplandı.</value>
   </data>
   <data name="RecordCreated" xml:space="preserve">
     <value>Kayıt başarıyla oluşturuldu.</value>
@@ -254,6 +413,9 @@
   </data>
   <data name="RecordUpdated" xml:space="preserve">
     <value>Kayıt başarıyla güncellendi.</value>
+  </data>
+  <data name="RolePermissionsUpdated" xml:space="preserve">
+    <value>Rol yetkileri başarıyla güncellendi.</value>
   </data>
   <data name="Success" xml:space="preserve">
     <value>İşlem başarılı.</value>
@@ -266,6 +428,27 @@
   </data>
   <data name="TransactionConflict" xml:space="preserve">
     <value>İşlem başka bir işlemle çakışıyor. Lütfen tekrar deneyin.</value>
+  </data>
+  <data name="TransportActualDatesUpdated" xml:space="preserve">
+    <value>Gerçekleşen taşıma tarihleri başarıyla güncellendi.</value>
+  </data>
+  <data name="TransportAssignmentCreate" xml:space="preserve">
+    <value>Firma ataması başarıyla yapıldı.</value>
+  </data>
+  <data name="TransportAssignmentStatusUpdated" xml:space="preserve">
+    <value>Atama durumu başarıyla güncellendi.</value>
+  </data>
+  <data name="TransportDistancesUpdated" xml:space="preserve">
+    <value>Taşıma mesafeleri başarıyla güncellendi.</value>
+  </data>
+  <data name="TransportOfferCreated" xml:space="preserve">
+    <value>Taşıma teklifi başarıyla oluşturuldu.</value>
+  </data>
+  <data name="TransportOfferStatusUpdated" xml:space="preserve">
+    <value>Teklif durumu başarıyla güncellendi.</value>
+  </data>
+  <data name="TransportStatusUpdated" xml:space="preserve">
+    <value>Taşıma durumu başarıyla güncellendi.</value>
   </data>
   <data name="Unauthorized" xml:space="preserve">
     <value>Oturum açmanız gerekiyor.</value>

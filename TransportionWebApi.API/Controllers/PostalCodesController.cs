@@ -42,7 +42,7 @@ namespace TransportionWebApi.API.Controllers
                 .GetByIdAsync(id);
 
             if (postalCode == null)
-                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.PostalCode);
+                throw new NotFoundException(ApiMessageKeys.EntityNotFound, ApiEntityKeys.PostalCode);
 
             return Ok(
                 ApiResponse<PostalCodeDto>.Ok(postalCode, ApiMessageKeys.Success));
@@ -75,7 +75,7 @@ namespace TransportionWebApi.API.Controllers
                 .UpdateAsync(id, request);
 
             if (postalCode == null)
-                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.PostalCode);
+                throw new NotFoundException(ApiMessageKeys.EntityNotFound, ApiEntityKeys.PostalCode);
 
             return Ok(
                 ApiResponse<PostalCodeDto>.Ok(
@@ -89,7 +89,7 @@ namespace TransportionWebApi.API.Controllers
             var result = await _postalCodeService.DeleteAsync(id);
 
             if (!result)
-                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.PostalCode);
+                throw new NotFoundException(ApiMessageKeys.EntityNotFound, ApiEntityKeys.PostalCode);
 
             return Ok(
                 ApiResponse<bool>.Ok(

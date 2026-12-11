@@ -38,7 +38,7 @@ namespace TransportionWebApi.API.Controllers
             var country = await _countryService.GetByIdAsync(id);
 
             if (country == null)
-                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.Country);
+                throw new NotFoundException(ApiMessageKeys.EntityNotFound, ApiEntityKeys.Country);
 
             return Ok(
                 ApiResponse<CountryDto>.Ok(country, ApiMessageKeys.Success));
@@ -71,7 +71,7 @@ namespace TransportionWebApi.API.Controllers
                 request);
 
             if (country == null)
-                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.Country);
+                throw new NotFoundException(ApiMessageKeys.EntityNotFound, ApiEntityKeys.Country);
 
             return Ok(
                 ApiResponse<CountryDto>.Ok(
@@ -85,7 +85,7 @@ namespace TransportionWebApi.API.Controllers
             var result = await _countryService.DeleteAsync(id);
 
             if (!result)
-                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.Country);
+                throw new NotFoundException(ApiMessageKeys.EntityNotFound, ApiEntityKeys.Country);
 
             return Ok(
                 ApiResponse<bool>.Ok(

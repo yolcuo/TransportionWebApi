@@ -17,11 +17,8 @@ namespace TransportionWebApi.API.Controllers
     public class TransportOfferHistoriesController : ControllerBase
     {
         private readonly ITransportOfferHistoryService _service;
-
         private readonly ITransportOfferDocumentService _documentService;
-
         private readonly ITransportOfferEmailService _emailService;
-
         private readonly ITransportOfferEmailResolutionService _emailResolutionService;
 
         public TransportOfferHistoriesController(
@@ -36,6 +33,8 @@ namespace TransportionWebApi.API.Controllers
             _emailResolutionService = emailResolutionService;
         }
 
+        #region Offer
+
         [HasPermission(PermissionCodes.TransportOfferView)]
         [HttpGet("{id:guid}")]
         public async Task<IActionResult> GetById(Guid id)
@@ -43,11 +42,16 @@ namespace TransportionWebApi.API.Controllers
             var result = await _service.GetByIdAsync(id);
 
             if (result == null)
-                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.TransportOffer);
+            {
+                throw new NotFoundException(
+                    ApiMessageKeys.EntityNotFound,
+                    ApiEntityKeys.TransportOffer);
+            }
 
             return Ok(
-                ApiResponse<TransportOfferHistoryDto>.Ok(result,
-        ApiMessageKeys.Success));
+                ApiResponse<TransportOfferHistoryDto>.Ok(
+                    result,
+                    ApiMessageKeys.Success));
         }
 
         [HasPermission(PermissionCodes.TransportOfferView)]
@@ -58,7 +62,9 @@ namespace TransportionWebApi.API.Controllers
             var result = await _service.GetAllAsync(transportId);
 
             return Ok(
-                ApiResponse<List<TransportOfferHistoryDto>>.Ok(result, ApiMessageKeys.Success));
+                ApiResponse<List<TransportOfferHistoryDto>>.Ok(
+                    result,
+                    ApiMessageKeys.Success));
         }
 
         [HasPermission(PermissionCodes.TransportOfferCreate)]
@@ -72,7 +78,8 @@ namespace TransportionWebApi.API.Controllers
                 nameof(GetById),
                 new { id = result.Id },
                 ApiResponse<TransportOfferHistoryDto>.Ok(
-                    result,ApiMessageKeys.RecordCreated));
+                    result,
+                    ApiMessageKeys.TransportOfferCreated));
         }
 
         [DynamicPermission]
@@ -81,30 +88,47 @@ namespace TransportionWebApi.API.Controllers
             Guid id,
             [FromBody] UpdateOfferStatusDto request)
         {
-            var result = await _service.UpdateStatusAsync(id, request);
+            var result = await _service.UpdateStatusAsync(
+                id,
+                request);
 
             if (result == null)
-                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.TransportOffer);
+            {
+                throw new NotFoundException(
+                    ApiMessageKeys.EntityNotFound,
+                    ApiEntityKeys.TransportOffer);
+            }
 
             return Ok(
                 ApiResponse<TransportOfferHistoryDto>.Ok(
-                    result, ApiMessageKeys.RecordUpdated));
+                    result,
+                    ApiMessageKeys.TransportOfferStatusUpdated));
         }
+
         [HasPermission(PermissionCodes.TransportOfferView)]
         [HttpGet("paged")]
         public async Task<IActionResult> GetPaged(
-    [FromQuery] TransportOfferHistoryListRequest request,
-    CancellationToken cancellationToken)
+            [FromQuery] TransportOfferHistoryListRequest request,
+            CancellationToken cancellationToken)
         {
             var result = await _service.GetPagedAsync(
-                request, cancellationToken);
+                request,
+                cancellationToken);
 
             return Ok(
-                ApiResponse<PagedResult<TransportOfferHistoryDto>>.Ok(result, ApiMessageKeys.Success));
+                ApiResponse<PagedResult<TransportOfferHistoryDto>>.Ok(
+                    result,
+                    ApiMessageKeys.Success));
         }
 
+        #endregion
+
+        #region Document
+
         [HasPermission(PermissionCodes.TransportOfferView)]
-        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+        [ResponseCache(
+            NoStore = true,
+            Location = ResponseCacheLocation.None)]
         [HttpGet("{id:guid}/document")]
         public async Task<IActionResult> GetDocument(Guid id)
         {
@@ -112,14 +136,21 @@ namespace TransportionWebApi.API.Controllers
 
             if (result == null)
             {
-                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.TransportOffer);
+                throw new NotFoundException(
+                    ApiMessageKeys.EntityNotFound,
+                    ApiEntityKeys.TransportOfferDocument);
             }
 
             return Ok(
-                ApiResponse<TransportOfferDocumentDto>.Ok(result, ApiMessageKeys.Success));
+                ApiResponse<TransportOfferDocumentDto>.Ok(
+                    result,
+                    ApiMessageKeys.Success));
         }
+
         [HasPermission(PermissionCodes.TransportOfferView)]
-        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+        [ResponseCache(
+            NoStore = true,
+            Location = ResponseCacheLocation.None)]
         [HttpGet("{id:guid}/pdf")]
         public async Task<IActionResult> DownloadPdf(Guid id)
         {
@@ -127,7 +158,9 @@ namespace TransportionWebApi.API.Controllers
 
             if (result == null)
             {
-                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.TransportOffer);
+                throw new NotFoundException(
+                    ApiMessageKeys.EntityNotFound,
+                    ApiEntityKeys.TransportOfferDocument);
             }
 
             return File(
@@ -136,13 +169,19 @@ namespace TransportionWebApi.API.Controllers
                 result.FileName);
         }
 
+        #endregion
+
+        #region Email
+
         [HasPermission(PermissionCodes.TransportOfferSend)]
-        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+        [ResponseCache(
+            NoStore = true,
+            Location = ResponseCacheLocation.None)]
         [HttpPost("{id:guid}/send-email")]
         public async Task<IActionResult> SendEmail(
-    Guid id,
-    [FromBody] SendTransportOfferEmailDto request,
-    CancellationToken cancellationToken)
+            Guid id,
+            [FromBody] SendTransportOfferEmailDto request,
+            CancellationToken cancellationToken)
         {
             var result = await _emailService.SendAsync(
                 id,
@@ -152,22 +191,22 @@ namespace TransportionWebApi.API.Controllers
             var message = result.Status switch
             {
                 OfferEmailStatus.Sent =>
-                    "Email accepted by the SMTP server.",
+                    ApiMessageKeys.OfferEmailSent,
 
                 OfferEmailStatus.Failed =>
-                    "Email sending failed.",
+                    ApiMessageKeys.OfferEmailFailed,
 
                 OfferEmailStatus.Unknown =>
-                    "Email outcome is unknown. Manual review is required.",
+                    ApiMessageKeys.OfferEmailUnknown,
 
                 OfferEmailStatus.Sending =>
-                    "Email sending is in progress or awaiting review.",
+                    ApiMessageKeys.OfferEmailSending,
 
                 OfferEmailStatus.Pending =>
-                    "Email sending is pending.",
+                    ApiMessageKeys.OfferEmailPending,
 
                 _ =>
-                    "Email operation recorded."
+                    ApiMessageKeys.OfferEmailProcessed
             };
 
             return Ok(
@@ -175,28 +214,36 @@ namespace TransportionWebApi.API.Controllers
                     result,
                     message));
         }
+
         [HasPermission(PermissionCodes.TransportOfferView)]
-        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+        [ResponseCache(
+            NoStore = true,
+            Location = ResponseCacheLocation.None)]
         [HttpGet("{id:guid}/emails")]
         public async Task<IActionResult> GetEmails(
-    Guid id,
-    CancellationToken cancellationToken)
+            Guid id,
+            CancellationToken cancellationToken)
         {
             var result = await _emailService.GetAllAsync(
                 id,
                 cancellationToken);
 
             return Ok(
-                ApiResponse<List<TransportOfferEmailDto>>.Ok(result, ApiMessageKeys.Success));
+                ApiResponse<List<TransportOfferEmailDto>>.Ok(
+                    result,
+                    ApiMessageKeys.Success));
         }
+
         [HasPermission(PermissionCodes.TransportOfferSend)]
-        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+        [ResponseCache(
+            NoStore = true,
+            Location = ResponseCacheLocation.None)]
         [HttpPut("{id:guid}/emails/{emailId:guid}/resolve")]
         public async Task<IActionResult> ResolveEmail(
-    Guid id,
-    Guid emailId,
-    [FromBody] ResolveTransportOfferEmailDto request,
-    CancellationToken cancellationToken)
+            Guid id,
+            Guid emailId,
+            [FromBody] ResolveTransportOfferEmailDto request,
+            CancellationToken cancellationToken)
         {
             var result = await _emailResolutionService.ResolveAsync(
                 id,
@@ -207,7 +254,9 @@ namespace TransportionWebApi.API.Controllers
             return Ok(
                 ApiResponse<bool>.Ok(
                     result,
-                    "Email operation resolved successfully."));
+                    ApiMessageKeys.OfferEmailStatusUpdated));
         }
+
+        #endregion
     }
 }

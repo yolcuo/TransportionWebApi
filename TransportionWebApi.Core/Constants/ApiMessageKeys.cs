@@ -75,5 +75,40 @@
 
         public const string RecordDeleted = nameof(RecordDeleted);
         public const string EntityNotFound = nameof(EntityNotFound);
+        // Transport Operations
+        public const string TransportStatusUpdated = nameof(TransportStatusUpdated);
+        public const string TransportActualDatesUpdated = nameof(TransportActualDatesUpdated);
+        public const string TransportDistancesUpdated = nameof(TransportDistancesUpdated);
+
+        // Transport Assignment
+        public const string TransportAssignmentCreated = nameof(TransportAssignmentCreated);
+        public const string TransportAssignmentStatusUpdated = nameof(TransportAssignmentStatusUpdated);
+
+        // Price Calculation
+        public const string PriceCalculated = nameof(PriceCalculated);
+
+        // Transport Offer
+        public const string TransportOfferCreated = nameof(TransportOfferCreated);
+        public const string TransportOfferStatusUpdated = nameof(TransportOfferStatusUpdated);
+        // Personnel
+        public const string PersonnelRolesUpdated = nameof(PersonnelRolesUpdated);
+        public const string PersonnelStatusUpdated = nameof(PersonnelStatusUpdated);
+        public const string PersonnelAccountUpdated = nameof(PersonnelAccountUpdated);
+        public const string PersonnelPasswordReset = nameof(PersonnelPasswordReset);
+
+        // Role
+        public const string RolePermissionsUpdated = nameof(RolePermissionsUpdated);
+        // Transport Offer Document & Email
+        public const string OfferDocumentCreated = nameof(OfferDocumentCreated);
+        public const string OfferEmailProcessed = nameof(OfferEmailProcessed);
+        public const string OfferEmailSent = nameof(OfferEmailSent);
+        public const string OfferEmailFailed = nameof(OfferEmailFailed);
+        public const string OfferEmailUnknown = nameof(OfferEmailUnknown);
+        public const string OfferEmailStatusUpdated = nameof(OfferEmailStatusUpdated);
+        public const string OfferEmailSending = nameof(OfferEmailSending);
+        public const string OfferEmailPending = nameof(OfferEmailPending);
+        // Field Validation
+        public const string FieldRequired = nameof(FieldRequired);
+        public const string InvalidFieldValue = nameof(InvalidFieldValue);
     }
 }
