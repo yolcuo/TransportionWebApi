@@ -41,7 +41,9 @@ namespace TransportionWebApi.DAL.Seed
                 { "TRANSPORT_CART_ITEM", "Transport Cart Item" },
 
                 { "PRICE_CALCULATION", "Price Calculation" },
-                { "TRANSPORT_OFFER", "Transport Offer" }
+                { "TRANSPORT_OFFER", "Transport Offer" },
+
+                { "DASHBOARD", "Dashboard" }
             };
 
         public static async Task SeedAsync(

@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.Extensions.Localization;
 using System.IdentityModel.Tokens.Jwt;
 using TransportionWebApi.API.Helpers;
 using TransportionWebApi.BL.Interfaces;
@@ -22,13 +23,16 @@ namespace TransportionWebApi.API.Controllers
         private readonly IAuthService _authService;
 
         private readonly AuthCookieHelper _cookieHelper;
+        private readonly IStringLocalizer<ApiMessages> _localizer;
 
         public AuthController(
             IAuthService authService,
-            AuthCookieHelper cookieHelper)
+            AuthCookieHelper cookieHelper,
+            IStringLocalizer<ApiMessages> localizer)
         {
             _authService = authService;
             _cookieHelper = cookieHelper;
+            _localizer = localizer;
         }
 
         // LOGIN
@@ -67,9 +71,9 @@ string? transportionRequest)
             };
 
             return Ok(
-                ApiResponse<LoginResponseDto>.Ok(
-                    response,
-                    "Login successful."));
+     ApiResponse<LoginResponseDto>.Ok(
+         response,
+         _localizer[ApiMessageKeys.LoginSuccessful].Value));
         }
 
         // REFRESH
@@ -127,9 +131,9 @@ string? transportionRequest)
             };
 
             return Ok(
-                ApiResponse<RefreshTokenResponseDto>.Ok(
-                    response,
-                    "Token refreshed successfully."));
+    ApiResponse<RefreshTokenResponseDto>.Ok(
+        response,
+        _localizer[ApiMessageKeys.TokenRefreshed].Value));
         }
 
         // LOGOUT
@@ -151,9 +155,9 @@ string? transportionRequest)
             _cookieHelper.DeleteRefreshToken(Response);
 
             return Ok(
-                ApiResponse<bool>.Ok(
-                    true,
-                    "Logout successful."));
+     ApiResponse<bool>.Ok(
+         true,
+         _localizer[ApiMessageKeys.LogoutSuccessful].Value));
         }
 
         // CURRENT USER
@@ -168,8 +172,9 @@ string? transportionRequest)
                     personnelId);
 
             return Ok(
-                ApiResponse<CurrentUserDto>.Ok(
-                    result));
+    ApiResponse<CurrentUserDto>.Ok(
+        result,
+        _localizer[ApiMessageKeys.Success].Value));
         }
 
         // CHANGE PASSWORD
@@ -194,10 +199,9 @@ string? transportionRequest)
             _cookieHelper.DeleteRefreshToken(Response);
 
             return Ok(
-                ApiResponse<bool>.Ok(
-                    true,
-                    "Password changed successfully. " +
-                    "Please log in again."));
+    ApiResponse<bool>.Ok(
+        true,
+        _localizer[ApiMessageKeys.PasswordChanged].Value));
         }
 
         // PRIVATE METHODS

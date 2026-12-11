@@ -6,5 +6,14 @@
             : base(message)
         {
         }
+        public string? EntityNameKey { get; }
+
+        public NotFoundException(
+            string messageKey,
+            string entityNameKey)
+            : this(messageKey)
+        {
+            EntityNameKey = entityNameKey;
+        }
     }
 }

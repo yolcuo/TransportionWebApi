@@ -1,4 +1,5 @@
-﻿using TransportionWebApi.Entities.Enums;
+﻿using TransportionWebApi.Core.Constants;
+using TransportionWebApi.Entities.Enums;
 
 namespace TransportionWebApi.Entities.Entities
 {
@@ -28,6 +29,8 @@ namespace TransportionWebApi.Entities.Entities
 
         public bool MustChangePassword { get; set; } = true;
         public DateTime? PasswordChangedDate { get; set; }
+        public string PreferredLanguage { get; set; }
+    = SupportedLanguages.Default;
 
         // Navigation Properties
         public ICollection<PersonnelRole> PersonnelRoles { get; set; }

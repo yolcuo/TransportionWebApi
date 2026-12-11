@@ -1,5 +1,8 @@
 ﻿using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Localization;
+using System.Globalization;
+using TransportionWebApi.Core.Constants;
 using TransportionWebApi.Core.Exceptions;
 using TransportionWebApi.Core.Responses;
 
@@ -9,13 +12,16 @@ namespace TransportionWebApi.API.Middlewares
     {
         private readonly RequestDelegate _next;
         private readonly ILogger<ExceptionMiddleware> _logger;
+        private readonly IStringLocalizer<ApiMessages> _localizer;
 
         public ExceptionMiddleware(
             RequestDelegate next,
-            ILogger<ExceptionMiddleware> logger)
+            ILogger<ExceptionMiddleware> logger,
+            IStringLocalizer<ApiMessages> localizer)
         {
             _next = next;
             _logger = logger;
+            _localizer = localizer;
         }
 
         public async Task InvokeAsync(HttpContext context)
@@ -67,9 +73,9 @@ namespace TransportionWebApi.API.Middlewares
             };
 
             var message = statusCode ==
-                StatusCodes.Status500InternalServerError
-                    ? "An unexpected error occurred."
-                    : exception.Message;
+    StatusCodes.Status500InternalServerError
+        ? ApiMessageKeys.UnexpectedError
+        : exception.Message;
 
             var errors =
                 exception is ValidationException validationException
@@ -116,30 +122,44 @@ namespace TransportionWebApi.API.Middlewares
 
             // Response
 
-            var response = ApiResponse<object>.Fail(
-                message,
-                errors);
+            var localizedMessage =
+    exception is NotFoundException notFoundException &&
+    notFoundException.EntityNameKey != null
+        ? _localizer[
+            ApiMessageKeys.EntityNotFound,
+            Translate(notFoundException.EntityNameKey)
+          ].Value
+        : Translate(message);
 
-            var setCookieHeaders =
-    statusCode == StatusCodes.Status401Unauthorized
-        ? context.Response.Headers["Set-Cookie"]
-        : default;
+            var localizedErrors = errors
+                .Select(Translate)
+                .ToList();
+
+            var response = ApiResponse<object>.Fail(
+                localizedMessage,
+                localizedErrors);
 
             context.Response.Clear();
 
-            if (setCookieHeaders.Count > 0)
-            {
-                context.Response.Headers["Set-Cookie"] =
-                    setCookieHeaders;
-            }
-
-            context.Response.Headers["Cache-Control"] = "no-store";
-
             context.Response.StatusCode = statusCode;
+
+            context.Response.Headers["Content-Language"] =
+                CultureInfo.CurrentUICulture.Name;
 
             await context.Response.WriteAsJsonAsync(
                 response,
                 cancellationToken: context.RequestAborted);
+        }
+        private string Translate(string message)
+        {
+            if (string.IsNullOrWhiteSpace(message))
+                return string.Empty;
+
+            var localized = _localizer[message];
+
+            return localized.ResourceNotFound
+                ? message
+                : localized.Value;
         }
 
         private static SqlException? GetSqlException(
@@ -161,12 +181,11 @@ namespace TransportionWebApi.API.Middlewares
         }
 
         private static string? GetDatabaseConflictMessage(
-            Exception exception)
+     Exception exception)
         {
             if (exception is DbUpdateConcurrencyException)
             {
-                return "The record was modified by another " +
-                       "operation. Please try again.";
+                return ApiMessageKeys.ConcurrencyConflict;
             }
 
             var sqlException = GetSqlException(exception);
@@ -177,14 +196,13 @@ namespace TransportionWebApi.API.Middlewares
             return sqlException.Number switch
             {
                 2601 or 2627 =>
-                    "A record with the same unique value already exists.",
+                    ApiMessageKeys.DuplicateRecord,
 
                 547 =>
-                    "The operation violates a database constraint.",
+                    ApiMessageKeys.DatabaseConstraintViolation,
 
                 1205 =>
-                    "The operation conflicts with another transaction. " +
-                    "Please try again.",
+                    ApiMessageKeys.TransactionConflict,
 
                 _ => null
             };

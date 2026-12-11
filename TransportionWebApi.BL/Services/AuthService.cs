@@ -1,8 +1,9 @@
-﻿using System.Data;
-using Microsoft.Extensions.Options;
+﻿using Microsoft.Extensions.Options;
+using System.Data;
 using TransportionWebApi.BL.Interfaces;
 using TransportionWebApi.BL.Models;
 using TransportionWebApi.BL.Options;
+using TransportionWebApi.Core.Constants;
 using TransportionWebApi.Core.Exceptions;
 using TransportionWebApi.Core.Interfaces;
 using TransportionWebApi.Core.Interfaces.Repositories;
@@ -427,7 +428,10 @@ namespace TransportionWebApi.BL.Services
                     .Select(x => x.Code)
                     .Distinct(StringComparer.OrdinalIgnoreCase)
                     .OrderBy(x => x)
-                    .ToList()
+                    .ToList(),
+                PreferredLanguage = SupportedLanguages.Normalize(
+    personnel.PreferredLanguage)
+    ?? SupportedLanguages.Default
             };
         }
         public async Task ChangePasswordAsync(

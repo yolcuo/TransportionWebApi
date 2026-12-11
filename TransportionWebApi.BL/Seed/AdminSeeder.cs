@@ -1,8 +1,9 @@
-﻿using System.Data;
-using Microsoft.Extensions.Options;
+﻿using Microsoft.Extensions.Options;
+using System.Data;
 using TransportionWebApi.BL.Interfaces;
 using TransportionWebApi.BL.Options;
 using TransportionWebApi.Core.Constants;
+using TransportionWebApi.Core.Exceptions;
 using TransportionWebApi.Core.Interfaces;
 using TransportionWebApi.Core.Interfaces.Repositories;
 using TransportionWebApi.Entities.Entities;
@@ -55,8 +56,7 @@ namespace TransportionWebApi.BL.Seed
 
                 if (adminRole == null)
                 {
-                    throw new InvalidOperationException(
-                        "Administrator system role was not found.");
+                    throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.Role);
                 }
 
                 var adminRelations =

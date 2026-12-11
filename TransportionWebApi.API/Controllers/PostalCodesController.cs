@@ -30,7 +30,8 @@ namespace TransportionWebApi.API.Controllers
                 .GetAllAsync(cityId);
 
             return Ok(
-                ApiResponse<List<PostalCodeDto>>.Ok(postalCodes));
+                ApiResponse<List<PostalCodeDto>>.Ok(postalCodes,
+        ApiMessageKeys.Success));
         }
 
         [HasPermission(PermissionCodes.PostalCodeView)]
@@ -41,10 +42,10 @@ namespace TransportionWebApi.API.Controllers
                 .GetByIdAsync(id);
 
             if (postalCode == null)
-                throw new NotFoundException("Postal code not found.");
+                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.PostalCode);
 
             return Ok(
-                ApiResponse<PostalCodeDto>.Ok(postalCode));
+                ApiResponse<PostalCodeDto>.Ok(postalCode, ApiMessageKeys.Success));
         }
 
         [HasPermission(PermissionCodes.PostalCodeCreate)]
@@ -56,8 +57,7 @@ namespace TransportionWebApi.API.Controllers
                 .AddAsync(request);
 
             var response = ApiResponse<PostalCodeDto>.Ok(
-                postalCode,
-                "Postal code created successfully.");
+                postalCode, ApiMessageKeys.RecordCreated);
 
             return CreatedAtAction(
                 nameof(GetById),
@@ -75,12 +75,11 @@ namespace TransportionWebApi.API.Controllers
                 .UpdateAsync(id, request);
 
             if (postalCode == null)
-                throw new NotFoundException("Postal code not found.");
+                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.PostalCode);
 
             return Ok(
                 ApiResponse<PostalCodeDto>.Ok(
-                    postalCode,
-                    "Postal code updated successfully."));
+                    postalCode, ApiMessageKeys.RecordUpdated));
         }
 
         [HasPermission(PermissionCodes.PostalCodeDelete)]
@@ -90,12 +89,11 @@ namespace TransportionWebApi.API.Controllers
             var result = await _postalCodeService.DeleteAsync(id);
 
             if (!result)
-                throw new NotFoundException("Postal code not found.");
+                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.PostalCode);
 
             return Ok(
                 ApiResponse<bool>.Ok(
-                    true,
-                    "Postal code deleted successfully."));
+                    true, ApiMessageKeys.RecordDeleted));
         }
         [HasPermission(PermissionCodes.PostalCodeView)]
         [HttpGet("paged")]
@@ -108,7 +106,7 @@ namespace TransportionWebApi.API.Controllers
                 cancellationToken);
 
             return Ok(
-                ApiResponse<PagedResult<PostalCodeDto>>.Ok(result));
+                ApiResponse<PagedResult<PostalCodeDto>>.Ok(result, ApiMessageKeys.Success));
         }
     }
 }

@@ -171,5 +171,59 @@ namespace TransportionWebApi.DAL.Repositories
                 TotalCount = totalCount
             };
         }
+        public async Task<Dictionary<TKey, int>> GetGroupedCountsAsync<TKey>(
+    Expression<Func<TEntity, TKey>> keySelector,
+    Expression<Func<TEntity, bool>>? predicate = null,
+    CancellationToken cancellationToken = default)
+    where TKey : notnull
+        {
+            var query = _dbSet
+                .AsNoTracking()
+                .Where(x => !x.IsDeleted);
+
+            if (predicate != null)
+            {
+                query = query.Where(predicate);
+            }
+
+            return await query
+                .GroupBy(keySelector)
+                .Select(group => new
+                {
+                    Key = group.Key,
+                    Count = group.Count()
+                })
+                .ToDictionaryAsync(
+                    x => x.Key,
+                    x => x.Count,
+                    cancellationToken);
+        }
+
+        public async Task<List<TResult>> GetTopAsync<TResult>(
+    int limit,
+    Func<IQueryable<TEntity>, IOrderedQueryable<TEntity>> orderBy,
+    Expression<Func<TEntity, TResult>> selector,
+    Expression<Func<TEntity, bool>>? predicate = null,
+    CancellationToken cancellationToken = default)
+        {
+            if (limit <= 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(limit));
+            }
+
+            var query = _dbSet
+                .AsNoTracking()
+                .Where(x => !x.IsDeleted);
+
+            if (predicate != null)
+            {
+                query = query.Where(predicate);
+            }
+
+            return await orderBy(query)
+                .Take(limit)
+                .Select(selector)
+                .ToListAsync(cancellationToken);
+        }
     }
 }

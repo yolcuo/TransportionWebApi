@@ -27,8 +27,8 @@ namespace TransportionWebApi.API.Controllers
         {
             var result = await _service.GetByIdAsync(id);
             if (result == null)
-                throw new NotFoundException("Pricing Parameter not found.");
-            return Ok(ApiResponse<PricingParameterDto>.Ok(result));
+                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.PricingParameter);
+            return Ok(ApiResponse<PricingParameterDto>.Ok(result, ApiMessageKeys.Success));
         }
 
         [HasPermission(PermissionCodes.PricingParameterView)]
@@ -36,7 +36,7 @@ namespace TransportionWebApi.API.Controllers
         public async Task<IActionResult> GetAll([FromQuery] TransportType? transportType = null, [FromQuery] TransportScope? transportScope = null, [FromQuery] bool? isActive = null)
         {
             var result = await _service.GetAllAsync(transportType, transportScope, isActive);
-            return Ok(ApiResponse<List<PricingParameterDto>>.Ok(result));
+            return Ok(ApiResponse<List<PricingParameterDto>>.Ok(result, ApiMessageKeys.Success));
         }
 
         [HasPermission(PermissionCodes.PricingParameterCreate)]
@@ -45,7 +45,7 @@ namespace TransportionWebApi.API.Controllers
         {
             var result = await _service.AddAsync(request);
             return CreatedAtAction(nameof(GetById), new { id = result.Id },
-                ApiResponse<PricingParameterDto>.Ok(result, "Pricing Parameter created successfully."));
+                ApiResponse<PricingParameterDto>.Ok(result, ApiMessageKeys.RecordCreated));
         }
 
         [HasPermission(PermissionCodes.PricingParameterUpdate)]
@@ -54,8 +54,8 @@ namespace TransportionWebApi.API.Controllers
         {
             var result = await _service.UpdateAsync(id, request);
             if (result == null)
-                throw new NotFoundException("Pricing Parameter not found.");
-            return Ok(ApiResponse<PricingParameterDto>.Ok(result, "Pricing Parameter updated successfully."));
+                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.PricingParameter);
+            return Ok(ApiResponse<PricingParameterDto>.Ok(result, ApiMessageKeys.RecordUpdated));
         }
 
         [HasPermission(PermissionCodes.PricingParameterDelete)]
@@ -64,8 +64,8 @@ namespace TransportionWebApi.API.Controllers
         {
             var result = await _service.DeleteAsync(id);
             if (!result)
-                throw new NotFoundException("Pricing Parameter not found.");
-            return Ok(ApiResponse<bool>.Ok(true, "Pricing Parameter deleted successfully."));
+                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.PricingParameter);
+            return Ok(ApiResponse<bool>.Ok(true, ApiMessageKeys.RecordDeleted));
         }
         [HasPermission(PermissionCodes.PricingParameterView)]
         [HttpGet("paged")]
@@ -77,7 +77,7 @@ namespace TransportionWebApi.API.Controllers
                 request, cancellationToken);
 
             return Ok(
-                ApiResponse<PagedResult<PricingParameterDto>>.Ok(result));
+                ApiResponse<PagedResult<PricingParameterDto>>.Ok(result, ApiMessageKeys.Success));
         }
     }
 }

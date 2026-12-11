@@ -791,6 +791,14 @@ namespace TransportionWebApi.DAL.Migrations
                         .HasMaxLength(255)
                         .HasColumnType("nvarchar(255)");
 
+                    b.Property<string>("PreferredLanguage")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(10)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(10)")
+                        .HasDefaultValue("de-DE");
+
                     b.Property<string>("Telephone")
                         .HasMaxLength(30)
                         .HasColumnType("nvarchar(30)");

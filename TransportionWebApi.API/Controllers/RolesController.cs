@@ -32,7 +32,9 @@ namespace TransportionWebApi.API.Controllers
                 search);
 
             return Ok(
-                ApiResponse<List<RoleDto>>.Ok(result));
+                ApiResponse<List<RoleDto>>.Ok(
+                    result,
+                    ApiMessageKeys.Success));
         }
 
         [HasPermission(PermissionCodes.RoleView)]
@@ -44,11 +46,14 @@ namespace TransportionWebApi.API.Controllers
             if (result == null)
             {
                 throw new NotFoundException(
-                    "Role not found.");
+                    ApiMessageKeys.EntityNotFound,
+                    ApiEntityKeys.Role);
             }
 
             return Ok(
-                ApiResponse<RoleDto>.Ok(result));
+                ApiResponse<RoleDto>.Ok(
+                    result,
+                    ApiMessageKeys.Success));
         }
 
         [HasPermission(PermissionCodes.RoleCreate)]
@@ -63,7 +68,7 @@ namespace TransportionWebApi.API.Controllers
                 new { id = result.Id },
                 ApiResponse<RoleDto>.Ok(
                     result,
-                    "Role created successfully."));
+                    ApiMessageKeys.RecordCreated));
         }
 
         [HasPermission(PermissionCodes.RoleUpdate)]
@@ -79,13 +84,14 @@ namespace TransportionWebApi.API.Controllers
             if (result == null)
             {
                 throw new NotFoundException(
-                    "Role not found.");
+                    ApiMessageKeys.EntityNotFound,
+                    ApiEntityKeys.Role);
             }
 
             return Ok(
                 ApiResponse<RoleDto>.Ok(
                     result,
-                    "Role updated successfully."));
+                    ApiMessageKeys.RecordUpdated));
         }
 
         [HasPermission(PermissionCodes.RoleDelete)]
@@ -97,13 +103,14 @@ namespace TransportionWebApi.API.Controllers
             if (!result)
             {
                 throw new NotFoundException(
-                    "Role not found.");
+                    ApiMessageKeys.EntityNotFound,
+                    ApiEntityKeys.Role);
             }
 
             return Ok(
                 ApiResponse<bool>.Ok(
                     true,
-                    "Role deleted successfully."));
+                    ApiMessageKeys.RecordDeleted));
         }
 
         [HasPermission(PermissionCodes.RoleView)]
@@ -117,15 +124,17 @@ namespace TransportionWebApi.API.Controllers
             if (result == null)
             {
                 throw new NotFoundException(
-                    "Role not found.");
+                    ApiMessageKeys.EntityNotFound,
+                    ApiEntityKeys.Role);
             }
 
             return Ok(
                 ApiResponse<List<PermissionDto>>.Ok(
-                    result));
+                    result,
+                    ApiMessageKeys.Success));
         }
 
-        [HasPermission(PermissionCodes.RoleUpdate)]
+        [HasPermission(PermissionCodes.RoleManagePermissions)]
         [HttpPut("{id:guid}/permissions")]
         public async Task<IActionResult> UpdatePermissions(
             Guid id,
@@ -139,26 +148,30 @@ namespace TransportionWebApi.API.Controllers
             if (result == null)
             {
                 throw new NotFoundException(
-                    "Role not found.");
+                    ApiMessageKeys.EntityNotFound,
+                    ApiEntityKeys.Role);
             }
 
             return Ok(
                 ApiResponse<List<PermissionDto>>.Ok(
                     result,
-                    "Role permissions updated successfully."));
+                    ApiMessageKeys.RecordUpdated));
         }
 
         [HasPermission(PermissionCodes.RoleView)]
         [HttpGet("paged")]
         public async Task<IActionResult> GetPaged(
-    [FromQuery] RoleListRequest request,
-    CancellationToken cancellationToken)
+            [FromQuery] RoleListRequest request,
+            CancellationToken cancellationToken)
         {
             var result = await _service.GetPagedAsync(
-                request, cancellationToken);
+                request,
+                cancellationToken);
 
             return Ok(
-                ApiResponse<PagedResult<RoleDto>>.Ok(result));
+                ApiResponse<PagedResult<RoleDto>>.Ok(
+                    result,
+                    ApiMessageKeys.Success));
         }
     }
 }

@@ -8,6 +8,7 @@ using TransportionWebApi.Core.Models.Pagination;
 using TransportionWebApi.Core.Responses;
 using TransportionWebApi.Entities.DTOs.Transport;
 using TransportionWebApi.Entities.Enums;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
 namespace TransportionWebApi.API.Controllers
 {
@@ -28,8 +29,9 @@ namespace TransportionWebApi.API.Controllers
         {
             var result = await _service.GetByIdAsync(id);
             if (result == null)
-                throw new NotFoundException("Transport not found.");
-            return Ok(ApiResponse<TransportDto>.Ok(result));
+                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.Transport);
+            return Ok(ApiResponse<TransportDto>.Ok(result,
+        ApiMessageKeys.Success));
         }
 
         [HasPermission(PermissionCodes.TransportView)]
@@ -37,7 +39,7 @@ namespace TransportionWebApi.API.Controllers
         public async Task<IActionResult> GetAll([FromQuery] Guid? customerId = null, [FromQuery] TransportStatus? status = null, [FromQuery] string? search = null)
         {
             var result = await _service.GetAllAsync(customerId, status, search);
-            return Ok(ApiResponse<List<TransportDto>>.Ok(result));
+            return Ok(ApiResponse<List<TransportDto>>.Ok(result, ApiMessageKeys.Success));
         }
 
         [HasPermission(PermissionCodes.TransportCreate)]
@@ -46,7 +48,8 @@ namespace TransportionWebApi.API.Controllers
         {
             var result = await _service.AddAsync(request);
             return CreatedAtAction(nameof(GetById), new { id = result.Id },
-                ApiResponse<TransportDto>.Ok(result, "Transport created successfully."));
+                ApiResponse<TransportDto>.Ok(result,
+    ApiMessageKeys.RecordCreated));
         }
 
         [HasPermission(PermissionCodes.TransportUpdate)]
@@ -55,8 +58,8 @@ namespace TransportionWebApi.API.Controllers
         {
             var result = await _service.UpdateAsync(id, request);
             if (result == null)
-                throw new NotFoundException("Transport not found.");
-            return Ok(ApiResponse<TransportDto>.Ok(result, "Transport updated successfully."));
+                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.Transport);
+            return Ok(ApiResponse<TransportDto>.Ok(result, ApiMessageKeys.RecordUpdated));
         }
 
         [DynamicPermission]
@@ -66,8 +69,8 @@ namespace TransportionWebApi.API.Controllers
         {
             var result = await _service.UpdateStatusAsync(id, request);
             if (result == null)
-                throw new NotFoundException("Transport not found.");
-            return Ok(ApiResponse<TransportDto>.Ok(result, "Transport updated successfully."));
+                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.Transport);
+            return Ok(ApiResponse<TransportDto>.Ok(result, ApiMessageKeys.RecordUpdated));
         }
 
         [HasPermission(PermissionCodes.TransportUpdate)]
@@ -76,8 +79,8 @@ namespace TransportionWebApi.API.Controllers
         {
             var result = await _service.UpdateActualDatesAsync(id, request);
             if (result == null)
-                throw new NotFoundException("Transport not found.");
-            return Ok(ApiResponse<TransportDto>.Ok(result, "Transport updated successfully."));
+                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.Transport);
+            return Ok(ApiResponse<TransportDto>.Ok(result, ApiMessageKeys.RecordUpdated));
         }
 
         [HasPermission(PermissionCodes.TransportDelete)]
@@ -86,8 +89,8 @@ namespace TransportionWebApi.API.Controllers
         {
             var result = await _service.DeleteAsync(id);
             if (!result)
-                throw new NotFoundException("Transport not found.");
-            return Ok(ApiResponse<bool>.Ok(true, "Transport deleted successfully."));
+                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.Transport);
+            return Ok(ApiResponse<bool>.Ok(true, ApiMessageKeys.RecordDeleted));
         }
 
         [HasPermission(PermissionCodes.TransportUpdate)]
@@ -102,14 +105,12 @@ namespace TransportionWebApi.API.Controllers
 
             if (result == null)
             {
-                throw new NotFoundException(
-                    "Transport not found.");
+                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.Transport);
             }
 
             return Ok(
                 ApiResponse<TransportDto>.Ok(
-                    result,
-                    "Transport distances updated successfully."));
+                    result, ApiMessageKeys.RecordUpdated));
         }
         
         [HasPermission(PermissionCodes.TransportView)]
@@ -122,7 +123,7 @@ namespace TransportionWebApi.API.Controllers
                 request, cancellationToken);
 
             return Ok(
-                ApiResponse<PagedResult<TransportDto>>.Ok(result));
+                ApiResponse<PagedResult<TransportDto>>.Ok(result, ApiMessageKeys.Success));
         }
     }
 }

@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using TransportionWebApi.Core.Constants;
+using TransportionWebApi.Core.Exceptions;
 using TransportionWebApi.DAL.Context;
 using TransportionWebApi.Entities.Entities;
 
@@ -347,8 +348,7 @@ namespace TransportionWebApi.DAL.Seed
 
             if (managerRole == null)
             {
-                throw new InvalidOperationException(
-                    "Manager role was not found.");
+                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.Role);
             }
 
             var permissionCodes = new[]
@@ -366,8 +366,7 @@ namespace TransportionWebApi.DAL.Seed
 
             if (permissions.Count != permissionCodes.Length)
             {
-                throw new InvalidOperationException(
-                    "Manager personnel permissions were not found.");
+                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.Role);
             }
 
             var existingPermissionIds = await context.RolePermissions

@@ -4,6 +4,7 @@ using System.Linq;
 using System.Linq.Expressions;
 using System.Threading.Tasks;
 using TransportionWebApi.BL.Interfaces;
+using TransportionWebApi.Core.Constants;
 using TransportionWebApi.Core.Exceptions;
 using TransportionWebApi.Core.Interfaces;
 using TransportionWebApi.Core.Interfaces.Repositories;
@@ -42,7 +43,7 @@ public class TransportCartItemService : ITransportCartItemService
     private async Task<Transport> GetTransport(Guid id, bool edit = true)
     {
         if (id == Guid.Empty) throw new ValidationException("Transport is required.");
-        var t = await _transport.GetByIdAsync(id) ?? throw new NotFoundException("Transport not found.");
+        var t = await _transport.GetByIdAsync(id) ?? throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.Transport);
         if (edit && (t.Status == TransportStatus.Completed || t.Status == TransportStatus.Cancelled))
             throw new ConflictException("Transport is closed.");
         return t;
@@ -88,7 +89,7 @@ public class TransportCartItemService : ITransportCartItemService
         {
             case CartItemType.Product:
                 if (!x.ProductId.HasValue || x.ServiceId.HasValue || name != null || price.HasValue) throw new ValidationException("Invalid product line.");
-                var p = await _product.GetByIdAsync(x.ProductId.Value) ?? throw new NotFoundException("Product not found.");
+                var p = await _product.GetByIdAsync(x.ProductId.Value) ?? throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.Product);
                 x.Name = p.Name;
                 if (x.TransactionType == TransactionType.Sale && p.CanBeSold && p.SalePrice.HasValue) x.UnitPrice = Number(p.SalePrice.Value);
                 else if (x.TransactionType == TransactionType.Rental && p.CanBeRented && p.RentalPrice.HasValue && p.RentalPriceType.HasValue && Enum.IsDefined(p.RentalPriceType.Value))
@@ -97,7 +98,7 @@ public class TransportCartItemService : ITransportCartItemService
                 break;
             case CartItemType.Service:
                 if (!x.ServiceId.HasValue || x.ProductId.HasValue || x.TransactionType != TransactionType.Service || name != null || price.HasValue) throw new ValidationException("Invalid service line.");
-                var s = await _service.GetByIdAsync(x.ServiceId.Value) ?? throw new NotFoundException("Service not found.");
+                var s = await _service.GetByIdAsync(x.ServiceId.Value) ?? throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.Service);
                 if (!Enum.IsDefined(s.PricingType)) throw new ValidationException("Invalid service pricing type.");
                 x.Name = s.Name; x.UnitPrice = Number(s.UnitPrice); x.ServicePricingType = s.PricingType;
                 break;

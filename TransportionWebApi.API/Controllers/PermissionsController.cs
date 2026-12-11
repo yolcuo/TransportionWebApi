@@ -35,7 +35,8 @@ namespace TransportionWebApi.API.Controllers
 
             return Ok(
                 ApiResponse<List<PermissionDto>>.Ok(
-                    result));
+                    result,
+        ApiMessageKeys.Success));
         }
 
         [HasPermission(PermissionCodes.PermissionView)]
@@ -46,12 +47,11 @@ namespace TransportionWebApi.API.Controllers
 
             if (result == null)
             {
-                throw new NotFoundException(
-                    "Permission not found.");
+                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.Permission);
             }
 
             return Ok(
-                ApiResponse<PermissionDto>.Ok(result));
+                ApiResponse<PermissionDto>.Ok(result, ApiMessageKeys.Success));
         }
 
         [HasPermission(PermissionCodes.PermissionView)]
@@ -64,7 +64,7 @@ namespace TransportionWebApi.API.Controllers
                 request, cancellationToken);
 
             return Ok(
-                ApiResponse<PagedResult<PermissionDto>>.Ok(result));
+                ApiResponse<PagedResult<PermissionDto>>.Ok(result, ApiMessageKeys.Success));
         }
 
     }

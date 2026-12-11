@@ -4,6 +4,7 @@ using TransportionWebApi.BL.Helpers;
 using TransportionWebApi.BL.Interfaces;
 using TransportionWebApi.BL.Models;
 using TransportionWebApi.BL.Options;
+using TransportionWebApi.Core.Constants;
 using TransportionWebApi.Core.Exceptions;
 using TransportionWebApi.Core.Interfaces.Repositories;
 using TransportionWebApi.Entities.DTOs.TransportOfferDocument;
@@ -208,20 +209,17 @@ namespace TransportionWebApi.BL.Services
             var transport =
                 await _transport.GetByIdAsync(
                     offer.TransportId)
-                ?? throw new NotFoundException(
-                    "Transport not found.");
+                ?? throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.Transport);
 
             var customer =
                 await _customer.GetByIdAsync(
                     transport.CustomerId)
-                ?? throw new NotFoundException(
-                    "Customer not found.");
+                ?? throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.Customer);
 
             var calculation =
                 await _priceCalculation.GetByIdAsync(
                     offer.PriceCalculationId)
-                ?? throw new NotFoundException(
-                    "Price calculation not found.");
+                ?? throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.PriceCalculation);
 
             if (calculation.TransportId != transport.Id)
             {
@@ -241,8 +239,7 @@ namespace TransportionWebApi.BL.Services
                 .GetAsync(x =>
                     x.TransportId == transport.Id &&
                     x.IsCurrent)
-                ?? throw new ConflictException(
-                    "Current transport assignment not found.");
+                ?? throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.TransportAssignment);
 
             if (assignment.CompanyId != calculation.CompanyId ||
                 assignment.CompanyAddressId !=
@@ -255,20 +252,17 @@ namespace TransportionWebApi.BL.Services
 
             var company = await _company.GetByIdAsync(
                 calculation.CompanyId)
-                ?? throw new NotFoundException(
-                    "Company not found.");
+                ?? throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.Company);
 
             var pickup = await _transportAddress.GetAsync(x =>
                 x.TransportId == transport.Id &&
                 x.AddressRole == AddressRole.Pickup)
-                ?? throw new ConflictException(
-                    "Pickup address not found.");
+                ?? throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.TransportAddress);
 
             var delivery = await _transportAddress.GetAsync(x =>
                 x.TransportId == transport.Id &&
                 x.AddressRole == AddressRole.Delivery)
-                ?? throw new ConflictException(
-                    "Delivery address not found.");
+                ?? throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.TransportAddress);
 
             var items = await _transportItem.GetAllAsync(x =>
                 x.TransportId == transport.Id);
@@ -278,8 +272,7 @@ namespace TransportionWebApi.BL.Services
             var companyAddress =
     await _companyAddress.GetByIdAsync(
         calculation.CompanyAddressId)
-    ?? throw new NotFoundException(
-        "Company address not found.");
+    ?? throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.CompanyAddress);
 
             var currentHash =
                 PriceCalculationHashHelper.Generate(
@@ -505,18 +498,15 @@ namespace TransportionWebApi.BL.Services
         {
             var country = await _country.GetByIdAsync(
                 address.CountryId)
-                ?? throw new NotFoundException(
-                    "Country not found.");
+                ?? throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.Country);
 
             var city = await _city.GetByIdAsync(
                 address.CityId)
-                ?? throw new NotFoundException(
-                    "City not found.");
+                ?? throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.City);
 
             var postalCode = await _postalCode.GetByIdAsync(
                 address.PostalCodeId)
-                ?? throw new NotFoundException(
-                    "Postal code not found.");
+                ?? throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.PostalCode);
 
             return new OfferAddressSnapshot
             {

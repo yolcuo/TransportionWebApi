@@ -28,8 +28,8 @@ namespace TransportionWebApi.API.Controllers
         {
             var result = await _service.GetByIdAsync(id);
             if (result == null)
-                throw new NotFoundException("Price Calculation not found.");
-            return Ok(ApiResponse<PriceCalculationDto>.Ok(result));
+                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.PriceCalculation);
+            return Ok(ApiResponse<PriceCalculationDto>.Ok(result, ApiMessageKeys.Success));
         }
 
         [HasPermission(PermissionCodes.PriceCalculationView)]
@@ -37,7 +37,7 @@ namespace TransportionWebApi.API.Controllers
         public async Task<IActionResult> GetAll([FromQuery] Guid transportId)
         {
             var result = await _service.GetAllAsync(transportId);
-            return Ok(ApiResponse<List<PriceCalculationDto>>.Ok(result));
+            return Ok(ApiResponse<List<PriceCalculationDto>>.Ok(result, ApiMessageKeys.Success));
         }
 
         [HasPermission(PermissionCodes.PriceCalculationView)]
@@ -46,8 +46,8 @@ namespace TransportionWebApi.API.Controllers
         {
             var result = await _service.GetCurrentAsync(transportId);
             if (result == null)
-                throw new NotFoundException("Price Calculation not found.");
-            return Ok(ApiResponse<PriceCalculationDto>.Ok(result));
+                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.PriceCalculation);
+            return Ok(ApiResponse<PriceCalculationDto>.Ok(result, ApiMessageKeys.Success));
         }
 
         [HasPermission(PermissionCodes.PriceCalculationCalculate)]
@@ -56,7 +56,7 @@ namespace TransportionWebApi.API.Controllers
         {
             var result = await _service.CalculateAsync(request);
             return CreatedAtAction(nameof(GetById), new { id = result.Id },
-                ApiResponse<PriceCalculationDto>.Ok(result, "Price Calculation created successfully."));
+                ApiResponse<PriceCalculationDto>.Ok(result, ApiMessageKeys.RecordCreated));
         }
         [HasPermission(PermissionCodes.PriceCalculationView)]
         [HttpGet("paged")]
@@ -68,7 +68,7 @@ namespace TransportionWebApi.API.Controllers
                 request, cancellationToken);
 
             return Ok(
-                ApiResponse<PagedResult<PriceCalculationDto>>.Ok(result));
+                ApiResponse<PagedResult<PriceCalculationDto>>.Ok(result, ApiMessageKeys.Success));
         }
     }
 }

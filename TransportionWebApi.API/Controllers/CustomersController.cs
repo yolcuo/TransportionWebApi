@@ -33,7 +33,8 @@ namespace TransportionWebApi.API.Controllers
                 search);
 
             return Ok(
-                ApiResponse<List<CustomerDto>>.Ok(customers));
+                ApiResponse<List<CustomerDto>>.Ok(customers,
+        ApiMessageKeys.Success));
         }
 
         [HasPermission(PermissionCodes.CustomerView)]
@@ -43,10 +44,10 @@ namespace TransportionWebApi.API.Controllers
             var customer = await _customerService.GetByIdAsync(id);
 
             if (customer == null)
-                throw new NotFoundException("Customer not found.");
+                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.Customer);
 
             return Ok(
-                ApiResponse<CustomerDto>.Ok(customer));
+                ApiResponse<CustomerDto>.Ok(customer, ApiMessageKeys.Success));
         }
 
         [HasPermission(PermissionCodes.CustomerCreate)]
@@ -57,8 +58,7 @@ namespace TransportionWebApi.API.Controllers
             var customer = await _customerService.AddAsync(request);
 
             var response = ApiResponse<CustomerDto>.Ok(
-                customer,
-                "Customer created successfully.");
+                customer, ApiMessageKeys.RecordCreated);
 
             return CreatedAtAction(
                 nameof(GetById),
@@ -77,12 +77,11 @@ namespace TransportionWebApi.API.Controllers
                 request);
 
             if (customer == null)
-                throw new NotFoundException("Customer not found.");
+                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.Customer);
 
             return Ok(
                 ApiResponse<CustomerDto>.Ok(
-                    customer,
-                    "Customer updated successfully."));
+                    customer, ApiMessageKeys.RecordUpdated));
         }
 
         [HasPermission(PermissionCodes.CustomerDelete)]
@@ -92,12 +91,11 @@ namespace TransportionWebApi.API.Controllers
             var result = await _customerService.DeleteAsync(id);
 
             if (!result)
-                throw new NotFoundException("Customer not found.");
+                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.Customer);
 
             return Ok(
                 ApiResponse<bool>.Ok(
-                    true,
-                    "Customer deleted successfully."));
+                    true, ApiMessageKeys.RecordDeleted));
         }
         [HasPermission(PermissionCodes.CustomerView)]
         [HttpGet("paged")]
@@ -110,7 +108,7 @@ namespace TransportionWebApi.API.Controllers
                 cancellationToken);
 
             return Ok(
-                ApiResponse<PagedResult<CustomerDto>>.Ok(result));
+                ApiResponse<PagedResult<CustomerDto>>.Ok(result, ApiMessageKeys.Success));
         }
     }
 }

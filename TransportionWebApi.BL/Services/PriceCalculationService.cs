@@ -13,8 +13,10 @@ using TransportionWebApi.Entities.Entities;
 using TransportionWebApi.Entities.Enums;
 namespace TransportionWebApi.BL.Services;
 
-using TransportionWebApi.BL.Helpers;
 using System.Data;
+using TransportionWebApi.BL.Helpers;
+using TransportionWebApi.Core.Constants;
+
 public class PriceCalculationService : IPriceCalculationService
 {
 private readonly IGenericRepository<PriceCalculation> repo;
@@ -71,11 +73,11 @@ private static decimal AddressAmount(TransportAddress a, AddressPricingParameter
         try
         {
             var t = await transports.GetByIdAsync(request.TransportId)
-                ?? throw new NotFoundException("Transport not found.");
+                ?? throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.Transport);
             if (t.Status is TransportStatus.Completed or TransportStatus.Cancelled)throw new ConflictException("Transport is closed.");
  var a=await assignments.GetAsync(x=>x.TransportId==t.Id && x.IsCurrent)??throw new ConflictException("Current assignment required.");
- var company=await companies.GetByIdAsync(a.CompanyAddressId)??throw new NotFoundException("Company address not found.");
- var pickup=await addresses.GetAsync(x=>x.TransportId==t.Id && x.AddressRole==AddressRole.Pickup)??throw new ConflictException("Pickup address required.");
+ var company=await companies.GetByIdAsync(a.CompanyAddressId)??throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.Company);
+            var pickup=await addresses.GetAsync(x=>x.TransportId==t.Id && x.AddressRole==AddressRole.Pickup)??throw new ConflictException("Pickup address required.");
  var delivery=await addresses.GetAsync(x=>x.TransportId==t.Id && x.AddressRole==AddressRole.Delivery)??throw new ConflictException("Delivery address required.");
  var date=t.TargetPickupDate??throw new ValidationException("Target pickup date required.");
  var ps=await tariffs.GetAllAsync(x=>x.IsActive && x.TransportType==t.TransportType && x.TransportScope==t.TransportScope && x.ValidFrom<=date && (!x.ValidUntil.HasValue||date<x.ValidUntil.Value));
@@ -131,7 +133,7 @@ private static decimal AddressAmount(TransportAddress a, AddressPricingParameter
             throw new ValidationException("TransportId is required.");
 
         if (await transports.GetByIdAsync(request.TransportId) == null)
-            throw new NotFoundException("Transport not found.");
+            throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.Transport);
 
         if (!string.IsNullOrWhiteSpace(request.Search))
             throw new ValidationException("Search is not supported.");

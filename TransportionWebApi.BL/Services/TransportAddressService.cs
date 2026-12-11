@@ -1,5 +1,6 @@
 using System.Linq.Expressions;
 using TransportionWebApi.BL.Interfaces;
+using TransportionWebApi.Core.Constants;
 using TransportionWebApi.Core.Exceptions;
 using TransportionWebApi.Core.Interfaces;
 using TransportionWebApi.Core.Interfaces.Repositories;
@@ -14,7 +15,7 @@ public class TransportAddressService(IGenericRepository<TransportAddress> transp
 {
     private async Task<Transport> Parent(Guid id, bool edit = false)
     {
-        var t = await transportRepo.GetByIdAsync(id) ?? throw new NotFoundException("Transport not found.");
+        var t = await transportRepo.GetByIdAsync(id) ?? throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.Transport);
         if (edit && t.Status is TransportStatus.Completed or TransportStatus.Cancelled)
             throw new ConflictException("Transport is closed.");
         return t;
@@ -22,9 +23,9 @@ public class TransportAddressService(IGenericRepository<TransportAddress> transp
     private async Task Validate(TransportAddress x)
     {
         if (!Enum.IsDefined(x.AddressRole) || !Enum.IsDefined(x.AddressType)) throw new ValidationException("Invalid address type or role.");
-        var country = await countryRepo.GetByIdAsync(x.CountryId) ?? throw new NotFoundException("Country not found.");
-        var city = await cityRepo.GetByIdAsync(x.CityId) ?? throw new NotFoundException("City not found.");
-        var postal = await postalCodeRepo.GetByIdAsync(x.PostalCodeId) ?? throw new NotFoundException("Postal code not found.");
+        var country = await countryRepo.GetByIdAsync(x.CountryId) ?? throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.Country);
+        var city = await cityRepo.GetByIdAsync(x.CityId) ?? throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.City);
+        var postal = await postalCodeRepo.GetByIdAsync(x.PostalCodeId) ?? throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.PostalCode);
         if (city.CountryId != country.Id || postal.CityId != city.Id) throw new ValidationException("Inconsistent location.");
         if (string.IsNullOrWhiteSpace(x.Street) || x.Street.Length > 250 || string.IsNullOrWhiteSpace(x.HouseNumber) || x.HouseNumber.Length > 30 || x.AddressDetail?.Length > 500) throw new ValidationException("Invalid address text.");
         if (x.Latitude.HasValue != x.Longitude.HasValue || x.Latitude is < -90 or > 90 || x.Longitude is < -180 or > 180) throw new ValidationException("Invalid coordinates.");

@@ -4,6 +4,7 @@ using System.Linq;
 using System.Linq.Expressions;
 using System.Threading.Tasks;
 using TransportionWebApi.BL.Interfaces;
+using TransportionWebApi.Core.Constants;
 using TransportionWebApi.Core.Exceptions;
 using TransportionWebApi.Core.Interfaces;
 using TransportionWebApi.Core.Interfaces.Repositories;
@@ -40,7 +41,7 @@ public class TransportItemService : ITransportItemService
     private async Task<Transport> GetTransport(Guid id, bool edit = true)
     {
         if (id == Guid.Empty) throw new ValidationException("Transport is required.");
-        var t = await _transport.GetByIdAsync(id) ?? throw new NotFoundException("Transport not found.");
+        var t = await _transport.GetByIdAsync(id) ?? throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.Transport);
         if (edit && (t.Status == TransportStatus.Completed || t.Status == TransportStatus.Cancelled))
             throw new ConflictException("Transport is closed.");
         return t;
@@ -76,7 +77,7 @@ public class TransportItemService : ITransportItemService
     };
     private async Task Apply(TransportItem x, int quantity, decimal? width, decimal? height, decimal? depth, decimal? volume, decimal? weight, bool assembly, bool disassembly)
     {
-        var item = await _item.GetByIdAsync(x.ItemId) ?? throw new NotFoundException("Item not found.");
+        var item = await _item.GetByIdAsync(x.ItemId) ?? throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.TransportItem);
         if (quantity <= 0) throw new ValidationException("Quantity must be positive.");
         if (item.DefaultVolume <= 0 || item.DefaultWeight <= 0) throw new ValidationException("Catalog volume and weight must be positive.");
         if (assembly && !item.CanBeAssembled || disassembly && !item.CanBeDisassembled) throw new ValidationException("Assembly or disassembly is not supported.");

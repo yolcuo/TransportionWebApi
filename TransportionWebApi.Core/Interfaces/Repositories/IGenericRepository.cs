@@ -40,5 +40,18 @@ namespace TransportionWebApi.Core.Interfaces.Repositories
     Func<IQueryable<TEntity>, IOrderedQueryable<TEntity>> orderBy,
     Expression<Func<TEntity, bool>>? predicate = null,
     CancellationToken cancellationToken = default);
+
+        Task<Dictionary<TKey, int>> GetGroupedCountsAsync<TKey>(
+    Expression<Func<TEntity, TKey>> keySelector,
+    Expression<Func<TEntity, bool>>? predicate = null,
+    CancellationToken cancellationToken = default)
+    where TKey : notnull;
+
+        Task<List<TResult>> GetTopAsync<TResult>(
+    int limit,
+    Func<IQueryable<TEntity>, IOrderedQueryable<TEntity>> orderBy,
+    Expression<Func<TEntity, TResult>> selector,
+    Expression<Func<TEntity, bool>>? predicate = null,
+    CancellationToken cancellationToken = default);
     }
 }

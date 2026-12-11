@@ -27,8 +27,8 @@ namespace TransportionWebApi.API.Controllers
         {
             var result = await _service.GetByIdAsync(id);
             if (result == null)
-                throw new NotFoundException("Company not found.");
-            return Ok(ApiResponse<CompanyDto>.Ok(result));
+                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.Company);
+            return Ok(ApiResponse<CompanyDto>.Ok(result, ApiMessageKeys.Success));
         }
 
         [HasPermission(PermissionCodes.CompanyView)]
@@ -36,7 +36,7 @@ namespace TransportionWebApi.API.Controllers
         public async Task<IActionResult> GetAll([FromQuery] string? search = null)
         {
             var result = await _service.GetAllAsync(search);
-            return Ok(ApiResponse<List<CompanyDto>>.Ok(result));
+            return Ok(ApiResponse<List<CompanyDto>>.Ok(result, ApiMessageKeys.Success));
         }
 
         [HasPermission(PermissionCodes.CompanyCreate)]
@@ -45,7 +45,8 @@ namespace TransportionWebApi.API.Controllers
         {
             var result = await _service.AddAsync(request);
             return CreatedAtAction(nameof(GetById), new { id = result.Id },
-                ApiResponse<CompanyDto>.Ok(result, "Company created successfully."));
+                ApiResponse<CompanyDto>.Ok(result,
+    ApiMessageKeys.RecordCreated));
         }
 
         [HasPermission(PermissionCodes.CompanyUpdate)]
@@ -54,8 +55,8 @@ namespace TransportionWebApi.API.Controllers
         {
             var result = await _service.UpdateAsync(id, request);
             if (result == null)
-                throw new NotFoundException("Company not found.");
-            return Ok(ApiResponse<CompanyDto>.Ok(result, "Company updated successfully."));
+                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.Company);
+            return Ok(ApiResponse<CompanyDto>.Ok(result, ApiMessageKeys.RecordUpdated));
         }
 
         [HasPermission(PermissionCodes.CompanyDelete)]
@@ -64,8 +65,8 @@ namespace TransportionWebApi.API.Controllers
         {
             var result = await _service.DeleteAsync(id);
             if (!result)
-                throw new NotFoundException("Company not found.");
-            return Ok(ApiResponse<bool>.Ok(true, "Company deleted successfully."));
+                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.Company);
+            return Ok(ApiResponse<bool>.Ok(true, ApiMessageKeys.RecordDeleted));
         }
 
         [HasPermission(PermissionCodes.CompanyView)]
@@ -79,7 +80,7 @@ namespace TransportionWebApi.API.Controllers
                 cancellationToken);
 
             return Ok(
-                ApiResponse<PagedResult<CompanyDto>>.Ok(result));
+                ApiResponse<PagedResult<CompanyDto>>.Ok(result, ApiMessageKeys.Success));
         }
     }
 }

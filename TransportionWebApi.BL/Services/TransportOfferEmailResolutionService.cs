@@ -96,8 +96,7 @@ namespace TransportionWebApi.BL.Services
 
                 var offer = await _offerRepository
                     .GetByIdAsync(offerId)
-                    ?? throw new NotFoundException(
-                        "Offer not found.");
+                    ?? throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.TransportOffer);
 
                 // Email
 
@@ -105,8 +104,7 @@ namespace TransportionWebApi.BL.Services
                     .GetAsync(x =>
                         x.Id == emailId &&
                         x.TransportOfferHistoryId == offerId)
-                    ?? throw new NotFoundException(
-                        "Offer email not found.");
+                    ?? throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.TransportOfferEmail);
 
                 // Status validation
 

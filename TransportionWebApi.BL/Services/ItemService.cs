@@ -4,6 +4,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Threading.Tasks;
 using TransportionWebApi.BL.Interfaces;
+using TransportionWebApi.Core.Constants;
 using TransportionWebApi.Core.Exceptions;
 using TransportionWebApi.Core.Interfaces;
 using TransportionWebApi.Core.Interfaces.Repositories;
@@ -143,7 +144,7 @@ public class ItemService : IItemService
         if (x.DefaultAssemblyPrice < 0) throw new ValidationException("DefaultAssemblyPrice cannot be negative.");
         if (x.DefaultDisassemblyPrice < 0) throw new ValidationException("DefaultDisassemblyPrice cannot be negative.");
         if (await _item.AnyAsync(y => y.Id != x.Id && y.Code == x.Code)) throw new ConflictException("Duplicate Code.");
-        if (await _itemCategory.GetByIdAsync(x.CategoryId) == null) throw new NotFoundException("Category not found.");
+        if (await _itemCategory.GetByIdAsync(x.CategoryId) == null) throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.ItemCategory);
         if ((!x.CanBeAssembled && x.DefaultAssemblyPrice != 0) || (!x.CanBeDisassembled && x.DefaultDisassemblyPrice != 0)) throw new ValidationException("Invalid assembly prices.");
     }
     private static void ValidateRequest(object request)

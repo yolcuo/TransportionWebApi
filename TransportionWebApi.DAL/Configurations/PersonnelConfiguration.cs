@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using TransportionWebApi.Core.Constants;
 using TransportionWebApi.Entities.Entities;
 
 namespace TransportionWebApi.DAL.Configurations
@@ -84,6 +85,11 @@ namespace TransportionWebApi.DAL.Configurations
                 .IsUnique()
                 .HasFilter(
                     "[Username] IS NOT NULL AND [IsDeleted] = 0");
+            builder.Property(x => x.PreferredLanguage)
+    .IsRequired()
+    .HasMaxLength(10)
+    .IsUnicode(false)
+    .HasDefaultValue(SupportedLanguages.Default);
         }
     }
 }

@@ -28,7 +28,7 @@ namespace TransportionWebApi.API.Controllers
             var countries = await _countryService.GetAllAsync();
 
             return Ok(
-                ApiResponse<List<CountryDto>>.Ok(countries));
+                ApiResponse<List<CountryDto>>.Ok(countries, ApiMessageKeys.Success));
         }
 
         [HasPermission(PermissionCodes.CountryView)]
@@ -38,10 +38,10 @@ namespace TransportionWebApi.API.Controllers
             var country = await _countryService.GetByIdAsync(id);
 
             if (country == null)
-                throw new NotFoundException("Country not found.");
+                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.Country);
 
             return Ok(
-                ApiResponse<CountryDto>.Ok(country));
+                ApiResponse<CountryDto>.Ok(country, ApiMessageKeys.Success));
         }
 
         [HasPermission(PermissionCodes.CountryCreate)]
@@ -52,8 +52,7 @@ namespace TransportionWebApi.API.Controllers
             var country = await _countryService.AddAsync(request);
 
             var response = ApiResponse<CountryDto>.Ok(
-                country,
-                "Country created successfully.");
+                country, ApiMessageKeys.RecordCreated);
 
             return CreatedAtAction(
                 nameof(GetById),
@@ -72,12 +71,11 @@ namespace TransportionWebApi.API.Controllers
                 request);
 
             if (country == null)
-                throw new NotFoundException("Country not found.");
+                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.Country);
 
             return Ok(
                 ApiResponse<CountryDto>.Ok(
-                    country,
-                    "Country updated successfully."));
+                    country, ApiMessageKeys.RecordUpdated));
         }
 
         [HasPermission(PermissionCodes.CountryDelete)]
@@ -87,12 +85,11 @@ namespace TransportionWebApi.API.Controllers
             var result = await _countryService.DeleteAsync(id);
 
             if (!result)
-                throw new NotFoundException("Country not found.");
+                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.Country);
 
             return Ok(
                 ApiResponse<bool>.Ok(
-                    true,
-                    "Country deleted successfully."));
+                    true, ApiMessageKeys.RecordDeleted));
         }
 
         [HasPermission(PermissionCodes.CountryView)]
@@ -106,7 +103,7 @@ namespace TransportionWebApi.API.Controllers
                 cancellationToken);
 
             return Ok(
-                ApiResponse<PagedResult<CountryDto>>.Ok(result));
+                ApiResponse<PagedResult<CountryDto>>.Ok(result, ApiMessageKeys.Success));
         }
     }
 }

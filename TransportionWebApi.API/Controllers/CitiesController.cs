@@ -29,7 +29,8 @@ namespace TransportionWebApi.API.Controllers
             var cities = await _cityService.GetAllAsync(countryId);
 
             return Ok(
-                ApiResponse<List<CityDto>>.Ok(cities));
+                ApiResponse<List<CityDto>>.Ok(cities,
+        ApiMessageKeys.Success));
         }
 
         [HasPermission(PermissionCodes.CityView)]
@@ -39,10 +40,10 @@ namespace TransportionWebApi.API.Controllers
             var city = await _cityService.GetByIdAsync(id);
 
             if (city == null)
-                throw new NotFoundException("City not found.");
+                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.City);
 
             return Ok(
-                ApiResponse<CityDto>.Ok(city));
+                ApiResponse<CityDto>.Ok(city, ApiMessageKeys.Success));
         }
 
         [HasPermission(PermissionCodes.CityCreate)]
@@ -54,7 +55,7 @@ namespace TransportionWebApi.API.Controllers
 
             var response = ApiResponse<CityDto>.Ok(
                 city,
-                "City created successfully.");
+    ApiMessageKeys.RecordCreated);
 
             return CreatedAtAction(
                 nameof(GetById),
@@ -73,12 +74,11 @@ namespace TransportionWebApi.API.Controllers
                 request);
 
             if (city == null)
-                throw new NotFoundException("City not found.");
+                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.City);
 
             return Ok(
                 ApiResponse<CityDto>.Ok(
-                    city,
-                    "City updated successfully."));
+                    city, ApiMessageKeys.RecordUpdated));
         }
 
         [HasPermission(PermissionCodes.CityDelete)]
@@ -88,12 +88,11 @@ namespace TransportionWebApi.API.Controllers
             var result = await _cityService.DeleteAsync(id);
 
             if (!result)
-                throw new NotFoundException("City not found.");
+                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.City);
 
             return Ok(
                 ApiResponse<bool>.Ok(
-                    true,
-                    "City deleted successfully."));
+                    true, ApiMessageKeys.RecordDeleted));
         }
 
         [HasPermission(PermissionCodes.CityView)]
@@ -107,7 +106,7 @@ namespace TransportionWebApi.API.Controllers
                 cancellationToken);
 
             return Ok(
-                ApiResponse<PagedResult<CityDto>>.Ok(result));
+                ApiResponse<PagedResult<CityDto>>.Ok(result, ApiMessageKeys.Success));
         }
     }
 }

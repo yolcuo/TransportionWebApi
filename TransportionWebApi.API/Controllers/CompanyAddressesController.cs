@@ -27,8 +27,8 @@ namespace TransportionWebApi.API.Controllers
         {
             var result = await _service.GetByIdAsync(id);
             if (result == null)
-                throw new NotFoundException("Company Address not found.");
-            return Ok(ApiResponse<CompanyAddressDto>.Ok(result));
+                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.CompanyAddress);
+            return Ok(ApiResponse<CompanyAddressDto>.Ok(result, ApiMessageKeys.Success));
         }
 
         [HasPermission(PermissionCodes.CompanyAddressView)]
@@ -36,7 +36,7 @@ namespace TransportionWebApi.API.Controllers
         public async Task<IActionResult> GetAll([FromQuery] Guid? companyId = null)
         {
             var result = await _service.GetAllAsync(companyId);
-            return Ok(ApiResponse<List<CompanyAddressDto>>.Ok(result));
+            return Ok(ApiResponse<List<CompanyAddressDto>>.Ok(result, ApiMessageKeys.Success));
         }
 
         [HasPermission(PermissionCodes.CompanyAddressCreate)]
@@ -45,7 +45,7 @@ namespace TransportionWebApi.API.Controllers
         {
             var result = await _service.AddAsync(request);
             return CreatedAtAction(nameof(GetById), new { id = result.Id },
-                ApiResponse<CompanyAddressDto>.Ok(result, "Company Address created successfully."));
+                ApiResponse<CompanyAddressDto>.Ok(result, ApiMessageKeys.RecordCreated));
         }
 
         [HasPermission(PermissionCodes.CompanyAddressUpdate)]
@@ -54,8 +54,8 @@ namespace TransportionWebApi.API.Controllers
         {
             var result = await _service.UpdateAsync(id, request);
             if (result == null)
-                throw new NotFoundException("Company Address not found.");
-            return Ok(ApiResponse<CompanyAddressDto>.Ok(result, "Company Address updated successfully."));
+                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.CompanyAddress);
+            return Ok(ApiResponse<CompanyAddressDto>.Ok(result, ApiMessageKeys.RecordUpdated));
         }
 
         [HasPermission(PermissionCodes.CompanyAddressDelete)]
@@ -64,8 +64,8 @@ namespace TransportionWebApi.API.Controllers
         {
             var result = await _service.DeleteAsync(id);
             if (!result)
-                throw new NotFoundException("Company Address not found.");
-            return Ok(ApiResponse<bool>.Ok(true, "Company Address deleted successfully."));
+                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.CompanyAddress);
+            return Ok(ApiResponse<bool>.Ok(true, ApiMessageKeys.RecordDeleted));
         }
         [HasPermission(PermissionCodes.CompanyAddressView)]
         [HttpGet("paged")]
@@ -77,7 +77,7 @@ namespace TransportionWebApi.API.Controllers
                 request, cancellationToken);
 
             return Ok(
-                ApiResponse<PagedResult<CompanyAddressDto>>.Ok(result));
+                ApiResponse<PagedResult<CompanyAddressDto>>.Ok(result, ApiMessageKeys.Success));
         }
     }
 }

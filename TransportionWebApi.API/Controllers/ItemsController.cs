@@ -27,8 +27,9 @@ namespace TransportionWebApi.API.Controllers
         {
             var result = await _service.GetByIdAsync(id);
             if (result == null)
-                throw new NotFoundException("Item not found.");
-            return Ok(ApiResponse<ItemDto>.Ok(result));
+                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.Item);
+            return Ok(ApiResponse<ItemDto>.Ok(result,
+        ApiMessageKeys.Success));
         }
 
         [HasPermission(PermissionCodes.ItemView)]
@@ -36,7 +37,7 @@ namespace TransportionWebApi.API.Controllers
         public async Task<IActionResult> GetAll([FromQuery] Guid? categoryId = null, [FromQuery] string? search = null)
         {
             var result = await _service.GetAllAsync(categoryId, search);
-            return Ok(ApiResponse<List<ItemDto>>.Ok(result));
+            return Ok(ApiResponse<List<ItemDto>>.Ok(result, ApiMessageKeys.Success));
         }
 
         [HasPermission(PermissionCodes.ItemCreate)]
@@ -45,7 +46,7 @@ namespace TransportionWebApi.API.Controllers
         {
             var result = await _service.AddAsync(request);
             return CreatedAtAction(nameof(GetById), new { id = result.Id },
-                ApiResponse<ItemDto>.Ok(result, "Item created successfully."));
+                ApiResponse<ItemDto>.Ok(result, ApiMessageKeys.RecordCreated));
         }
 
         [HasPermission(PermissionCodes.ItemUpdate)]
@@ -54,8 +55,8 @@ namespace TransportionWebApi.API.Controllers
         {
             var result = await _service.UpdateAsync(id, request);
             if (result == null)
-                throw new NotFoundException("Item not found.");
-            return Ok(ApiResponse<ItemDto>.Ok(result, "Item updated successfully."));
+                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.Item);
+            return Ok(ApiResponse<ItemDto>.Ok(result, ApiMessageKeys.RecordUpdated));
         }
 
         [HasPermission(PermissionCodes.ItemDelete)]
@@ -64,8 +65,8 @@ namespace TransportionWebApi.API.Controllers
         {
             var result = await _service.DeleteAsync(id);
             if (!result)
-                throw new NotFoundException("Item not found.");
-            return Ok(ApiResponse<bool>.Ok(true, "Item deleted successfully."));
+                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.Item);
+            return Ok(ApiResponse<bool>.Ok(true, ApiMessageKeys.RecordDeleted));
         }
         [HasPermission(PermissionCodes.ItemView)]
         [HttpGet("paged")]
@@ -77,7 +78,7 @@ namespace TransportionWebApi.API.Controllers
                 request, cancellationToken);
 
             return Ok(
-                ApiResponse<PagedResult<ItemDto>>.Ok(result));
+                ApiResponse<PagedResult<ItemDto>>.Ok(result, ApiMessageKeys.Success));
         }
     }
 }

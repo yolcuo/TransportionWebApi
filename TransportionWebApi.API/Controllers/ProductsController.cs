@@ -27,8 +27,9 @@ namespace TransportionWebApi.API.Controllers
         {
             var result = await _service.GetByIdAsync(id);
             if (result == null)
-                throw new NotFoundException("Product not found.");
-            return Ok(ApiResponse<ProductDto>.Ok(result));
+                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.Product);
+            return Ok(ApiResponse<ProductDto>.Ok(result,
+        ApiMessageKeys.Success));
         }
 
         [HasPermission(PermissionCodes.ProductView)]
@@ -36,7 +37,7 @@ namespace TransportionWebApi.API.Controllers
         public async Task<IActionResult> GetAll([FromQuery] string? search = null)
         {
             var result = await _service.GetAllAsync(search);
-            return Ok(ApiResponse<List<ProductDto>>.Ok(result));
+            return Ok(ApiResponse<List<ProductDto>>.Ok(result, ApiMessageKeys.Success));
         }
 
         [HasPermission(PermissionCodes.ProductCreate)]
@@ -45,7 +46,7 @@ namespace TransportionWebApi.API.Controllers
         {
             var result = await _service.AddAsync(request);
             return CreatedAtAction(nameof(GetById), new { id = result.Id },
-                ApiResponse<ProductDto>.Ok(result, "Product created successfully."));
+                ApiResponse<ProductDto>.Ok(result, ApiMessageKeys.RecordCreated));
         }
 
         [HasPermission(PermissionCodes.ProductUpdate)]
@@ -54,8 +55,8 @@ namespace TransportionWebApi.API.Controllers
         {
             var result = await _service.UpdateAsync(id, request);
             if (result == null)
-                throw new NotFoundException("Product not found.");
-            return Ok(ApiResponse<ProductDto>.Ok(result, "Product updated successfully."));
+                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.Product);
+            return Ok(ApiResponse<ProductDto>.Ok(result, ApiMessageKeys.RecordUpdated));
         }
 
         [HasPermission(PermissionCodes.ProductDelete)]
@@ -64,8 +65,8 @@ namespace TransportionWebApi.API.Controllers
         {
             var result = await _service.DeleteAsync(id);
             if (!result)
-                throw new NotFoundException("Product not found.");
-            return Ok(ApiResponse<bool>.Ok(true, "Product deleted successfully."));
+                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.Product);
+            return Ok(ApiResponse<bool>.Ok(true, ApiMessageKeys.RecordDeleted));
         }
         [HasPermission(PermissionCodes.ProductView)]
         [HttpGet("paged")]
@@ -77,7 +78,7 @@ namespace TransportionWebApi.API.Controllers
                 request, cancellationToken);
 
             return Ok(
-                ApiResponse<PagedResult<ProductDto>>.Ok(result));
+                ApiResponse<PagedResult<ProductDto>>.Ok(result, ApiMessageKeys.Success));
         }
     }
 }

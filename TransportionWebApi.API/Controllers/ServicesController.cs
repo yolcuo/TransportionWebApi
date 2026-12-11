@@ -27,8 +27,9 @@ namespace TransportionWebApi.API.Controllers
         {
             var result = await _service.GetByIdAsync(id);
             if (result == null)
-                throw new NotFoundException("Service not found.");
-            return Ok(ApiResponse<ServiceDto>.Ok(result));
+                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.Service);
+            return Ok(ApiResponse<ServiceDto>.Ok(result,
+        ApiMessageKeys.Success));
         }
 
         [HasPermission(PermissionCodes.ServiceView)]
@@ -36,7 +37,7 @@ namespace TransportionWebApi.API.Controllers
         public async Task<IActionResult> GetAll([FromQuery] string? search = null)
         {
             var result = await _service.GetAllAsync(search);
-            return Ok(ApiResponse<List<ServiceDto>>.Ok(result));
+            return Ok(ApiResponse<List<ServiceDto>>.Ok(result, ApiMessageKeys.Success));
         }
 
         [HasPermission(PermissionCodes.ServiceCreate)]
@@ -45,7 +46,7 @@ namespace TransportionWebApi.API.Controllers
         {
             var result = await _service.AddAsync(request);
             return CreatedAtAction(nameof(GetById), new { id = result.Id },
-                ApiResponse<ServiceDto>.Ok(result, "Service created successfully."));
+                ApiResponse<ServiceDto>.Ok(result, ApiMessageKeys.RecordCreated));
         }
 
         [HasPermission(PermissionCodes.ServiceUpdate)]
@@ -54,8 +55,8 @@ namespace TransportionWebApi.API.Controllers
         {
             var result = await _service.UpdateAsync(id, request);
             if (result == null)
-                throw new NotFoundException("Service not found.");
-            return Ok(ApiResponse<ServiceDto>.Ok(result, "Service updated successfully."));
+                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.Service);
+            return Ok(ApiResponse<ServiceDto>.Ok(result, ApiMessageKeys.RecordUpdated));
         }
 
         [HasPermission(PermissionCodes.ServiceDelete)]
@@ -64,8 +65,8 @@ namespace TransportionWebApi.API.Controllers
         {
             var result = await _service.DeleteAsync(id);
             if (!result)
-                throw new NotFoundException("Service not found.");
-            return Ok(ApiResponse<bool>.Ok(true, "Service deleted successfully."));
+                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.Service);
+            return Ok(ApiResponse<bool>.Ok(true, ApiMessageKeys.RecordDeleted));
         }
         [HasPermission(PermissionCodes.ServiceView)]
         [HttpGet("paged")]
@@ -77,7 +78,7 @@ namespace TransportionWebApi.API.Controllers
                 request, cancellationToken);
 
             return Ok(
-                ApiResponse<PagedResult<ServiceDto>>.Ok(result));
+                ApiResponse<PagedResult<ServiceDto>>.Ok(result, ApiMessageKeys.Success));
         }
     }
 }

@@ -43,11 +43,11 @@ namespace TransportionWebApi.API.Controllers
             var result = await _service.GetByIdAsync(id);
 
             if (result == null)
-                throw new NotFoundException(
-                    "Transport Offer History not found.");
+                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.TransportOffer);
 
             return Ok(
-                ApiResponse<TransportOfferHistoryDto>.Ok(result));
+                ApiResponse<TransportOfferHistoryDto>.Ok(result,
+        ApiMessageKeys.Success));
         }
 
         [HasPermission(PermissionCodes.TransportOfferView)]
@@ -58,7 +58,7 @@ namespace TransportionWebApi.API.Controllers
             var result = await _service.GetAllAsync(transportId);
 
             return Ok(
-                ApiResponse<List<TransportOfferHistoryDto>>.Ok(result));
+                ApiResponse<List<TransportOfferHistoryDto>>.Ok(result, ApiMessageKeys.Success));
         }
 
         [HasPermission(PermissionCodes.TransportOfferCreate)]
@@ -72,8 +72,7 @@ namespace TransportionWebApi.API.Controllers
                 nameof(GetById),
                 new { id = result.Id },
                 ApiResponse<TransportOfferHistoryDto>.Ok(
-                    result,
-                    "Transport Offer History created successfully."));
+                    result,ApiMessageKeys.RecordCreated));
         }
 
         [DynamicPermission]
@@ -85,13 +84,11 @@ namespace TransportionWebApi.API.Controllers
             var result = await _service.UpdateStatusAsync(id, request);
 
             if (result == null)
-                throw new NotFoundException(
-                    "Transport Offer History not found.");
+                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.TransportOffer);
 
             return Ok(
                 ApiResponse<TransportOfferHistoryDto>.Ok(
-                    result,
-                    "Transport Offer History updated successfully."));
+                    result, ApiMessageKeys.RecordUpdated));
         }
         [HasPermission(PermissionCodes.TransportOfferView)]
         [HttpGet("paged")]
@@ -103,7 +100,7 @@ namespace TransportionWebApi.API.Controllers
                 request, cancellationToken);
 
             return Ok(
-                ApiResponse<PagedResult<TransportOfferHistoryDto>>.Ok(result));
+                ApiResponse<PagedResult<TransportOfferHistoryDto>>.Ok(result, ApiMessageKeys.Success));
         }
 
         [HasPermission(PermissionCodes.TransportOfferView)]
@@ -115,12 +112,11 @@ namespace TransportionWebApi.API.Controllers
 
             if (result == null)
             {
-                throw new NotFoundException(
-                    "Offer document not found.");
+                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.TransportOffer);
             }
 
             return Ok(
-                ApiResponse<TransportOfferDocumentDto>.Ok(result));
+                ApiResponse<TransportOfferDocumentDto>.Ok(result, ApiMessageKeys.Success));
         }
         [HasPermission(PermissionCodes.TransportOfferView)]
         [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
@@ -131,8 +127,7 @@ namespace TransportionWebApi.API.Controllers
 
             if (result == null)
             {
-                throw new NotFoundException(
-                    "Offer PDF not found.");
+                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.TransportOffer);
             }
 
             return File(
@@ -192,7 +187,7 @@ namespace TransportionWebApi.API.Controllers
                 cancellationToken);
 
             return Ok(
-                ApiResponse<List<TransportOfferEmailDto>>.Ok(result));
+                ApiResponse<List<TransportOfferEmailDto>>.Ok(result, ApiMessageKeys.Success));
         }
         [HasPermission(PermissionCodes.TransportOfferSend)]
         [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]

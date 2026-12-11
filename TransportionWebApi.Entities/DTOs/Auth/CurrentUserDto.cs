@@ -1,4 +1,5 @@
-﻿using TransportionWebApi.Entities.DTOs.Role;
+﻿using TransportionWebApi.Core.Constants;
+using TransportionWebApi.Entities.DTOs.Role;
 
 namespace TransportionWebApi.Entities.DTOs.Auth
 {
@@ -24,5 +25,7 @@ namespace TransportionWebApi.Entities.DTOs.Auth
 
         public string FullName =>
             $"{FirstName} {LastName}".Trim();
+        public string PreferredLanguage { get; set; }
+    = SupportedLanguages.Default;
     }
 }

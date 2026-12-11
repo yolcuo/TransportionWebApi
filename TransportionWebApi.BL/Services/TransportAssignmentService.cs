@@ -1,5 +1,6 @@
 using System.Linq.Expressions;
 using TransportionWebApi.BL.Interfaces;
+using TransportionWebApi.Core.Constants;
 using TransportionWebApi.Core.Exceptions;
 using TransportionWebApi.Core.Interfaces;
 using TransportionWebApi.Core.Interfaces.Repositories;
@@ -14,7 +15,7 @@ public class TransportAssignmentService(IGenericRepository<TransportAssignment> 
 {
     private async Task Parent(Guid id, bool edit = false)
     {
-        var t = await transportRepo.GetByIdAsync(id) ?? throw new NotFoundException("Transport not found.");
+        var t = await transportRepo.GetByIdAsync(id) ?? throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.Transport);
         if (edit && t.Status is TransportStatus.Completed or TransportStatus.Cancelled) throw new ConflictException("Transport is closed.");
     }
     public async Task<TransportAssignmentDto?> GetByIdAsync(Guid id)
@@ -38,8 +39,8 @@ public class TransportAssignmentService(IGenericRepository<TransportAssignment> 
     public async Task<TransportAssignmentDto> AddAsync(CreateTransportAssignmentDto request)
     {
         await Parent(request.TransportId, true);
-        var company = await companyRepo.GetByIdAsync(request.CompanyId) ?? throw new NotFoundException("Company not found.");
-        var address = await companyAddressRepo.GetByIdAsync(request.CompanyAddressId) ?? throw new NotFoundException("Company address not found.");
+        var company = await companyRepo.GetByIdAsync(request.CompanyId) ?? throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.Company);
+        var address = await companyAddressRepo.GetByIdAsync(request.CompanyAddressId) ?? throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.CompanyAddress);
         if (address.CompanyId != company.Id) throw new ValidationException("Address does not belong to company.");
         if (request.Description?.Length > 2000 || request.ChangeReason?.Length > 1000) throw new ValidationException("Text is too long.");
         await unitOfWork.BeginTransactionAsync();

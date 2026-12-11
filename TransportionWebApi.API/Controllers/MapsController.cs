@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using TransportionWebApi.BL.Interfaces;
+using TransportionWebApi.Core.Constants;
 using TransportionWebApi.Core.Responses;
 
 namespace TransportionWebApi.API.Controllers
@@ -31,7 +32,8 @@ namespace TransportionWebApi.API.Controllers
                     destinationLatitude,
                     destinationLongitude);
 
-            return Ok(ApiResponse<decimal>.Ok(distanceKm));
+            return Ok(ApiResponse<decimal>.Ok(distanceKm,
+        ApiMessageKeys.Success));
         }
     }
 }

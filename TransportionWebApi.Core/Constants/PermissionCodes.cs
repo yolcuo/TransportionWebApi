@@ -143,5 +143,7 @@
         public const string TransportOfferSend = "TRANSPORT_OFFER_SEND";
         public const string TransportOfferApprove = "TRANSPORT_OFFER_APPROVE";
         public const string TransportOfferReject = "TRANSPORT_OFFER_REJECT";
+        // Dashboard
+        public const string DashboardView = "DASHBOARD_VIEW";
     }
 }

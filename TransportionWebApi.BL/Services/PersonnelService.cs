@@ -757,7 +757,8 @@ namespace TransportionWebApi.BL.Services
                 CreatedDate = entity.CreatedDate,
                 UpdatedDate = entity.UpdatedDate,
                 CreatedBy = entity.CreatedBy,
-                UpdatedBy = entity.UpdatedBy
+                UpdatedBy = entity.UpdatedBy,
+                PreferredLanguage = entity.PreferredLanguage
             };
         }
 

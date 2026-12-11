@@ -1,7 +1,8 @@
-﻿using System.IdentityModel.Tokens.Jwt;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
+﻿using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.Extensions.Localization;
 using Microsoft.IdentityModel.Tokens;
+using System.IdentityModel.Tokens.Jwt;
 using TransportionWebApi.BL.Interfaces;
 using TransportionWebApi.BL.Options;
 using TransportionWebApi.Core.Constants;
@@ -155,9 +156,11 @@ namespace TransportionWebApi.API.Extensions
                         context.Response.Headers[
                             "Cache-Control"] = "no-store";
 
+                        var localizer = context.HttpContext.RequestServices
+    .GetRequiredService<IStringLocalizer<ApiMessages>>();
+
                         var response = ApiResponse<object>.Fail(
-                            "Authentication is required or " +
-                            "the session is invalid.");
+                            localizer[ApiMessageKeys.Unauthorized].Value);
 
                         await context.Response.WriteAsJsonAsync(
                             response,
@@ -173,9 +176,11 @@ namespace TransportionWebApi.API.Extensions
                         context.Response.StatusCode =
                             StatusCodes.Status403Forbidden;
 
+                        var localizer = context.HttpContext.RequestServices
+    .GetRequiredService<IStringLocalizer<ApiMessages>>();
+
                         var response = ApiResponse<object>.Fail(
-                            "You do not have permission " +
-                            "to perform this operation.");
+                            localizer[ApiMessageKeys.Forbidden].Value);
 
                         await context.Response.WriteAsJsonAsync(
                             response,

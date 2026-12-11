@@ -4,6 +4,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Threading.Tasks;
 using TransportionWebApi.BL.Interfaces;
+using TransportionWebApi.Core.Constants;
 using TransportionWebApi.Core.Exceptions;
 using TransportionWebApi.Core.Interfaces;
 using TransportionWebApi.Core.Interfaces.Repositories;
@@ -158,10 +159,10 @@ public class CompanyAddressService : ICompanyAddressService
         if (x.CountryId == Guid.Empty) throw new ValidationException("CountryId is required.");
         if (x.CityId == Guid.Empty) throw new ValidationException("CityId is required.");
         if (x.PostalCodeId == Guid.Empty) throw new ValidationException("PostalCodeId is required.");
-        if (await _company.GetByIdAsync(x.CompanyId) == null) throw new NotFoundException("Company not found.");
-        var country = await _country.GetByIdAsync(x.CountryId) ?? throw new NotFoundException("Country not found.");
-        var city = await _city.GetByIdAsync(x.CityId) ?? throw new NotFoundException("City not found.");
-        var postal = await _postalCode.GetByIdAsync(x.PostalCodeId) ?? throw new NotFoundException("Postal code not found.");
+        if (await _company.GetByIdAsync(x.CompanyId) == null) throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.Company);
+        var country = await _country.GetByIdAsync(x.CountryId) ?? throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.Country);
+        var city = await _city.GetByIdAsync(x.CityId) ?? throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.City);
+        var postal = await _postalCode.GetByIdAsync(x.PostalCodeId) ?? throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.PostalCode);
         if (city.CountryId != country.Id || postal.CityId != city.Id) throw new ValidationException("Inconsistent address location.");
         if (x.Latitude.HasValue != x.Longitude.HasValue || x.Latitude < -90 || x.Latitude > 90 || x.Longitude < -180 || x.Longitude > 180) throw new ValidationException("Invalid coordinates.");
     }

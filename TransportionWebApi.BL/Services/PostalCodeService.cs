@@ -1,5 +1,6 @@
 ﻿using System.Text.RegularExpressions;
 using TransportionWebApi.BL.Interfaces;
+using TransportionWebApi.Core.Constants;
 using TransportionWebApi.Core.Exceptions;
 using TransportionWebApi.Core.Interfaces;
 using TransportionWebApi.Core.Interfaces.Repositories;
@@ -240,8 +241,7 @@ namespace TransportionWebApi.BL.Services
 
             if (city == null)
             {
-                throw new NotFoundException(
-                    "City not found.");
+                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.City);
             }
 
             var country = await _countryRepository
@@ -249,8 +249,7 @@ namespace TransportionWebApi.BL.Services
 
             if (country == null)
             {
-                throw new NotFoundException(
-                    "Country not found.");
+                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.Country);
             }
 
             return (city, country);

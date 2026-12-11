@@ -27,8 +27,8 @@ namespace TransportionWebApi.API.Controllers
         {
             var result = await _service.GetByIdAsync(id);
             if (result == null)
-                throw new NotFoundException("Transport Assignment not found.");
-            return Ok(ApiResponse<TransportAssignmentDto>.Ok(result));
+                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.TransportAssignment);
+            return Ok(ApiResponse<TransportAssignmentDto>.Ok(result, ApiMessageKeys.Success));
         }
 
         [HasPermission(PermissionCodes.TransportAssignmentView)]
@@ -36,7 +36,7 @@ namespace TransportionWebApi.API.Controllers
         public async Task<IActionResult> GetAll([FromQuery] Guid transportId)
         {
             var result = await _service.GetAllAsync(transportId);
-            return Ok(ApiResponse<List<TransportAssignmentDto>>.Ok(result));
+            return Ok(ApiResponse<List<TransportAssignmentDto>>.Ok(result, ApiMessageKeys.Success));
         }
 
         [HasPermission(PermissionCodes.TransportAssignmentView)]
@@ -45,8 +45,8 @@ namespace TransportionWebApi.API.Controllers
         {
             var result = await _service.GetCurrentAsync(transportId);
             if (result == null)
-                throw new NotFoundException("Transport Assignment not found.");
-            return Ok(ApiResponse<TransportAssignmentDto>.Ok(result));
+                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.TransportAssignment);
+            return Ok(ApiResponse<TransportAssignmentDto>.Ok(result, ApiMessageKeys.Success));
         }
 
         [HasPermission(PermissionCodes.TransportAssignmentCreate)]
@@ -55,7 +55,7 @@ namespace TransportionWebApi.API.Controllers
         {
             var result = await _service.AddAsync(request);
             return CreatedAtAction(nameof(GetById), new { id = result.Id },
-                ApiResponse<TransportAssignmentDto>.Ok(result, "Transport Assignment created successfully."));
+                ApiResponse<TransportAssignmentDto>.Ok(result, ApiMessageKeys.RecordCreated));
         }
 
         [HasPermission(PermissionCodes.TransportAssignmentManageStatus)]
@@ -64,8 +64,8 @@ namespace TransportionWebApi.API.Controllers
         {
             var result = await _service.UpdateStatusAsync(id, request);
             if (result == null)
-                throw new NotFoundException("Transport Assignment not found.");
-            return Ok(ApiResponse<TransportAssignmentDto>.Ok(result, "Transport Assignment updated successfully."));
+                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.TransportAssignment);
+            return Ok(ApiResponse<TransportAssignmentDto>.Ok(result, ApiMessageKeys.RecordUpdated));
         }
         [HasPermission(PermissionCodes.TransportAssignmentView)]
         [HttpGet("paged")]
@@ -77,7 +77,7 @@ namespace TransportionWebApi.API.Controllers
                 request, cancellationToken);
 
             return Ok(
-                ApiResponse<PagedResult<TransportAssignmentDto>>.Ok(result));
+                ApiResponse<PagedResult<TransportAssignmentDto>>.Ok(result, ApiMessageKeys.Success));
         }
     }
 }

@@ -27,8 +27,9 @@ namespace TransportionWebApi.API.Controllers
         {
             var result = await _service.GetByIdAsync(id);
             if (result == null)
-                throw new NotFoundException("Transport Cart Item not found.");
-            return Ok(ApiResponse<TransportCartItemDto>.Ok(result));
+                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.TransportCartItem);
+            return Ok(ApiResponse<TransportCartItemDto>.Ok(result,
+        ApiMessageKeys.Success));
         }
 
         [HasPermission(PermissionCodes.TransportCartItemView)]
@@ -36,7 +37,7 @@ namespace TransportionWebApi.API.Controllers
         public async Task<IActionResult> GetAll([FromQuery] Guid transportId)
         {
             var result = await _service.GetAllAsync(transportId);
-            return Ok(ApiResponse<List<TransportCartItemDto>>.Ok(result));
+            return Ok(ApiResponse<List<TransportCartItemDto>>.Ok(result, ApiMessageKeys.Success));
         }
 
         [HasPermission(PermissionCodes.TransportCartItemCreate)]
@@ -45,7 +46,7 @@ namespace TransportionWebApi.API.Controllers
         {
             var result = await _service.AddAsync(request);
             return CreatedAtAction(nameof(GetById), new { id = result.Id },
-                ApiResponse<TransportCartItemDto>.Ok(result, "Transport Cart Item created successfully."));
+                ApiResponse<TransportCartItemDto>.Ok(result, ApiMessageKeys.RecordCreated));
         }
 
         [HasPermission(PermissionCodes.TransportCartItemUpdate)]
@@ -54,8 +55,8 @@ namespace TransportionWebApi.API.Controllers
         {
             var result = await _service.UpdateAsync(id, request);
             if (result == null)
-                throw new NotFoundException("Transport Cart Item not found.");
-            return Ok(ApiResponse<TransportCartItemDto>.Ok(result, "Transport Cart Item updated successfully."));
+                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.TransportCartItem);
+            return Ok(ApiResponse<TransportCartItemDto>.Ok(result, ApiMessageKeys.RecordUpdated));
         }
 
         [HasPermission(PermissionCodes.TransportCartItemDelete)]
@@ -64,8 +65,8 @@ namespace TransportionWebApi.API.Controllers
         {
             var result = await _service.DeleteAsync(id);
             if (!result)
-                throw new NotFoundException("Transport Cart Item not found.");
-            return Ok(ApiResponse<bool>.Ok(true, "Transport Cart Item deleted successfully."));
+                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.TransportCartItem);
+            return Ok(ApiResponse<bool>.Ok(true, ApiMessageKeys.RecordDeleted));
         }
         [HasPermission(PermissionCodes.TransportCartItemView)]
         [HttpGet("paged")]
@@ -77,7 +78,7 @@ namespace TransportionWebApi.API.Controllers
                 request, cancellationToken);
 
             return Ok(
-                ApiResponse<PagedResult<TransportCartItemDto>>.Ok(result));
+                ApiResponse<PagedResult<TransportCartItemDto>>.Ok(result, ApiMessageKeys.Success));
         }
     }
 }

@@ -1,4 +1,5 @@
-﻿using TransportionWebApi.Entities.DTOs.Common;
+﻿using TransportionWebApi.Core.Constants;
+using TransportionWebApi.Entities.DTOs.Common;
 using TransportionWebApi.Entities.DTOs.Role;
 using TransportionWebApi.Entities.Enums;
 
@@ -46,5 +47,7 @@ namespace TransportionWebApi.Entities.DTOs.Personnel
 
         public string FullName =>
             $"{FirstName} {LastName}".Trim();
+        public string PreferredLanguage { get; set; }
+    = SupportedLanguages.Default;
     }
 }

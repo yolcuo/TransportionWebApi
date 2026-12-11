@@ -1,11 +1,12 @@
-﻿using System.Data;
-using System.Text.Json;
-using Microsoft.Extensions.Options;
+﻿using Microsoft.Extensions.Options;
 using MimeKit;
+using System.Data;
+using System.Text.Json;
 using TransportionWebApi.BL.Exceptions;
 using TransportionWebApi.BL.Interfaces;
 using TransportionWebApi.BL.Models;
 using TransportionWebApi.BL.Options;
+using TransportionWebApi.Core.Constants;
 using TransportionWebApi.Core.Exceptions;
 using TransportionWebApi.Core.Interfaces;
 using TransportionWebApi.Core.Interfaces.Repositories;
@@ -94,8 +95,7 @@ namespace TransportionWebApi.BL.Services
             {
                 offer =
                     await _offerHistory.GetByIdAsync(offerId)
-                    ?? throw new NotFoundException(
-                        "Transport offer not found.");
+                    ?? throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.TransportOffer);
 
                 // Idempotency control
 
@@ -154,8 +154,7 @@ namespace TransportionWebApi.BL.Services
                 var customer =
                     await _customer.GetByIdAsync(
                         transport.CustomerId)
-                    ?? throw new NotFoundException(
-                        "Customer not found.");
+                    ?? throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.Customer);
 
                 if (!EmailMatches(
                         customer.Mail1,
@@ -392,8 +391,7 @@ namespace TransportionWebApi.BL.Services
             if (!await _offerHistory.AnyAsync(x =>
                 x.Id == offerId))
             {
-                throw new NotFoundException(
-                    "Transport offer not found.");
+                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.TransportOffer);
             }
 
             var emails =

@@ -28,8 +28,9 @@ namespace TransportionWebApi.API.Controllers
         {
             var result = await _service.GetByIdAsync(id);
             if (result == null)
-                throw new NotFoundException("Customer Address not found.");
-            return Ok(ApiResponse<CustomerAddressDto>.Ok(result));
+                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.CustomerAddress);
+            return Ok(ApiResponse<CustomerAddressDto>.Ok(result,
+        ApiMessageKeys.Success));
         }
 
         [HasPermission(PermissionCodes.CustomerAddressView)]
@@ -37,7 +38,7 @@ namespace TransportionWebApi.API.Controllers
         public async Task<IActionResult> GetAll([FromQuery] Guid? customerId = null)
         {
             var result = await _service.GetAllAsync(customerId);
-            return Ok(ApiResponse<List<CustomerAddressDto>>.Ok(result));
+            return Ok(ApiResponse<List<CustomerAddressDto>>.Ok(result, ApiMessageKeys.Success));
         }
 
         [HasPermission(PermissionCodes.CustomerAddressCreate)]
@@ -46,7 +47,7 @@ namespace TransportionWebApi.API.Controllers
         {
             var result = await _service.AddAsync(request);
             return CreatedAtAction(nameof(GetById), new { id = result.Id },
-                ApiResponse<CustomerAddressDto>.Ok(result, "Customer Address created successfully."));
+                ApiResponse<CustomerAddressDto>.Ok(result, ApiMessageKeys.RecordCreated));
         }
 
         [HasPermission(PermissionCodes.CustomerAddressUpdate)]
@@ -55,8 +56,8 @@ namespace TransportionWebApi.API.Controllers
         {
             var result = await _service.UpdateAsync(id, request);
             if (result == null)
-                throw new NotFoundException("Customer Address not found.");
-            return Ok(ApiResponse<CustomerAddressDto>.Ok(result, "Customer Address updated successfully."));
+                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.CustomerAddress);
+            return Ok(ApiResponse<CustomerAddressDto>.Ok(result, ApiMessageKeys.RecordUpdated));
         }
 
         [HasPermission(PermissionCodes.CustomerAddressDelete)]
@@ -65,8 +66,8 @@ namespace TransportionWebApi.API.Controllers
         {
             var result = await _service.DeleteAsync(id);
             if (!result)
-                throw new NotFoundException("Customer Address not found.");
-            return Ok(ApiResponse<bool>.Ok(true, "Customer Address deleted successfully."));
+                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.CustomerAddress);
+            return Ok(ApiResponse<bool>.Ok(true, ApiMessageKeys.RecordDeleted));
         }
         [HasPermission(PermissionCodes.CustomerAddressView)]
         [HttpGet("paged")]
@@ -78,7 +79,7 @@ namespace TransportionWebApi.API.Controllers
                 request, cancellationToken);
 
             return Ok(
-                ApiResponse<PagedResult<CustomerAddressDto>>.Ok(result));
+                ApiResponse<PagedResult<CustomerAddressDto>>.Ok(result, ApiMessageKeys.Success));
         }
         
     }

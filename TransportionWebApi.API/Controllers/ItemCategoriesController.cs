@@ -27,8 +27,9 @@ namespace TransportionWebApi.API.Controllers
         {
             var result = await _service.GetByIdAsync(id);
             if (result == null)
-                throw new NotFoundException("Item Category not found.");
-            return Ok(ApiResponse<ItemCategoryDto>.Ok(result));
+                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.ItemCategory);
+            return Ok(ApiResponse<ItemCategoryDto>.Ok(result,
+        ApiMessageKeys.Success));
         }
 
         [HasPermission(PermissionCodes.ItemCategoryView)]
@@ -36,7 +37,7 @@ namespace TransportionWebApi.API.Controllers
         public async Task<IActionResult> GetAll()
         {
             var result = await _service.GetAllAsync();
-            return Ok(ApiResponse<List<ItemCategoryDto>>.Ok(result));
+            return Ok(ApiResponse<List<ItemCategoryDto>>.Ok(result, ApiMessageKeys.Success));
         }
 
         [HasPermission(PermissionCodes.ItemCategoryCreate)]
@@ -45,7 +46,7 @@ namespace TransportionWebApi.API.Controllers
         {
             var result = await _service.AddAsync(request);
             return CreatedAtAction(nameof(GetById), new { id = result.Id },
-                ApiResponse<ItemCategoryDto>.Ok(result, "Item Category created successfully."));
+                ApiResponse<ItemCategoryDto>.Ok(result, ApiMessageKeys.RecordCreated));
         }
 
         [HasPermission(PermissionCodes.ItemCategoryUpdate)]
@@ -54,8 +55,8 @@ namespace TransportionWebApi.API.Controllers
         {
             var result = await _service.UpdateAsync(id, request);
             if (result == null)
-                throw new NotFoundException("Item Category not found.");
-            return Ok(ApiResponse<ItemCategoryDto>.Ok(result, "Item Category updated successfully."));
+                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.ItemCategory);
+            return Ok(ApiResponse<ItemCategoryDto>.Ok(result, ApiMessageKeys.RecordUpdated));
         }
 
         [HasPermission(PermissionCodes.ItemCategoryDelete)]
@@ -64,8 +65,8 @@ namespace TransportionWebApi.API.Controllers
         {
             var result = await _service.DeleteAsync(id);
             if (!result)
-                throw new NotFoundException("Item Category not found.");
-            return Ok(ApiResponse<bool>.Ok(true, "Item Category deleted successfully."));
+                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.ItemCategory);
+            return Ok(ApiResponse<bool>.Ok(true, ApiMessageKeys.RecordDeleted));
         }
 
         [HasPermission(PermissionCodes.ItemCategoryView)]
@@ -78,7 +79,7 @@ namespace TransportionWebApi.API.Controllers
                 request, cancellationToken);
 
             return Ok(
-                ApiResponse<PagedResult<ItemCategoryDto>>.Ok(result));
+                ApiResponse<PagedResult<ItemCategoryDto>>.Ok(result, ApiMessageKeys.Success));
         }
     }
 }

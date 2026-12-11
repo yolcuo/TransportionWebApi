@@ -1,6 +1,6 @@
 ﻿namespace TransportionWebApi.Core.Responses
 {
-    public class ApiResponse<T>
+    public class ApiResponse<T> : ILocalizableApiResponse
     {
         public bool Success { get; set; }
 
@@ -21,7 +21,13 @@
                 Data = data
             };
         }
-
+        public void LocalizeMessage(Func<string, string> translate)
+        {
+            if (!string.IsNullOrWhiteSpace(Message))
+            {
+                Message = translate(Message);
+            }
+        }
         public static ApiResponse<T> Fail(
             string message,
             List<string>? errors = null)

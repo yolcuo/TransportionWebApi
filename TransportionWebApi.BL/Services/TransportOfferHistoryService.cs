@@ -122,8 +122,7 @@ public class TransportOfferHistoryService : ITransportOfferHistoryService
     {
         var transport = await transports.GetByIdAsync(
             request.TransportId)
-            ?? throw new NotFoundException(
-                "Transport not found.");
+            ?? throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.Transport);
 
         if (transport.Status is
             TransportStatus.Completed or
@@ -282,8 +281,7 @@ public class TransportOfferHistoryService : ITransportOfferHistoryService
 
         var transport = await transports.GetByIdAsync(
             entity.TransportId)
-            ?? throw new NotFoundException(
-                "Transport not found.");
+            ?? throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.Transport);
 
         if (transport.Status is
             TransportStatus.Completed or
@@ -347,8 +345,7 @@ public class TransportOfferHistoryService : ITransportOfferHistoryService
         if (await transports.GetByIdAsync(
             request.TransportId) == null)
         {
-            throw new NotFoundException(
-                "Transport not found.");
+            throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.Transport);
         }
 
         var search = request.Search?.Trim();

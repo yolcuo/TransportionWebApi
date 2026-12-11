@@ -3,11 +3,15 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Controllers;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Localization;
 using Microsoft.OpenApi;
+using PdfSharp.Fonts;
 using System.Threading.RateLimiting;
+using TransportionWebApi.API;
 using TransportionWebApi.API.Authorization;
 using TransportionWebApi.API.Controllers;
 using TransportionWebApi.API.Extensions;
+using TransportionWebApi.API.Filters;
 using TransportionWebApi.API.Helpers;
 using TransportionWebApi.API.Middlewares;
 using TransportionWebApi.API.Options;
@@ -16,6 +20,7 @@ using TransportionWebApi.BL.Interfaces;
 using TransportionWebApi.BL.Options;
 using TransportionWebApi.BL.Seed;
 using TransportionWebApi.BL.Services;
+using TransportionWebApi.Core.Constants;
 using TransportionWebApi.Core.Interfaces;
 using TransportionWebApi.Core.Interfaces.Repositories;
 using TransportionWebApi.Core.Responses;
@@ -24,7 +29,6 @@ using TransportionWebApi.DAL.Interceptors;
 using TransportionWebApi.DAL.Repositories;
 using TransportionWebApi.DAL.Seed;
 using TransportionWebApi.DAL.UnitOfWork;
-using PdfSharp.Fonts;
 
 var builder = WebApplication.CreateBuilder(args);
 if (OperatingSystem.IsWindows())
@@ -34,7 +38,16 @@ if (OperatingSystem.IsWindows())
 
 // Add services to the container.
 
-builder.Services.AddControllers();
+builder.Services.AddControllers(options =>
+{
+    options.Filters.Add<ApiResponseLocalizationFilter>();
+})
+.AddDataAnnotationsLocalization(options =>
+{
+    options.DataAnnotationLocalizerProvider =
+        (type, factory) =>
+            factory.Create(typeof(ApiMessages));
+});
 
 // Database Connection
 builder.Services.AddScoped<AuditInterceptor>();
@@ -172,20 +185,32 @@ builder.Services.Configure<ApiBehaviorOptions>(options =>
 {
     options.InvalidModelStateResponseFactory = context =>
     {
+        var localizer = context.HttpContext.RequestServices
+            .GetRequiredService<IStringLocalizer<ApiMessages>>();
+
         var errors = context.ModelState.Values
             .SelectMany(x => x.Errors)
-            .Select(x => string.IsNullOrWhiteSpace(x.ErrorMessage)
-                ? "Invalid request value."
-                : x.ErrorMessage)
+            .Select(x =>
+            {
+                if (string.IsNullOrWhiteSpace(x.ErrorMessage) ||
+                    x.Exception != null)
+                {
+                    return localizer[
+                        ApiMessageKeys.InvalidRequestValue].Value;
+                }
+
+                return localizer[x.ErrorMessage].Value;
+            })
             .ToList();
 
         var response = ApiResponse<object>.Fail(
-            "Validation failed.",
+            localizer[ApiMessageKeys.ValidationFailed].Value,
             errors);
 
         return new BadRequestObjectResult(response);
     };
 });
+
 builder.Services.Configure<AdminSeedOptions>(
     builder.Configuration.GetSection(
         AdminSeedOptions.SectionName));
@@ -236,8 +261,11 @@ builder.Services.AddRateLimiter(options =>
 
     options.OnRejected = async (context, cancellationToken) =>
     {
+        var localizer = context.HttpContext.RequestServices
+            .GetRequiredService<IStringLocalizer<ApiMessages>>();
+
         var response = ApiResponse<object>.Fail(
-            "Too many requests. Please try again later.");
+            localizer[ApiMessageKeys.TooManyRequests].Value);
 
         await context.HttpContext.Response.WriteAsJsonAsync(
             response,
@@ -249,6 +277,13 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<
     ICurrentUserService,
     CurrentUserService>();
+builder.Services.AddScoped<
+    IDashboardService,
+    DashboardService>();
+builder.Services.AddScoped<
+    IPersonnelPreferenceService,
+    PersonnelPreferenceService>();
+builder.Services.AddApplicationLocalization();
 
 // SMTP Configuration
 
@@ -364,7 +399,9 @@ if (app.Configuration.GetValue<bool>(
 
     await adminSeeder.SeedAsync();
 }
+app.UseRequestLocalization();
 
+app.UseMiddleware<ExceptionMiddleware>();
 // Exception Middleware
 
 app.UseMiddleware<ExceptionMiddleware>();
