@@ -144,7 +144,7 @@ namespace TransportionWebApi.API.Controllers
     ApiMessageKeys.PersonnelStatusUpdated));
         }
         [HasPermission(PermissionCodes.PersonnelManageAccount)]
-        
+
         [HttpPut("{id:guid}/account")]
         public async Task<IActionResult> UpdateAccount(
     Guid id,
@@ -164,7 +164,7 @@ namespace TransportionWebApi.API.Controllers
     ApiMessageKeys.PersonnelAccountUpdated));
         }
         [HasPermission(PermissionCodes.PersonnelResetPassword)]
-        
+
         [HttpPost("{id:guid}/reset-password")]
         public async Task<IActionResult> ResetPassword(
     Guid id,
@@ -181,7 +181,7 @@ namespace TransportionWebApi.API.Controllers
 
             return Ok(
                 ApiResponse<PersonnelDto>.Ok(
-                    result, ApiMessageKeys.RecordUpdated));
+                    result, ApiMessageKeys.PersonnelPasswordReset));
         }
 
         [HasPermission(PermissionCodes.PersonnelView)]

@@ -1,3 +1,4 @@
+using TransportionWebApi.Core.Constants;
 using System;
 using System.ComponentModel.DataAnnotations;
 using TransportionWebApi.Entities.Enums;
@@ -6,22 +7,22 @@ namespace TransportionWebApi.Entities.DTOs.Transport
 {
     public class CreateTransportDto
     {
-        [Required]
+        [Required(ErrorMessage = ApiValidationKeys.CustomerIdRequired)]
         public Guid CustomerId { get; set; }
 
-        [Required]
+        [Required(ErrorMessage = ApiValidationKeys.TransportTypeRequired)]
         public TransportType TransportType { get; set; }
 
-        [Required]
+        [Required(ErrorMessage = ApiValidationKeys.TransportScopeRequired)]
         public TransportScope TransportScope { get; set; }
 
-        [MaxLength(2000)]
+        [MaxLength(2000, ErrorMessage = ApiValidationKeys.DescriptionMaxLength2000)]
         public string? Description { get; set; }
 
-        [MaxLength(2000)]
+        [MaxLength(2000, ErrorMessage = ApiValidationKeys.InternalNoteMaxLength2000)]
         public string? InternalNote { get; set; }
 
-        [Required]
+        [Required(ErrorMessage = ApiValidationKeys.SourceChannelRequired)]
         public SourceChannel SourceChannel { get; set; }
 
         public Guid? AssignedUserId { get; set; }
@@ -30,10 +31,10 @@ namespace TransportionWebApi.Entities.DTOs.Transport
 
         public DateTime? TargetDeliveryDate { get; set; }
 
-        [Required]
+        [Required(ErrorMessage = ApiValidationKeys.CompanyIdRequired)]
         public Guid CompanyId { get; set; }
 
-        [Required]
+        [Required(ErrorMessage = ApiValidationKeys.CompanyAddressIdRequired)]
         public Guid CompanyAddressId { get; set; }
 
     }

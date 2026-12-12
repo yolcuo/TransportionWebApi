@@ -1,4 +1,5 @@
-﻿using System.Globalization;
+﻿using TransportionWebApi.Core.Constants;
+using System.Globalization;
 using TransportionWebApi.BL.Interfaces;
 using TransportionWebApi.Core.Exceptions;
 using TransportionWebApi.Core.Interfaces;
@@ -70,7 +71,7 @@ namespace TransportionWebApi.BL.Services
             if (exists)
             {
                 throw new ConflictException(
-                    "A country with the same code already exists.");
+                    ApiMessageKeys.CountryCodeExists);
             }
 
             var country = new Country
@@ -106,7 +107,7 @@ namespace TransportionWebApi.BL.Services
             if (exists)
             {
                 throw new ConflictException(
-                    "A country with the same code already exists.");
+                    ApiMessageKeys.CountryCodeExists);
             }
 
             country.CountryName = countryName;
@@ -143,7 +144,7 @@ namespace TransportionWebApi.BL.Services
             if (hasCities)
             {
                 throw new ConflictException(
-                    "The country cannot be deleted because it has associated cities.");
+                    ApiMessageKeys.CountryHasCities);
             }
 
             var hasCustomerAddresses =
@@ -153,7 +154,7 @@ namespace TransportionWebApi.BL.Services
             if (hasCustomerAddresses)
             {
                 throw new ConflictException(
-                    "The country cannot be deleted because it has associated customer addresses.");
+                    ApiMessageKeys.CountryHasCustomerAddresses);
             }
 
             var hasCompanyAddresses =
@@ -163,7 +164,7 @@ namespace TransportionWebApi.BL.Services
             if (hasCompanyAddresses)
             {
                 throw new ConflictException(
-                    "The country cannot be deleted because it has associated company addresses.");
+                    ApiMessageKeys.CountryHasCompanyAddresses);
             }
 
             var hasTransportAddresses =
@@ -173,7 +174,7 @@ namespace TransportionWebApi.BL.Services
             if (hasTransportAddresses)
             {
                 throw new ConflictException(
-                    "The country cannot be deleted because it has associated transport addresses.");
+                    ApiMessageKeys.CountryHasTransportAddresses);
             }
         }
 
@@ -192,27 +193,27 @@ namespace TransportionWebApi.BL.Services
 
             if (string.IsNullOrWhiteSpace(countryName))
             {
-                errors.Add("Country name is required.");
+                errors.Add(ApiValidationKeys.CountryNameRequired);
             }
             else if (countryName.Length > 100)
             {
                 errors.Add(
-                    "Country name cannot exceed 100 characters.");
+                    ApiValidationKeys.CountryNameMaxLength100);
             }
 
             if (string.IsNullOrWhiteSpace(countryCode))
             {
-                errors.Add("Country code is required.");
+                errors.Add(ApiValidationKeys.CountryCodeRequired);
             }
             else if (countryCode.Length != 2 ||
                      !countryCode.All(c => c >= 'A' && c <= 'Z'))
             {
                 errors.Add(
-                    "Country code must consist of two letters.");
+                    ApiMessageKeys.CountryCodeTwoLetters);
             }
             else if (!ValidCountryCodes.Contains(countryCode))
             {
-                errors.Add("Invalid country code.");
+                errors.Add(ApiValidationKeys.CountryCodeInvalid);
             }
 
             if (errors.Count > 0)
@@ -292,7 +293,7 @@ namespace TransportionWebApi.BL.Services
                         : q.OrderBy(x => x.CreatedDate),
 
                     _ => throw new ValidationException(
-                        "Invalid country sorting field.")
+                        ApiMessageKeys.InvalidFieldValue, ApiFieldKeys.SortBy)
                 };
 
             var result = await _countryRepository.GetPagedAsync(

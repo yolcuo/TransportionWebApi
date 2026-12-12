@@ -104,14 +104,14 @@ namespace TransportionWebApi.BL.Services
             if (offer.Id == Guid.Empty)
             {
                 throw new ValidationException(
-                    "Offer ID is required.");
+                    ApiMessageKeys.FieldRequired, ApiFieldKeys.OfferId);
             }
 
             if (await _document.AnyAsync(x =>
                 x.TransportOfferHistoryId == offer.Id))
             {
                 throw new ConflictException(
-                    "A document already exists for this offer.");
+                    ApiMessageKeys.OfferDocumentAlreadyExists);
             }
 
             var snapshot = await BuildSnapshotAsync(offer);
@@ -124,7 +124,7 @@ namespace TransportionWebApi.BL.Services
             if (pdfContent.Length == 0)
             {
                 throw new BusinessException(
-                    "Offer PDF could not be generated.");
+                    ApiMessageKeys.OfferPdfGenerationFailed);
             }
 
             var document = new TransportOfferDocument
@@ -209,22 +209,22 @@ namespace TransportionWebApi.BL.Services
             var transport =
                 await _transport.GetByIdAsync(
                     offer.TransportId)
-                ?? throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.Transport);
+                ?? throw new NotFoundException(ApiMessageKeys.EntityNotFound, ApiEntityKeys.Transport);
 
             var customer =
                 await _customer.GetByIdAsync(
                     transport.CustomerId)
-                ?? throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.Customer);
+                ?? throw new NotFoundException(ApiMessageKeys.EntityNotFound, ApiEntityKeys.Customer);
 
             var calculation =
                 await _priceCalculation.GetByIdAsync(
                     offer.PriceCalculationId)
-                ?? throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.PriceCalculation);
+                ?? throw new NotFoundException(ApiMessageKeys.EntityNotFound, ApiEntityKeys.PriceCalculation);
 
             if (calculation.TransportId != transport.Id)
             {
                 throw new ConflictException(
-                    "Invalid price calculation.");
+                    ApiMessageKeys.InvalidPriceCalculation);
             }
 
             if (!calculation.IsCurrent ||
@@ -232,37 +232,36 @@ namespace TransportionWebApi.BL.Services
                 calculation.TotalAmount != transport.CalculatedAmount)
             {
                 throw new ConflictException(
-                    "Please recalculate the transport price.");
+                    ApiMessageKeys.RecalculateTransportPrice);
             }
 
             var assignment = await _transportAssignment
                 .GetAsync(x =>
                     x.TransportId == transport.Id &&
                     x.IsCurrent)
-                ?? throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.TransportAssignment);
+                ?? throw new NotFoundException(ApiMessageKeys.EntityNotFound, ApiEntityKeys.TransportAssignment);
 
             if (assignment.CompanyId != calculation.CompanyId ||
                 assignment.CompanyAddressId !=
                     calculation.CompanyAddressId)
             {
                 throw new ConflictException(
-                    "Transport assignment has changed. " +
-                    "Please recalculate the price.");
+                    ApiMessageKeys.AssignmentChangedRecalculate);
             }
 
             var company = await _company.GetByIdAsync(
                 calculation.CompanyId)
-                ?? throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.Company);
+                ?? throw new NotFoundException(ApiMessageKeys.EntityNotFound, ApiEntityKeys.Company);
 
             var pickup = await _transportAddress.GetAsync(x =>
                 x.TransportId == transport.Id &&
                 x.AddressRole == AddressRole.Pickup)
-                ?? throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.TransportAddress);
+                ?? throw new NotFoundException(ApiMessageKeys.EntityNotFound, ApiEntityKeys.TransportAddress);
 
             var delivery = await _transportAddress.GetAsync(x =>
                 x.TransportId == transport.Id &&
                 x.AddressRole == AddressRole.Delivery)
-                ?? throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.TransportAddress);
+                ?? throw new NotFoundException(ApiMessageKeys.EntityNotFound, ApiEntityKeys.TransportAddress);
 
             var items = await _transportItem.GetAllAsync(x =>
                 x.TransportId == transport.Id);
@@ -272,7 +271,7 @@ namespace TransportionWebApi.BL.Services
             var companyAddress =
     await _companyAddress.GetByIdAsync(
         calculation.CompanyAddressId)
-    ?? throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.CompanyAddress);
+    ?? throw new NotFoundException(ApiMessageKeys.EntityNotFound, ApiEntityKeys.CompanyAddress);
 
             var currentHash =
                 PriceCalculationHashHelper.Generate(
@@ -292,8 +291,7 @@ namespace TransportionWebApi.BL.Services
                     StringComparison.Ordinal))
             {
                 throw new ConflictException(
-                    "Transport pricing inputs have changed. " +
-                    "Please recalculate the price before creating an offer.");
+                    ApiMessageKeys.PricingInputsChangedRecalculate);
             }
 
             // The main transport price is already included
@@ -498,15 +496,15 @@ namespace TransportionWebApi.BL.Services
         {
             var country = await _country.GetByIdAsync(
                 address.CountryId)
-                ?? throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.Country);
+                ?? throw new NotFoundException(ApiMessageKeys.EntityNotFound, ApiEntityKeys.Country);
 
             var city = await _city.GetByIdAsync(
                 address.CityId)
-                ?? throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.City);
+                ?? throw new NotFoundException(ApiMessageKeys.EntityNotFound, ApiEntityKeys.City);
 
             var postalCode = await _postalCode.GetByIdAsync(
                 address.PostalCodeId)
-                ?? throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.PostalCode);
+                ?? throw new NotFoundException(ApiMessageKeys.EntityNotFound, ApiEntityKeys.PostalCode);
 
             return new OfferAddressSnapshot
             {

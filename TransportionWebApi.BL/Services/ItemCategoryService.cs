@@ -1,3 +1,4 @@
+using TransportionWebApi.Core.Constants;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
@@ -74,20 +75,20 @@ public class ItemCategoryService : IItemCategoryService
     {
         var entity = await _itemCategory.GetByIdAsync(id);
         if (entity == null) return false;
-        if (await _item.AnyAsync(x => x.CategoryId == id)) throw new ConflictException("Record is referenced by Item.");
+        if (await _item.AnyAsync(x => x.CategoryId == id)) throw new ConflictException(ApiMessageKeys.RecordReferenced, ApiEntityKeys.Item);
         _itemCategory.Delete(entity);
         await _unitOfWork.SaveChangesAsync();
         return true;
     }
     private async Task ValidateAsync(ItemCategory x)
     {
-        if (await _itemCategory.AnyAsync(y => y.Id != x.Id && y.Name == x.Name)) throw new ConflictException("Duplicate Name.");
+        if (await _itemCategory.AnyAsync(y => y.Id != x.Id && y.Name == x.Name)) throw new ConflictException(ApiMessageKeys.DuplicateName);
     }
     private static void ValidateRequest(object request)
     {
         var errors = new List<ValidationResult>();
         if (!Validator.TryValidateObject(request, new ValidationContext(request), errors, true))
-            throw new ValidationException(errors.Select(x => x.ErrorMessage ?? "Invalid value.").ToList());
+            throw new ValidationException(errors.Select(x => x.ErrorMessage ?? ApiMessageKeys.InvalidRequestValue).ToList());
     }
     private static string? Normalize(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
     private async Task<ItemCategoryDto> MapAsync(ItemCategory x)
@@ -122,7 +123,7 @@ public class ItemCategoryService : IItemCategoryService
                     : q.OrderBy(x => x.CreatedDate),
 
                 _ => throw new ValidationException(
-                    "Invalid item category sorting field.")
+                    ApiMessageKeys.InvalidFieldValue, ApiFieldKeys.SortBy)
             };
 
         var result = await _itemCategory.GetPagedAsync(

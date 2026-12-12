@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc.Controllers;
+﻿using Microsoft.Extensions.Localization;
+using Microsoft.AspNetCore.Mvc.Controllers;
 using TransportionWebApi.API.Controllers;
 using TransportionWebApi.Core.Constants;
 using TransportionWebApi.Core.Responses;
@@ -69,9 +70,11 @@ namespace TransportionWebApi.API.Middlewares
             context.Response.StatusCode =
                 StatusCodes.Status403Forbidden;
 
+            var localizer = context.RequestServices
+                .GetRequiredService<IStringLocalizer<ApiMessages>>();
+
             var response = ApiResponse<object>.Fail(
-                "You must change your password " +
-                "before performing this operation.",
+                localizer[ApiMessageKeys.PasswordChangeRequired].Value,
                 new List<string>
                 {
                     "PASSWORD_CHANGE_REQUIRED"

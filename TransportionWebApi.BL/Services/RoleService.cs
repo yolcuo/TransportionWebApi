@@ -103,19 +103,19 @@ namespace TransportionWebApi.BL.Services
             if (ReservedRoleCodes.Contains(code!))
             {
                 throw new ConflictException(
-                    "This role code is reserved for system roles.");
+                    ApiMessageKeys.ReservedRoleCode);
             }
 
             if (await _role.AnyAsync(x => x.Name == name))
             {
                 throw new ConflictException(
-                    "Role name already exists.");
+                    ApiMessageKeys.RoleNameExists);
             }
 
             if (await _role.AnyAsync(x => x.Code == code))
             {
                 throw new ConflictException(
-                    "Role code already exists.");
+                    ApiMessageKeys.RoleCodeExists);
             }
 
             var entity = new Role
@@ -166,7 +166,7 @@ namespace TransportionWebApi.BL.Services
                 if (!request.IsActive.HasValue)
                 {
                     throw new ValidationException(
-                        "IsActive is required.");
+                        ApiMessageKeys.FieldRequired, ApiFieldKeys.IsActive);
                 }
 
                 var name = Normalize(request.Name);
@@ -180,7 +180,7 @@ namespace TransportionWebApi.BL.Services
                     !request.IsActive.Value)
                 {
                     throw new ConflictException(
-                        "System roles cannot be deactivated.");
+                        ApiMessageKeys.SystemRoleNotDeactivatable);
                 }
 
                 var nameExists = await _role.AnyAsync(x =>
@@ -190,7 +190,7 @@ namespace TransportionWebApi.BL.Services
                 if (nameExists)
                 {
                     throw new ConflictException(
-                        "Role name already exists.");
+                        ApiMessageKeys.RoleNameExists);
                 }
 
                 entity.Name = name!;
@@ -240,7 +240,7 @@ namespace TransportionWebApi.BL.Services
                 if (entity.IsSystemRole)
                 {
                     throw new ConflictException(
-                        "System roles cannot be deleted.");
+                        ApiMessageKeys.SystemRoleNotDeletable);
                 }
 
                 var isAssigned =
@@ -250,8 +250,7 @@ namespace TransportionWebApi.BL.Services
                 if (isAssigned)
                 {
                     throw new ConflictException(
-                        "The role cannot be deleted because " +
-                        "it is assigned to one or more personnel.");
+                        ApiMessageKeys.RoleAssignedToPersonnel);
                 }
 
                 var rolePermissions =
@@ -319,8 +318,7 @@ namespace TransportionWebApi.BL.Services
                 if (entity.Code == RoleCodes.Admin)
                 {
                     throw new ConflictException(
-                        "Administrator role permissions " +
-                        "cannot be modified.");
+                        ApiMessageKeys.AdminPermissionsImmutable);
                 }
 
                 var newPermissionIds =
@@ -429,30 +427,30 @@ namespace TransportionWebApi.BL.Services
 
             if (string.IsNullOrWhiteSpace(name))
             {
-                errors.Add("Role name is required.");
+                errors.Add(ApiValidationKeys.RoleNameRequired);
             }
             else if (name.Length > 100)
             {
                 errors.Add(
-                    "Role name cannot exceed 100 characters.");
+                    ApiValidationKeys.RoleNameMaxLength100);
             }
 
             if (string.IsNullOrWhiteSpace(code))
             {
-                errors.Add("Role code is required.");
+                errors.Add(ApiValidationKeys.RoleCodeRequired);
             }
             else
             {
                 if (code.Length > 50)
                 {
                     errors.Add(
-                        "Role code cannot exceed 50 characters.");
+                        ApiValidationKeys.RoleCodeMaxLength50);
                 }
 
                 if (!Regex.IsMatch(code, "^[A-Z0-9_]+$"))
                 {
                     errors.Add(
-                        "Role code contains invalid characters.");
+                        ApiMessageKeys.RoleCodeInvalidCharacters);
                 }
             }
 
@@ -460,7 +458,7 @@ namespace TransportionWebApi.BL.Services
                 description.Length > 500)
             {
                 errors.Add(
-                    "Description cannot exceed 500 characters.");
+                    ApiValidationKeys.DescriptionMaxLength500);
             }
 
             if (errors.Count > 0)
@@ -476,13 +474,13 @@ namespace TransportionWebApi.BL.Services
             if (permissionIds == null)
             {
                 throw new ValidationException(
-                    "PermissionIds is required.");
+                    ApiMessageKeys.FieldRequired, ApiFieldKeys.PermissionIds);
             }
 
             if (permissionIds.Any(x => x == Guid.Empty))
             {
                 throw new ValidationException(
-                    "Invalid permission ID.");
+                    ApiMessageKeys.InvalidFieldValue, ApiFieldKeys.PermissionId);
             }
 
             var distinctIds = permissionIds
@@ -492,7 +490,7 @@ namespace TransportionWebApi.BL.Services
             if (distinctIds.Count != permissionIds.Count)
             {
                 throw new ValidationException(
-                    "Duplicate permissions are not allowed.");
+                    ApiMessageKeys.DuplicatePermissions);
             }
 
             if (distinctIds.Count == 0)
@@ -506,8 +504,7 @@ namespace TransportionWebApi.BL.Services
             if (permissions.Count != distinctIds.Count)
             {
                 throw new ValidationException(
-                    "One or more permissions do not " +
-                    "exist or are inactive.");
+                    ApiMessageKeys.PermissionsUnavailable);
             }
 
             return distinctIds;
@@ -577,7 +574,7 @@ namespace TransportionWebApi.BL.Services
                 !await _currentUserService.HasPermissionAsync(permissionCode))
             {
                 throw new ForbiddenException(
-                    "You do not have permission to manage roles.");
+                    ApiMessageKeys.RoleManageForbidden);
             }
         }
 
@@ -612,7 +609,7 @@ namespace TransportionWebApi.BL.Services
                     null or "" or "createddate" =>
                         Sort(query, x => x.CreatedDate),
 
-                    _ => throw new ValidationException("Invalid SortBy.")
+                    _ => throw new ValidationException(ApiMessageKeys.InvalidFieldValue, ApiFieldKeys.SortBy)
                 },
                 x =>
                     (!request.IsActive.HasValue ||

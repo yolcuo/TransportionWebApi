@@ -122,14 +122,14 @@ public class TransportOfferHistoryService : ITransportOfferHistoryService
     {
         var transport = await transports.GetByIdAsync(
             request.TransportId)
-            ?? throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.Transport);
+            ?? throw new NotFoundException(ApiMessageKeys.EntityNotFound, ApiEntityKeys.Transport);
 
         if (transport.Status is
             TransportStatus.Completed or
             TransportStatus.Cancelled)
         {
             throw new ConflictException(
-                "Transport is closed.");
+                ApiMessageKeys.TransportClosed);
         }
 
         if (request.OfferedAmount < 0 ||
@@ -138,14 +138,14 @@ public class TransportOfferHistoryService : ITransportOfferHistoryService
              !Enum.IsDefined(request.ChangeReason.Value)))
         {
             throw new ValidationException(
-                "Invalid offer.");
+                ApiMessageKeys.InvalidOffer);
         }
 
         var calculation = await calculations.GetAsync(
             x => x.TransportId == transport.Id &&
                  x.IsCurrent)
             ?? throw new ConflictException(
-                "Calculate price first.");
+                ApiMessageKeys.CalculatePriceFirst);
 
         var entity = new TransportOfferHistory
         {
@@ -245,14 +245,14 @@ public class TransportOfferHistoryService : ITransportOfferHistoryService
                 PermissionCodes.TransportOfferReject,
 
             _ => throw new ValidationException(
-                "Invalid offer status.")
+                ApiMessageKeys.InvalidFieldValue, ApiFieldKeys.OfferStatus)
         };
 
         if (!await _currentUserService.HasPermissionAsync(
             requiredPermission))
         {
             throw new ForbiddenException(
-                "You do not have permission to change the offer status.");
+                ApiMessageKeys.OfferStatusForbidden);
         }
 
         // Offer
@@ -267,7 +267,7 @@ public class TransportOfferHistoryService : ITransportOfferHistoryService
         if (request.OfferStatus == OfferStatus.Sent)
         {
             throw new ConflictException(
-                "Use the offer email endpoint to send the offer.");
+                ApiMessageKeys.SendOfferViaEmail);
         }
 
         // Idempotent status update
@@ -281,14 +281,14 @@ public class TransportOfferHistoryService : ITransportOfferHistoryService
 
         var transport = await transports.GetByIdAsync(
             entity.TransportId)
-            ?? throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.Transport);
+            ?? throw new NotFoundException(ApiMessageKeys.EntityNotFound, ApiEntityKeys.Transport);
 
         if (transport.Status is
             TransportStatus.Completed or
             TransportStatus.Cancelled)
         {
             throw new ConflictException(
-                "Transport is closed.");
+                ApiMessageKeys.TransportClosed);
         }
 
         // Status transition validation
@@ -298,7 +298,7 @@ public class TransportOfferHistoryService : ITransportOfferHistoryService
                 (OfferStatus.Approved or OfferStatus.Rejected))
         {
             throw new ConflictException(
-                "Invalid offer status transition.");
+                ApiMessageKeys.InvalidOfferStatusTransition);
         }
 
         // Unresolved email operation check
@@ -314,7 +314,7 @@ public class TransportOfferHistoryService : ITransportOfferHistoryService
         if (hasUnresolvedEmail)
         {
             throw new ConflictException(
-                "The offer has an unresolved email operation.");
+                ApiMessageKeys.UnresolvedOfferEmail);
         }
 
         // Update offer status
@@ -339,13 +339,13 @@ public class TransportOfferHistoryService : ITransportOfferHistoryService
         if (request.TransportId == Guid.Empty)
         {
             throw new ValidationException(
-                "TransportId is required.");
+                ApiMessageKeys.FieldRequired, ApiFieldKeys.TransportId);
         }
 
         if (await transports.GetByIdAsync(
             request.TransportId) == null)
         {
-            throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.Transport);
+            throw new NotFoundException(ApiMessageKeys.EntityNotFound, ApiEntityKeys.Transport);
         }
 
         var search = request.Search?.Trim();
@@ -384,7 +384,7 @@ public class TransportOfferHistoryService : ITransportOfferHistoryService
                     Sort(query, x => x.CreatedDate),
 
                 _ => throw new ValidationException(
-                    "Invalid SortBy.")
+                    ApiMessageKeys.InvalidFieldValue, ApiFieldKeys.SortBy)
             },
 
             x =>

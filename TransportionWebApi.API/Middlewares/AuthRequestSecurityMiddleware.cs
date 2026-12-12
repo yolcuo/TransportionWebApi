@@ -1,4 +1,6 @@
-﻿using Microsoft.AspNetCore.Mvc.Controllers;
+﻿using TransportionWebApi.Core.Constants;
+using Microsoft.Extensions.Localization;
+using Microsoft.AspNetCore.Mvc.Controllers;
 using Microsoft.Extensions.Options;
 using TransportionWebApi.API.Controllers;
 using TransportionWebApi.API.Options;
@@ -84,9 +86,11 @@ namespace TransportionWebApi.API.Middlewares
             context.Response.StatusCode =
                 StatusCodes.Status403Forbidden;
 
+            var localizer = context.RequestServices
+                .GetRequiredService<IStringLocalizer<ApiMessages>>();
+
             var response = ApiResponse<object>.Fail(
-                "Authentication request origin " +
-                "or security header is invalid.");
+                localizer[ApiMessageKeys.InvalidAuthRequestSecurity].Value);
 
             await context.Response.WriteAsJsonAsync(
                 response,

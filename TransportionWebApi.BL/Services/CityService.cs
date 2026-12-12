@@ -60,7 +60,7 @@ namespace TransportionWebApi.BL.Services
                 if (countryId.Value == Guid.Empty)
                 {
                     throw new ValidationException(
-                        "Invalid country id.");
+                        ApiMessageKeys.InvalidFieldValue, ApiFieldKeys.CountryId);
                 }
 
                 await GetCountryAsync(countryId.Value);
@@ -140,7 +140,7 @@ namespace TransportionWebApi.BL.Services
             {
                 await ValidateDependenciesAsync(
                     id,
-                    "The city's country cannot be changed");
+                    ApiMessageKeys.CityCountryChangeBlocked);
             }
 
             city.CityName = cityName;
@@ -162,7 +162,7 @@ namespace TransportionWebApi.BL.Services
 
             await ValidateDependenciesAsync(
                 id,
-                "The city cannot be deleted");
+                ApiMessageKeys.CityDeleteBlocked);
 
             _cityRepository.Delete(city);
 
@@ -196,7 +196,7 @@ namespace TransportionWebApi.BL.Services
             if (hasPostalCodes)
             {
                 throw new ConflictException(
-                    $"{message} because it has associated postal codes.");
+                    message, ApiEntityKeys.PostalCode);
             }
 
             var hasCustomerAddresses =
@@ -206,7 +206,7 @@ namespace TransportionWebApi.BL.Services
             if (hasCustomerAddresses)
             {
                 throw new ConflictException(
-                    $"{message} because it has associated customer addresses.");
+                    message, ApiEntityKeys.CustomerAddress);
             }
 
             var hasCompanyAddresses =
@@ -216,7 +216,7 @@ namespace TransportionWebApi.BL.Services
             if (hasCompanyAddresses)
             {
                 throw new ConflictException(
-                    $"{message} because it has associated company addresses.");
+                    message, ApiEntityKeys.CompanyAddress);
             }
 
             var hasTransportAddresses =
@@ -226,7 +226,7 @@ namespace TransportionWebApi.BL.Services
             if (hasTransportAddresses)
             {
                 throw new ConflictException(
-                    $"{message} because it has associated transport addresses.");
+                    message, ApiEntityKeys.TransportAddress);
             }
         }
 
@@ -240,17 +240,17 @@ namespace TransportionWebApi.BL.Services
 
             if (string.IsNullOrWhiteSpace(cityName))
             {
-                errors.Add("City name is required.");
+                errors.Add(ApiValidationKeys.CityNameRequired);
             }
             else if (cityName.Length > 150)
             {
                 errors.Add(
-                    "City name cannot exceed 150 characters.");
+                    ApiValidationKeys.CityNameMaxLength150);
             }
 
             if (countryId == Guid.Empty)
             {
-                errors.Add("Country is required.");
+                errors.Add(ApiValidationKeys.CountryIdRequired);
             }
 
             if (errors.Count > 0)
@@ -285,7 +285,7 @@ namespace TransportionWebApi.BL.Services
             if (request.CountryId == Guid.Empty)
             {
                 throw new ValidationException(
-                    "Invalid country id.");
+                    ApiMessageKeys.InvalidFieldValue, ApiFieldKeys.CountryId);
             }
 
             if (request.CountryId.HasValue)
@@ -310,7 +310,7 @@ namespace TransportionWebApi.BL.Services
                         : q.OrderBy(x => x.CreatedDate),
 
                     _ => throw new ValidationException(
-                        "Invalid city sorting field.")
+                        ApiMessageKeys.InvalidFieldValue, ApiFieldKeys.SortBy)
                 };
 
             var result = await _cityRepository.GetPagedAsync(

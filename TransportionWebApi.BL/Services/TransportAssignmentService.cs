@@ -15,8 +15,8 @@ public class TransportAssignmentService(IGenericRepository<TransportAssignment> 
 {
     private async Task Parent(Guid id, bool edit = false)
     {
-        var t = await transportRepo.GetByIdAsync(id) ?? throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.Transport);
-        if (edit && t.Status is TransportStatus.Completed or TransportStatus.Cancelled) throw new ConflictException("Transport is closed.");
+        var t = await transportRepo.GetByIdAsync(id) ?? throw new NotFoundException(ApiMessageKeys.EntityNotFound, ApiEntityKeys.Transport);
+        if (edit && t.Status is TransportStatus.Completed or TransportStatus.Cancelled) throw new ConflictException(ApiMessageKeys.TransportClosed);
     }
     public async Task<TransportAssignmentDto?> GetByIdAsync(Guid id)
     {
@@ -39,10 +39,10 @@ public class TransportAssignmentService(IGenericRepository<TransportAssignment> 
     public async Task<TransportAssignmentDto> AddAsync(CreateTransportAssignmentDto request)
     {
         await Parent(request.TransportId, true);
-        var company = await companyRepo.GetByIdAsync(request.CompanyId) ?? throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.Company);
-        var address = await companyAddressRepo.GetByIdAsync(request.CompanyAddressId) ?? throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.CompanyAddress);
-        if (address.CompanyId != company.Id) throw new ValidationException("Address does not belong to company.");
-        if (request.Description?.Length > 2000 || request.ChangeReason?.Length > 1000) throw new ValidationException("Text is too long.");
+        var company = await companyRepo.GetByIdAsync(request.CompanyId) ?? throw new NotFoundException(ApiMessageKeys.EntityNotFound, ApiEntityKeys.Company);
+        var address = await companyAddressRepo.GetByIdAsync(request.CompanyAddressId) ?? throw new NotFoundException(ApiMessageKeys.EntityNotFound, ApiEntityKeys.CompanyAddress);
+        if (address.CompanyId != company.Id) throw new ValidationException(ApiMessageKeys.CompanyAddressMismatch);
+        if (request.Description?.Length > 2000 || request.ChangeReason?.Length > 1000) throw new ValidationException(ApiMessageKeys.TextTooLong);
         await unitOfWork.BeginTransactionAsync();
         TransportAssignment x;
         try
@@ -50,8 +50,8 @@ public class TransportAssignmentService(IGenericRepository<TransportAssignment> 
             var old = await transportAssignmentRepo.GetAsync(x => x.TransportId == request.TransportId && x.IsCurrent);
             if (old != null)
             {
-                if (old.CompanyId == request.CompanyId && old.CompanyAddressId == request.CompanyAddressId) throw new ConflictException("Company address is already assigned.");
-                if (string.IsNullOrWhiteSpace(request.ChangeReason)) throw new ValidationException("Change reason is required.");
+                if (old.CompanyId == request.CompanyId && old.CompanyAddressId == request.CompanyAddressId) throw new ConflictException(ApiMessageKeys.CompanyAddressAlreadyAssigned);
+                if (string.IsNullOrWhiteSpace(request.ChangeReason)) throw new ValidationException(ApiMessageKeys.FieldRequired, ApiFieldKeys.ChangeReason);
                 old.IsCurrent = false;
                 old.UnassignedDate = DateTime.UtcNow;
                 transportAssignmentRepo.Update(old);
@@ -75,11 +75,11 @@ public class TransportAssignmentService(IGenericRepository<TransportAssignment> 
         var x = await transportAssignmentRepo.GetByIdAsync(id);
         if (x == null) return null;
         await Parent(x.TransportId, true);
-        if (!Enum.IsDefined(request.Status) || request.Description?.Length > 2000) throw new ValidationException("Invalid status or description.");
-        if (!x.IsCurrent) throw new ConflictException("Assignment is historical.");
+        if (!Enum.IsDefined(request.Status) || request.Description?.Length > 2000) throw new ValidationException(ApiMessageKeys.InvalidStatusOrDescription);
+        if (!x.IsCurrent) throw new ConflictException(ApiMessageKeys.HistoricalAssignment);
         if (x.Status != request.Status)
         {
-            if (!(x.Status == TransportAssignmentStatus.Assigned && request.Status != TransportAssignmentStatus.Assigned) && !(x.Status == TransportAssignmentStatus.Accepted && request.Status == TransportAssignmentStatus.Cancelled)) throw new ConflictException("Invalid assignment status transition.");
+            if (!(x.Status == TransportAssignmentStatus.Assigned && request.Status != TransportAssignmentStatus.Assigned) && !(x.Status == TransportAssignmentStatus.Accepted && request.Status == TransportAssignmentStatus.Cancelled)) throw new ConflictException(ApiMessageKeys.InvalidAssignmentStatusTransition);
             x.Status = request.Status;
             x.ResponseDate = DateTime.UtcNow;
             if (x.Status is TransportAssignmentStatus.Rejected
@@ -138,7 +138,7 @@ public class TransportAssignmentService(IGenericRepository<TransportAssignment> 
     CancellationToken cancellationToken = default)
     {
         if (request.TransportId == Guid.Empty)
-            throw new ValidationException("TransportId is required.");
+            throw new ValidationException(ApiMessageKeys.FieldRequired, ApiFieldKeys.TransportId);
 
         await Parent(request.TransportId);
 
@@ -162,7 +162,7 @@ public class TransportAssignmentService(IGenericRepository<TransportAssignment> 
                 "createddate" => Sort(query, x => x.CreatedDate),
                 null or "" or "assigneddate" => Sort(query, x => x.AssignedDate),
 
-                _ => throw new ValidationException("Invalid SortBy.")
+                _ => throw new ValidationException(ApiMessageKeys.InvalidFieldValue, ApiFieldKeys.SortBy)
             },
             x => x.TransportId == request.TransportId
                 && (!request.CompanyId.HasValue ||

@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using TransportionWebApi.Core.Constants;
+using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
 using TransportionWebApi.Core.Exceptions;
 using TransportionWebApi.Core.Interfaces.Repositories;
@@ -60,7 +61,7 @@ namespace TransportionWebApi.DAL.Repositories
 
         public void Update(TEntity entity)
         {
-            
+
 
             if (_context.Entry(entity).State == EntityState.Detached)
             {
@@ -76,7 +77,7 @@ namespace TransportionWebApi.DAL.Repositories
             }
 
             entity.IsDeleted = true;
-            
+
 
             _context.Entry(entity)
                 .Property(x => x.IsDeleted)
@@ -123,14 +124,14 @@ namespace TransportionWebApi.DAL.Repositories
             if (pagination.PageNumber < 1)
             {
                 throw new ValidationException(
-                    "PageNumber must be greater than zero.");
+                    ApiMessageKeys.PageNumberInvalid);
             }
 
             if (pagination.PageSize < 1 ||
                 pagination.PageSize > 100)
             {
                 throw new ValidationException(
-                    "PageSize must be between 1 and 100.");
+                    ApiMessageKeys.PageSizeInvalid);
             }
 
             var skip = ((long)pagination.PageNumber - 1)
@@ -139,7 +140,7 @@ namespace TransportionWebApi.DAL.Repositories
             if (skip > int.MaxValue)
             {
                 throw new ValidationException(
-                    "Requested page is too large.");
+                    ApiMessageKeys.RequestedPageTooLarge);
             }
 
             IQueryable<TEntity> query = _dbSet

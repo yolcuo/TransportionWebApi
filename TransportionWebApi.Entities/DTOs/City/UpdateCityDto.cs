@@ -1,14 +1,15 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using TransportionWebApi.Core.Constants;
+using System.ComponentModel.DataAnnotations;
 
 namespace TransportionWebApi.Entities.DTOs.City
 {
     public class UpdateCityDto
     {
-        [Required]
-        [MaxLength(150)]
+        [Required(ErrorMessage = ApiValidationKeys.CityNameRequired)]
+        [MaxLength(150, ErrorMessage = ApiValidationKeys.CityNameMaxLength150)]
         public string CityName { get; set; } = string.Empty;
 
-        [Required]
+        [Required(ErrorMessage = ApiValidationKeys.CountryIdRequired)]
         public Guid CountryId { get; set; }
     }
 }

@@ -77,7 +77,7 @@ namespace TransportionWebApi.BL.Services
 
             var personnelId = _currentUser.PersonnelId
                 ?? throw new UnauthorizedException(
-                    "Personnel identity is missing.");
+                    ApiMessageKeys.InvalidPersonnelIdentity);
 
             var recipientEmail =
                 request.RecipientEmail.Trim();
@@ -95,7 +95,7 @@ namespace TransportionWebApi.BL.Services
             {
                 offer =
                     await _offerHistory.GetByIdAsync(offerId)
-                    ?? throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.TransportOffer);
+                    ?? throw new NotFoundException(ApiMessageKeys.EntityNotFound, ApiEntityKeys.TransportOffer);
 
                 // Idempotency control
 
@@ -116,7 +116,7 @@ namespace TransportionWebApi.BL.Services
                             existing.Body != request.Body.Trim()))
                     {
                         throw new ConflictException(
-                            "Request ID is already in use.");
+                            ApiMessageKeys.EmailRequestIdInUse);
                     }
 
                     await _unitOfWork.CommitTransactionAsync(
@@ -128,33 +128,33 @@ namespace TransportionWebApi.BL.Services
                 if (!_smtpOptions.Enabled)
                 {
                     throw new BusinessException(
-                        "Email sending is currently disabled.");
+                        ApiMessageKeys.EmailSendingDisabled);
                 }
 
                 if (offer.OfferStatus != OfferStatus.Draft &&
                     offer.OfferStatus != OfferStatus.Sent)
                 {
                     throw new ConflictException(
-                        "The offer cannot be sent in its current status.");
+                        ApiMessageKeys.OfferCannotBeSent);
                 }
 
                 var transport =
                     await _transport.GetByIdAsync(
                         offer.TransportId)
                     ?? throw new NotFoundException(
-                        "Transport not found.");
+                        ApiMessageKeys.EntityNotFound, ApiEntityKeys.Transport);
 
                 if (transport.Status == TransportStatus.Completed ||
                     transport.Status == TransportStatus.Cancelled)
                 {
                     throw new ConflictException(
-                        "Transport is closed.");
+                        ApiMessageKeys.TransportClosed);
                 }
 
                 var customer =
                     await _customer.GetByIdAsync(
                         transport.CustomerId)
-                    ?? throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.Customer);
+                    ?? throw new NotFoundException(ApiMessageKeys.EntityNotFound, ApiEntityKeys.Customer);
 
                 if (!EmailMatches(
                         customer.Mail1,
@@ -164,32 +164,32 @@ namespace TransportionWebApi.BL.Services
                         recipientEmail))
                 {
                     throw new ValidationException(
-                        "Recipient email must belong to the customer.");
+                        ApiMessageKeys.RecipientMustBelongToCustomer);
                 }
 
                 document = await _offerDocument.GetAsync(x =>
                     x.TransportOfferHistoryId == offerId)
                     ?? throw new ConflictException(
-                        "Offer PDF could not be found.");
+                        ApiMessageKeys.OfferPdfMissing);
 
                 if (document.PdfContent.Length == 0)
                 {
                     throw new ConflictException(
-                        "Offer PDF is empty.");
+                        ApiMessageKeys.OfferPdfEmpty);
                 }
 
                 snapshot =
                     JsonSerializer.Deserialize<OfferSnapshot>(
                         document.SnapshotJson)
                     ?? throw new ConflictException(
-                        "Offer snapshot could not be found.");
+                        ApiMessageKeys.OfferSnapshotMissing);
 
                 if (snapshot.OfferId != offer.Id ||
                     snapshot.TransportId != transport.Id ||
                     snapshot.OfferedAmount != offer.OfferedAmount)
                 {
                     throw new ConflictException(
-                        "Offer snapshot is inconsistent.");
+                        ApiMessageKeys.OfferSnapshotInconsistent);
                 }
 
                 if (string.IsNullOrWhiteSpace(
@@ -198,8 +198,7 @@ namespace TransportionWebApi.BL.Services
                         "YOUR_COMPANY_ADDRESS")
                 {
                     throw new ConflictException(
-                        "Company information is incomplete. " +
-                        "Create a new offer after updating it.");
+                        ApiMessageKeys.CompanyInformationIncomplete);
                 }
 
                 // Prevent concurrent or uncertain submissions.
@@ -216,7 +215,7 @@ namespace TransportionWebApi.BL.Services
                 if (hasUnresolvedEmail)
                 {
                     throw new ConflictException(
-                        "An unresolved email submission exists.");
+                        ApiMessageKeys.UnresolvedEmailSubmission);
                 }
 
                 var subject =
@@ -235,7 +234,7 @@ namespace TransportionWebApi.BL.Services
                     subject.Contains('\n'))
                 {
                     throw new ValidationException(
-                        "Email content is invalid.");
+                        ApiMessageKeys.InvalidEmailContent);
                 }
 
                 email = new TransportOfferEmail
@@ -385,13 +384,13 @@ namespace TransportionWebApi.BL.Services
             if (offerId == Guid.Empty)
             {
                 throw new ValidationException(
-                    "Offer ID is required.");
+                    ApiMessageKeys.FieldRequired, ApiFieldKeys.OfferId);
             }
 
             if (!await _offerHistory.AnyAsync(x =>
                 x.Id == offerId))
             {
-                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.TransportOffer);
+                throw new NotFoundException(ApiMessageKeys.EntityNotFound, ApiEntityKeys.TransportOffer);
             }
 
             var emails =
@@ -416,13 +415,13 @@ namespace TransportionWebApi.BL.Services
             if (offerId == Guid.Empty)
             {
                 throw new ValidationException(
-                    "Offer ID is required.");
+                    ApiMessageKeys.FieldRequired, ApiFieldKeys.OfferId);
             }
 
             if (request.RequestId == Guid.Empty)
             {
                 throw new ValidationException(
-                    "Request ID is required.");
+                    ApiMessageKeys.FieldRequired, ApiFieldKeys.RequestId);
             }
 
             if (string.IsNullOrWhiteSpace(
@@ -437,7 +436,7 @@ namespace TransportionWebApi.BL.Services
                     StringComparison.OrdinalIgnoreCase))
             {
                 throw new ValidationException(
-                    "Recipient email is invalid.");
+                    ApiValidationKeys.RecipientEmailEmail);
             }
 
             if (request.Subject?.Length > 500 ||
@@ -445,13 +444,13 @@ namespace TransportionWebApi.BL.Services
                 request.Subject?.Contains('\n') == true)
             {
                 throw new ValidationException(
-                    "Email subject is invalid.");
+                    ApiMessageKeys.InvalidFieldValue, ApiFieldKeys.Subject);
             }
 
             if (request.Body?.Length > 10000)
             {
                 throw new ValidationException(
-                    "Email body cannot exceed 10000 characters.");
+                    ApiMessageKeys.EmailBodyTooLong);
             }
         }
 

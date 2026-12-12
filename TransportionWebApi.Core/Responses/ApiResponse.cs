@@ -1,4 +1,5 @@
-﻿namespace TransportionWebApi.Core.Responses
+﻿using TransportionWebApi.Core.Constants;
+namespace TransportionWebApi.Core.Responses
 {
     public class ApiResponse<T> : ILocalizableApiResponse
     {
@@ -12,7 +13,7 @@
 
         public static ApiResponse<T> Ok(
             T data,
-            string message = "Operation completed successfully.")
+            string message = ApiMessageKeys.Success)
         {
             return new ApiResponse<T>
             {

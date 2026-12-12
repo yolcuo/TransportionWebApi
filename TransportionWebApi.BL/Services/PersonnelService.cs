@@ -116,7 +116,7 @@ namespace TransportionWebApi.BL.Services
                 request.Gender,
                 request.BirthDay);
 
-            
+
             var username = Normalize(request.Username);
 
             var hasUsername = username != null;
@@ -125,7 +125,7 @@ namespace TransportionWebApi.BL.Services
             if (hasUsername != hasPassword)
             {
                 throw new ValidationException(
-                    "Username and password must be provided together.");
+                    ApiMessageKeys.UsernamePasswordTogether);
             }
 
             string? passwordHash = null;
@@ -355,7 +355,7 @@ namespace TransportionWebApi.BL.Services
             if (!request.IsActive.HasValue)
             {
                 throw new ValidationException(
-                    "IsActive is required.");
+                    ApiMessageKeys.FieldRequired, ApiFieldKeys.IsActive);
             }
 
             await _unitOfWork.BeginTransactionAsync(
@@ -430,8 +430,7 @@ namespace TransportionWebApi.BL.Services
                 if (hasTransport)
                 {
                     throw new ConflictException(
-                        "The personnel cannot be deleted " +
-                        "because associated transport records exist.");
+                        ApiMessageKeys.PersonnelHasTransports);
                 }
 
                 await EnsureAnotherAdminExistsAsync(entity);
@@ -478,25 +477,25 @@ namespace TransportionWebApi.BL.Services
 
             if (string.IsNullOrWhiteSpace(firstName))
             {
-                errors.Add("First name is required.");
+                errors.Add(ApiValidationKeys.FirstNameRequired);
             }
 
             if (string.IsNullOrWhiteSpace(lastName))
             {
-                errors.Add("Last name is required.");
+                errors.Add(ApiValidationKeys.LastNameRequired);
             }
 
             if (gender.HasValue &&
                 !Enum.IsDefined(gender.Value))
             {
-                errors.Add("Invalid gender.");
+                errors.Add(ApiValidationKeys.GenderInvalid);
             }
 
             if (birthDay.HasValue &&
                 birthDay.Value.Date > DateTime.UtcNow.Date)
             {
                 errors.Add(
-                    "Birth date cannot be in the future.");
+                    ApiMessageKeys.BirthDateFuture);
             }
 
             if (errors.Count > 0)
@@ -511,13 +510,13 @@ namespace TransportionWebApi.BL.Services
             if (roleIds == null || roleIds.Count == 0)
             {
                 throw new ValidationException(
-                    "At least one role is required.");
+                    ApiMessageKeys.AtLeastOneRole);
             }
 
             if (roleIds.Any(x => x == Guid.Empty))
             {
                 throw new ValidationException(
-                    "Invalid role ID.");
+                    ApiMessageKeys.InvalidFieldValue, ApiFieldKeys.RoleId);
             }
 
             var distinctRoleIds = roleIds
@@ -527,7 +526,7 @@ namespace TransportionWebApi.BL.Services
             if (distinctRoleIds.Count != roleIds.Count)
             {
                 throw new ValidationException(
-                    "Duplicate roles are not allowed.");
+                    ApiMessageKeys.DuplicateRoles);
             }
 
             var roles = await _role.GetAllAsync(x =>
@@ -537,7 +536,7 @@ namespace TransportionWebApi.BL.Services
             if (roles.Count != distinctRoleIds.Count)
             {
                 throw new ValidationException(
-                    "One or more roles do not exist or are inactive.");
+                    ApiMessageKeys.RolesUnavailable);
             }
 
             return distinctRoleIds;
@@ -550,19 +549,19 @@ namespace TransportionWebApi.BL.Services
             if (string.IsNullOrWhiteSpace(username))
             {
                 throw new ValidationException(
-                    "Username is required.");
+                    ApiMessageKeys.FieldRequired, ApiFieldKeys.Username);
             }
 
             if (username.Length > 100)
             {
                 throw new ValidationException(
-                    "Username cannot exceed 100 characters.");
+                    ApiMessageKeys.UsernameTooLong);
             }
 
             if (username.Any(char.IsWhiteSpace))
             {
                 throw new ValidationException(
-                    "Username cannot contain whitespace.");
+                    ApiMessageKeys.UsernameWhitespace);
             }
 
             var exists = await _personnel.AnyAsync(x =>
@@ -573,7 +572,7 @@ namespace TransportionWebApi.BL.Services
             if (exists)
             {
                 throw new ConflictException(
-                    "Username already exists.");
+                    ApiMessageKeys.UsernameExists);
             }
         }
 
@@ -632,8 +631,7 @@ namespace TransportionWebApi.BL.Services
             if (!anotherAdminExists)
             {
                 throw new ConflictException(
-                    "The last active administrator account " +
-                    "cannot be removed or deactivated.");
+                    ApiMessageKeys.LastAdministratorProtected);
             }
         }
 
@@ -804,7 +802,7 @@ namespace TransportionWebApi.BL.Services
             if (string.IsNullOrWhiteSpace(username))
             {
                 throw new ValidationException(
-                    "Username is required.");
+                    ApiMessageKeys.FieldRequired, ApiFieldKeys.Username);
             }
 
             await _unitOfWork.BeginTransactionAsync(
@@ -832,7 +830,7 @@ namespace TransportionWebApi.BL.Services
                 if (hasUsername != hasPassword)
                 {
                     throw new ConflictException(
-                        "Personnel login account is inconsistent.");
+                        ApiMessageKeys.PersonnelAccountInconsistent);
                 }
 
                 var hasLoginAccount =
@@ -847,8 +845,7 @@ namespace TransportionWebApi.BL.Services
                     if (string.IsNullOrWhiteSpace(request.Password))
                     {
                         throw new ValidationException(
-                            "Password is required when creating " +
-                            "a login account.");
+                            ApiMessageKeys.PasswordRequiredForAccount);
                     }
 
                     _passwordService.ValidatePassword(
@@ -875,8 +872,7 @@ namespace TransportionWebApi.BL.Services
                     if (request.Password != null)
                     {
                         throw new ValidationException(
-                            "Use the reset password operation " +
-                            "to change an existing password.");
+                            ApiMessageKeys.UseResetPassword);
                     }
 
                     var usernameChanged = !string.Equals(
@@ -921,7 +917,7 @@ namespace TransportionWebApi.BL.Services
             if (request.NewPassword != request.ConfirmPassword)
             {
                 throw new ValidationException(
-                    "Passwords do not match.");
+                    ApiMessageKeys.PasswordsMismatch);
             }
 
             _passwordService.ValidatePassword(
@@ -948,7 +944,7 @@ namespace TransportionWebApi.BL.Services
                 if (!hasLoginAccount)
                 {
                     throw new BusinessException(
-                        "Personnel does not have a login account.");
+                        ApiMessageKeys.PersonnelNoLoginAccount);
                 }
 
                 var samePassword =
@@ -959,8 +955,7 @@ namespace TransportionWebApi.BL.Services
                 if (samePassword)
                 {
                     throw new ValidationException(
-                        "New password must be different " +
-                        "from the current password.");
+                        ApiMessageKeys.NewPasswordMustDiffer);
                 }
 
                 entity.PasswordHash =
@@ -1001,14 +996,14 @@ namespace TransportionWebApi.BL.Services
                 .HasPermissionAsync(permissionCode))
             {
                 throw new ForbiddenException(
-                    "You do not have permission to manage personnel.");
+                    ApiMessageKeys.PersonnelManageForbidden);
             }
 
             if (!await _currentUserService.IsInRoleAsync(RoleCodes.Admin) &&
                 !await _currentUserService.IsInRoleAsync(RoleCodes.Manager))
             {
                 throw new ForbiddenException(
-                    "Personnel management is not allowed.");
+                    ApiMessageKeys.PersonnelManagementNotAllowed);
             }
         }
 
@@ -1021,7 +1016,7 @@ namespace TransportionWebApi.BL.Services
             if (_currentUserService.PersonnelId == personnelId)
             {
                 throw new ForbiddenException(
-                    "You cannot manage your own account using this operation.");
+                    ApiMessageKeys.CannotManageOwnAccount);
             }
 
             if (await _currentUserService.IsInRoleAsync(RoleCodes.Admin))
@@ -1049,7 +1044,7 @@ namespace TransportionWebApi.BL.Services
             if (ids.Count == 0)
             {
                 throw new ForbiddenException(
-                    "Personnel role is required.");
+                    ApiMessageKeys.PersonnelRoleRequired);
             }
 
             var roles = await _role.GetAllAsync(x =>
@@ -1062,7 +1057,7 @@ namespace TransportionWebApi.BL.Services
                     x.Code != RoleCodes.Personnel))
             {
                 throw new ForbiddenException(
-                    "You can only manage personnel with the Personnel role.");
+                    ApiMessageKeys.OnlyPersonnelRoleManageable);
             }
         }
 
@@ -1071,7 +1066,7 @@ namespace TransportionWebApi.BL.Services
     CancellationToken cancellationToken = default)
         {
             if (request.RoleId == Guid.Empty)
-                throw new ValidationException("Invalid RoleId.");
+                throw new ValidationException(ApiMessageKeys.InvalidFieldValue, ApiFieldKeys.RoleId);
 
             var search = Normalize(request.Search);
             var sortBy = request.SortBy?.Trim().ToLowerInvariant();
@@ -1124,7 +1119,7 @@ namespace TransportionWebApi.BL.Services
                     null or "" or "createddate" =>
                         Sort(query, x => x.CreatedDate),
 
-                    _ => throw new ValidationException("Invalid SortBy.")
+                    _ => throw new ValidationException(ApiMessageKeys.InvalidFieldValue, ApiFieldKeys.SortBy)
                 },
                 x =>
                     (!request.RoleId.HasValue ||

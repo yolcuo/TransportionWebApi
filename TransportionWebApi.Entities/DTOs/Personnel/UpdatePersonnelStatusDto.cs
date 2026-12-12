@@ -1,10 +1,11 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using TransportionWebApi.Core.Constants;
+using System.ComponentModel.DataAnnotations;
 
 namespace TransportionWebApi.Entities.DTOs.Personnel
 {
     public class UpdatePersonnelStatusDto
     {
-        [Required]
+        [Required(ErrorMessage = ApiValidationKeys.IsActiveRequired)]
         public bool? IsActive { get; set; }
     }
 }

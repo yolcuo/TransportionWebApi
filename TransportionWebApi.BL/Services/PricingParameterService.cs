@@ -1,3 +1,4 @@
+using TransportionWebApi.Core.Constants;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
@@ -33,8 +34,8 @@ public class PricingParameterService : IPricingParameterService
     }
     public async Task<List<PricingParameterDto>> GetAllAsync(TransportType? transportType = null, TransportScope? transportScope = null, bool? isActive = null)
     {
-        if (transportType.HasValue && !Enum.IsDefined(transportType.Value)) throw new ValidationException("Invalid transportType.");
-        if (transportScope.HasValue && !Enum.IsDefined(transportScope.Value)) throw new ValidationException("Invalid transportScope.");
+        if (transportType.HasValue && !Enum.IsDefined(transportType.Value)) throw new ValidationException(ApiMessageKeys.InvalidFieldValue, ApiFieldKeys.TransportType);
+        if (transportScope.HasValue && !Enum.IsDefined(transportScope.Value)) throw new ValidationException(ApiMessageKeys.InvalidFieldValue, ApiFieldKeys.TransportScope);
         var rows = await _pricingParameter.GetAllAsync(x => (!transportType.HasValue || x.TransportType == transportType.Value) && (!transportScope.HasValue || x.TransportScope == transportScope.Value) && (!isActive.HasValue || x.IsActive == isActive.Value));
         var result = new List<PricingParameterDto>();
         foreach (var row in rows.OrderBy(x => x.ValidFrom))
@@ -100,26 +101,26 @@ public class PricingParameterService : IPricingParameterService
     {
         var entity = await _pricingParameter.GetByIdAsync(id);
         if (entity == null) return false;
-        if (await _priceCalculation.AnyAsync(x => x.PricingParameterId == id)) throw new ConflictException("Record is referenced by PriceCalculation.");
+        if (await _priceCalculation.AnyAsync(x => x.PricingParameterId == id)) throw new ConflictException(ApiMessageKeys.RecordReferenced, ApiEntityKeys.PriceCalculation);
         _pricingParameter.Delete(entity);
         await _unitOfWork.SaveChangesAsync();
         return true;
     }
     private async Task ValidateAsync(PricingParameter x)
     {
-        if (!Enum.IsDefined(x.TransportType)) throw new ValidationException("Invalid TransportType.");
-        if (!Enum.IsDefined(x.TransportScope)) throw new ValidationException("Invalid TransportScope.");
-        if (x.BaseAmount < 0) throw new ValidationException("BaseAmount cannot be negative.");
-        if (x.PricePerKm < 0) throw new ValidationException("PricePerKm cannot be negative.");
-        if (x.ValidFrom == default || (x.ValidUntil.HasValue && x.ValidUntil.Value <= x.ValidFrom)) throw new ValidationException("Invalid validity interval.");
-        if (await _pricingParameter.AnyAsync(y => y.Id != x.Id && y.TransportType == x.TransportType && y.TransportScope == x.TransportScope && y.ValidFrom == x.ValidFrom)) throw new ConflictException("Duplicate validity start.");
-        if (x.IsActive && await _pricingParameter.AnyAsync(y => y.Id != x.Id && y.TransportType == x.TransportType && y.TransportScope == x.TransportScope && y.IsActive && (!x.ValidUntil.HasValue || y.ValidFrom < x.ValidUntil.Value) && (!y.ValidUntil.HasValue || x.ValidFrom < y.ValidUntil.Value))) throw new ConflictException("Overlapping active pricing intervals.");
+        if (!Enum.IsDefined(x.TransportType)) throw new ValidationException(ApiMessageKeys.InvalidFieldValue, ApiFieldKeys.TransportType);
+        if (!Enum.IsDefined(x.TransportScope)) throw new ValidationException(ApiMessageKeys.InvalidFieldValue, ApiFieldKeys.TransportScope);
+        if (x.BaseAmount < 0) throw new ValidationException(ApiMessageKeys.FieldNonNegative, ApiFieldKeys.BaseAmount);
+        if (x.PricePerKm < 0) throw new ValidationException(ApiMessageKeys.FieldNonNegative, ApiFieldKeys.PricePerKm);
+        if (x.ValidFrom == default || (x.ValidUntil.HasValue && x.ValidUntil.Value <= x.ValidFrom)) throw new ValidationException(ApiMessageKeys.InvalidValidityInterval);
+        if (await _pricingParameter.AnyAsync(y => y.Id != x.Id && y.TransportType == x.TransportType && y.TransportScope == x.TransportScope && y.ValidFrom == x.ValidFrom)) throw new ConflictException(ApiMessageKeys.DuplicateValidityStart);
+        if (x.IsActive && await _pricingParameter.AnyAsync(y => y.Id != x.Id && y.TransportType == x.TransportType && y.TransportScope == x.TransportScope && y.IsActive && (!x.ValidUntil.HasValue || y.ValidFrom < x.ValidUntil.Value) && (!y.ValidUntil.HasValue || x.ValidFrom < y.ValidUntil.Value))) throw new ConflictException(ApiMessageKeys.OverlappingPricingIntervals);
     }
     private static void ValidateRequest(object request)
     {
         var errors = new List<ValidationResult>();
         if (!Validator.TryValidateObject(request, new ValidationContext(request), errors, true))
-            throw new ValidationException(errors.Select(x => x.ErrorMessage ?? "Invalid value.").ToList());
+            throw new ValidationException(errors.Select(x => x.ErrorMessage ?? ApiMessageKeys.InvalidRequestValue).ToList());
     }
     private static string? Normalize(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
     private async Task<PricingParameterDto> MapAsync(PricingParameter x)
@@ -147,19 +148,19 @@ public class PricingParameterService : IPricingParameterService
         if (request.TransportType.HasValue &&
             !Enum.IsDefined(request.TransportType.Value))
         {
-            throw new ValidationException("Invalid transport type.");
+            throw new ValidationException(ApiMessageKeys.InvalidFieldValue, ApiFieldKeys.TransportType);
         }
 
         if (request.TransportScope.HasValue &&
             !Enum.IsDefined(request.TransportScope.Value))
         {
-            throw new ValidationException("Invalid transport scope.");
+            throw new ValidationException(ApiMessageKeys.InvalidFieldValue, ApiFieldKeys.TransportScope);
         }
 
         if (!string.IsNullOrWhiteSpace(request.Search))
         {
             throw new ValidationException(
-                "Text search is not supported for pricing parameters.");
+                ApiMessageKeys.PricingSearchNotSupported);
         }
 
         var descending = request.SortDescending;
@@ -201,7 +202,7 @@ public class PricingParameterService : IPricingParameterService
                     : q.OrderBy(x => x.CreatedDate),
 
                 _ => throw new ValidationException(
-                    "Invalid pricing parameter sorting field.")
+                    ApiMessageKeys.InvalidFieldValue, ApiFieldKeys.SortBy)
             };
 
         var result = await _pricingParameter.GetPagedAsync(

@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Localization;
 using Microsoft.AspNetCore.Mvc;
 using TransportionWebApi.API.Authorization;
 using TransportionWebApi.BL.Interfaces;
@@ -20,17 +21,20 @@ namespace TransportionWebApi.API.Controllers
         private readonly ITransportOfferDocumentService _documentService;
         private readonly ITransportOfferEmailService _emailService;
         private readonly ITransportOfferEmailResolutionService _emailResolutionService;
+        private readonly IStringLocalizer<ApiMessages> _localizer;
 
         public TransportOfferHistoriesController(
             ITransportOfferHistoryService service,
             ITransportOfferDocumentService documentService,
             ITransportOfferEmailService emailService,
-            ITransportOfferEmailResolutionService emailResolutionService)
+            ITransportOfferEmailResolutionService emailResolutionService,
+            IStringLocalizer<ApiMessages> localizer)
         {
             _service = service;
             _documentService = documentService;
             _emailService = emailService;
             _emailResolutionService = emailResolutionService;
+            _localizer = localizer;
         }
 
         #region Offer
@@ -188,6 +192,8 @@ namespace TransportionWebApi.API.Controllers
                 request,
                 cancellationToken);
 
+            LocalizeEmailError(result);
+
             var message = result.Status switch
             {
                 OfferEmailStatus.Sent =>
@@ -228,6 +234,9 @@ namespace TransportionWebApi.API.Controllers
                 id,
                 cancellationToken);
 
+            foreach (var email in result)
+                LocalizeEmailError(email);
+
             return Ok(
                 ApiResponse<List<TransportOfferEmailDto>>.Ok(
                     result,
@@ -255,6 +264,25 @@ namespace TransportionWebApi.API.Controllers
                 ApiResponse<bool>.Ok(
                     result,
                     ApiMessageKeys.OfferEmailStatusUpdated));
+        }
+
+        private void LocalizeEmailError(TransportOfferEmailDto email)
+        {
+            if (string.IsNullOrWhiteSpace(email.ErrorMessage))
+                return;
+
+            // These are persisted diagnostic messages, not user notes.
+            // Do not write translations to the database.
+            var key = email.ErrorMessage switch
+            {
+                "Email delivery outcome could not be confirmed." =>
+                    ApiMessageKeys.OfferEmailUnknown,
+                "Email could not be sent." =>
+                    ApiMessageKeys.OfferEmailFailed,
+                _ => ApiMessageKeys.OfferEmailErrorRecorded
+            };
+
+            email.ErrorMessage = _localizer[key].Value;
         }
 
         #endregion

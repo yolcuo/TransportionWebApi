@@ -15,23 +15,23 @@ public class TransportAddressService(IGenericRepository<TransportAddress> transp
 {
     private async Task<Transport> Parent(Guid id, bool edit = false)
     {
-        var t = await transportRepo.GetByIdAsync(id) ?? throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.Transport);
+        var t = await transportRepo.GetByIdAsync(id) ?? throw new NotFoundException(ApiMessageKeys.EntityNotFound, ApiEntityKeys.Transport);
         if (edit && t.Status is TransportStatus.Completed or TransportStatus.Cancelled)
-            throw new ConflictException("Transport is closed.");
+            throw new ConflictException(ApiMessageKeys.TransportClosed);
         return t;
     }
     private async Task Validate(TransportAddress x)
     {
-        if (!Enum.IsDefined(x.AddressRole) || !Enum.IsDefined(x.AddressType)) throw new ValidationException("Invalid address type or role.");
-        var country = await countryRepo.GetByIdAsync(x.CountryId) ?? throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.Country);
-        var city = await cityRepo.GetByIdAsync(x.CityId) ?? throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.City);
-        var postal = await postalCodeRepo.GetByIdAsync(x.PostalCodeId) ?? throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.PostalCode);
-        if (city.CountryId != country.Id || postal.CityId != city.Id) throw new ValidationException("Inconsistent location.");
-        if (string.IsNullOrWhiteSpace(x.Street) || x.Street.Length > 250 || string.IsNullOrWhiteSpace(x.HouseNumber) || x.HouseNumber.Length > 30 || x.AddressDetail?.Length > 500) throw new ValidationException("Invalid address text.");
-        if (x.Latitude.HasValue != x.Longitude.HasValue || x.Latitude is < -90 or > 90 || x.Longitude is < -180 or > 180) throw new ValidationException("Invalid coordinates.");
-        if (x.WalkingDistance is < 0 or > 99999999999999m) throw new ValidationException("Invalid walking distance.");
-        if (x.HasElevator == false && x.IsElevatorSuitable == true) throw new ValidationException("Elevator is unavailable.");
-        if (x.StreetClosurePermitBy.HasValue && (!Enum.IsDefined(x.StreetClosurePermitBy.Value) || x.RequiresStreetClosure != true)) throw new ValidationException("Invalid permit responsibility.");
+        if (!Enum.IsDefined(x.AddressRole) || !Enum.IsDefined(x.AddressType)) throw new ValidationException(ApiMessageKeys.InvalidAddressTypeOrRole);
+        var country = await countryRepo.GetByIdAsync(x.CountryId) ?? throw new NotFoundException(ApiMessageKeys.EntityNotFound, ApiEntityKeys.Country);
+        var city = await cityRepo.GetByIdAsync(x.CityId) ?? throw new NotFoundException(ApiMessageKeys.EntityNotFound, ApiEntityKeys.City);
+        var postal = await postalCodeRepo.GetByIdAsync(x.PostalCodeId) ?? throw new NotFoundException(ApiMessageKeys.EntityNotFound, ApiEntityKeys.PostalCode);
+        if (city.CountryId != country.Id || postal.CityId != city.Id) throw new ValidationException(ApiMessageKeys.InconsistentLocation);
+        if (string.IsNullOrWhiteSpace(x.Street) || x.Street.Length > 250 || string.IsNullOrWhiteSpace(x.HouseNumber) || x.HouseNumber.Length > 30 || x.AddressDetail?.Length > 500) throw new ValidationException(ApiMessageKeys.InvalidAddressText);
+        if (x.Latitude.HasValue != x.Longitude.HasValue || x.Latitude is < -90 or > 90 || x.Longitude is < -180 or > 180) throw new ValidationException(ApiMessageKeys.InvalidCoordinates);
+        if (x.WalkingDistance is < 0 or > 99999999999999m) throw new ValidationException(ApiMessageKeys.InvalidFieldValue, ApiFieldKeys.WalkingDistance);
+        if (x.HasElevator == false && x.IsElevatorSuitable == true) throw new ValidationException(ApiMessageKeys.ElevatorUnavailable);
+        if (x.StreetClosurePermitBy.HasValue && (!Enum.IsDefined(x.StreetClosurePermitBy.Value) || x.RequiresStreetClosure != true)) throw new ValidationException(ApiMessageKeys.InvalidPermitResponsibility);
     }
     public async Task<TransportAddressDto?> GetByIdAsync(Guid id)
     {
@@ -48,7 +48,7 @@ public class TransportAddressService(IGenericRepository<TransportAddress> transp
     public async Task<TransportAddressDto> AddAsync(CreateTransportAddressDto request)
     {
         await Parent(request.TransportId, true);
-        if (await transportAddressRepo.AnyAsync(x => x.TransportId == request.TransportId && x.AddressRole == request.AddressRole)) throw new ConflictException("Address role already exists.");
+        if (await transportAddressRepo.AnyAsync(x => x.TransportId == request.TransportId && x.AddressRole == request.AddressRole)) throw new ConflictException(ApiMessageKeys.AddressRoleExists);
         var x = new TransportAddress
         {
             TransportId = request.TransportId,
@@ -213,7 +213,7 @@ public class TransportAddressService(IGenericRepository<TransportAddress> transp
     CancellationToken cancellationToken = default)
     {
         if (request.TransportId == Guid.Empty)
-            throw new ValidationException("TransportId is required.");
+            throw new ValidationException(ApiMessageKeys.FieldRequired, ApiFieldKeys.TransportId);
 
         await Parent(request.TransportId);
 
@@ -238,7 +238,7 @@ public class TransportAddressService(IGenericRepository<TransportAddress> transp
                 "walkingdistance" => Sort(query, x => x.WalkingDistance),
                 null or "" or "createddate" => Sort(query, x => x.CreatedDate),
 
-                _ => throw new ValidationException("Invalid SortBy.")
+                _ => throw new ValidationException(ApiMessageKeys.InvalidFieldValue, ApiFieldKeys.SortBy)
             },
             x => x.TransportId == request.TransportId
                 && (!request.AddressRole.HasValue ||

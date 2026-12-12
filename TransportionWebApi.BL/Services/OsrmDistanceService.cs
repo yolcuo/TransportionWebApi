@@ -1,4 +1,5 @@
-﻿using System.Globalization;
+﻿using TransportionWebApi.Core.Constants;
+using System.Globalization;
 using System.Text.Json;
 using TransportionWebApi.BL.Interfaces;
 using TransportionWebApi.BL.Options;
@@ -74,7 +75,7 @@ namespace TransportionWebApi.BL.Services
                 code.GetString() != "Ok")
             {
                 throw new BusinessException(
-                    "No valid road route could be calculated.");
+                    ApiMessageKeys.RoadRouteNotCalculated);
             }
 
             if (!root.TryGetProperty("routes", out var routes) ||
@@ -82,7 +83,7 @@ namespace TransportionWebApi.BL.Services
                 routes.GetArrayLength() == 0)
             {
                 throw new BusinessException(
-                    "No route was returned by OSRM.");
+                    ApiMessageKeys.OsrmRouteMissing);
             }
 
             if (!routes[0].TryGetProperty(
@@ -108,13 +109,13 @@ namespace TransportionWebApi.BL.Services
             if (latitude < -90 || latitude > 90)
             {
                 throw new ValidationException(
-                    "Latitude must be between -90 and 90.");
+                    ApiMessageKeys.LatitudeOutOfRange);
             }
 
             if (longitude < -180 || longitude > 180)
             {
                 throw new ValidationException(
-                    "Longitude must be between -180 and 180.");
+                    ApiMessageKeys.LongitudeOutOfRange);
             }
         }
     }

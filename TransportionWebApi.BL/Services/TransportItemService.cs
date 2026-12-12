@@ -40,57 +40,57 @@ public class TransportItemService : ITransportItemService
     }
     private async Task<Transport> GetTransport(Guid id, bool edit = true)
     {
-        if (id == Guid.Empty) throw new ValidationException("Transport is required.");
-        var t = await _transport.GetByIdAsync(id) ?? throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.Transport);
+        if (id == Guid.Empty) throw new ValidationException(ApiMessageKeys.FieldRequired, ApiFieldKeys.TransportId);
+        var t = await _transport.GetByIdAsync(id) ?? throw new NotFoundException(ApiMessageKeys.EntityNotFound, ApiEntityKeys.Transport);
         if (edit && (t.Status == TransportStatus.Completed || t.Status == TransportStatus.Cancelled))
-            throw new ConflictException("Transport is closed.");
+            throw new ConflictException(ApiMessageKeys.TransportClosed);
         return t;
     }
     private static decimal Number(decimal value, int scale = 2)
     {
         if (value < 0 || value > (scale == 6 ? 999999999999.999999m : 9999999999999999.99m))
-            throw new ValidationException("Numeric value is out of range.");
+            throw new ValidationException(ApiMessageKeys.NumericValueOutOfRange);
         return decimal.Round(value, scale, MidpointRounding.AwayFromZero);
     }
     private static TransportItemDto Map(TransportItem x) => new()
     {
-            Id = x.Id,
-            CreatedDate = x.CreatedDate,
-            CreatedBy = x.CreatedBy,
-            UpdatedDate = x.UpdatedDate,
-            UpdatedBy = x.UpdatedBy,
-            TransportId = x.TransportId,
-            ItemId = x.ItemId,
-            Quantity = x.Quantity,
-            Width = x.Width,
-            Height = x.Height,
-            Depth = x.Depth,
-            Volume = x.Volume,
-            Weight = x.Weight,
-            UnitPrice = x.UnitPrice,
-            CalculatedAmount = x.CalculatedAmount,
-            RequiresAssembly = x.RequiresAssembly,
-            RequiresDisassembly = x.RequiresDisassembly,
-            AssemblyAmount = x.AssemblyAmount,
-            DisassemblyAmount = x.DisassemblyAmount,
-            Name = x.Name
+        Id = x.Id,
+        CreatedDate = x.CreatedDate,
+        CreatedBy = x.CreatedBy,
+        UpdatedDate = x.UpdatedDate,
+        UpdatedBy = x.UpdatedBy,
+        TransportId = x.TransportId,
+        ItemId = x.ItemId,
+        Quantity = x.Quantity,
+        Width = x.Width,
+        Height = x.Height,
+        Depth = x.Depth,
+        Volume = x.Volume,
+        Weight = x.Weight,
+        UnitPrice = x.UnitPrice,
+        CalculatedAmount = x.CalculatedAmount,
+        RequiresAssembly = x.RequiresAssembly,
+        RequiresDisassembly = x.RequiresDisassembly,
+        AssemblyAmount = x.AssemblyAmount,
+        DisassemblyAmount = x.DisassemblyAmount,
+        Name = x.Name
     };
     private async Task Apply(TransportItem x, int quantity, decimal? width, decimal? height, decimal? depth, decimal? volume, decimal? weight, bool assembly, bool disassembly)
     {
-        var item = await _item.GetByIdAsync(x.ItemId) ?? throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.TransportItem);
-        if (quantity <= 0) throw new ValidationException("Quantity must be positive.");
-        if (item.DefaultVolume <= 0 || item.DefaultWeight <= 0) throw new ValidationException("Catalog volume and weight must be positive.");
-        if (assembly && !item.CanBeAssembled || disassembly && !item.CanBeDisassembled) throw new ValidationException("Assembly or disassembly is not supported.");
+        var item = await _item.GetByIdAsync(x.ItemId) ?? throw new NotFoundException(ApiMessageKeys.EntityNotFound, ApiEntityKeys.Item);
+        if (quantity <= 0) throw new ValidationException(ApiMessageKeys.FieldPositive, ApiFieldKeys.Quantity);
+        if (item.DefaultVolume <= 0 || item.DefaultWeight <= 0) throw new ValidationException(ApiMessageKeys.CatalogVolumeWeightPositive);
+        if (assembly && !item.CanBeAssembled || disassembly && !item.CanBeDisassembled) throw new ValidationException(ApiMessageKeys.AssemblyNotSupported);
         x.Width = Number(width ?? item.DefaultWidth);
         x.Height = Number(height ?? item.DefaultHeight);
         x.Depth = Number(depth ?? item.DefaultDepth);
         x.Weight = Number(weight ?? item.DefaultWeight);
-        if (x.Width <= 0 || x.Height <= 0 || x.Depth <= 0 || x.Weight <= 0) throw new ValidationException("Dimensions and weight must be positive.");
+        if (x.Width <= 0 || x.Height <= 0 || x.Depth <= 0 || x.Weight <= 0) throw new ValidationException(ApiMessageKeys.DimensionsWeightPositive);
         try
         {
             x.Volume = Number(x.Width * x.Height * x.Depth / 1000000m, 6);
-            if (volume.HasValue && Number(volume.Value, 6) != x.Volume) throw new ValidationException("Volume does not match dimensions.");
-            if (x.Volume <= 0) throw new ValidationException("Volume must be positive.");
+            if (volume.HasValue && Number(volume.Value, 6) != x.Volume) throw new ValidationException(ApiMessageKeys.VolumeDimensionsMismatch);
+            if (x.Volume <= 0) throw new ValidationException(ApiMessageKeys.FieldPositive, ApiFieldKeys.Volume);
             x.Quantity = quantity;
             x.UnitPrice = Number(item.DefaultPrice * (x.Volume / item.DefaultVolume + x.Weight / item.DefaultWeight) / 2m);
             x.CalculatedAmount = Number(x.UnitPrice * quantity);
@@ -100,7 +100,7 @@ public class TransportItemService : ITransportItemService
             x.DisassemblyAmount = disassembly ? Number(item.DefaultDisassemblyPrice * quantity) : 0;
             x.Name = item.Name;
         }
-        catch (OverflowException) { throw new ValidationException("Item calculation exceeds numeric limits."); }
+        catch (OverflowException) { throw new ValidationException(ApiMessageKeys.ItemCalculationOverflow); }
     }
     private async Task Save(Transport t, Action change)
     {
@@ -172,7 +172,7 @@ public class TransportItemService : ITransportItemService
                 "calculatedamount" => Sort(query, x => x.CalculatedAmount),
                 null or "" or "createddate" => Sort(query, x => x.CreatedDate),
 
-                _ => throw new ValidationException("Invalid SortBy.")
+                _ => throw new ValidationException(ApiMessageKeys.InvalidFieldValue, ApiFieldKeys.SortBy)
             },
             x => x.TransportId == request.TransportId
                 && (!request.ItemId.HasValue ||

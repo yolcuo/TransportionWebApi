@@ -36,7 +36,7 @@ public class ItemService : IItemService
     }
     public async Task<List<ItemDto>> GetAllAsync(Guid? categoryId = null, string? search = null)
     {
-        if (categoryId == Guid.Empty) throw new ValidationException("Invalid categoryId.");
+        if (categoryId == Guid.Empty) throw new ValidationException(ApiMessageKeys.InvalidFieldValue, ApiFieldKeys.ItemCategoryId);
         search = string.IsNullOrWhiteSpace(search) ? null : search.Trim();
         var rows = await _item.GetAllAsync(x => (!categoryId.HasValue || x.CategoryId == categoryId.Value) && (search == null || x.Name.Contains(search) || x.Code.Contains(search)));
         var result = new List<ItemDto>();
@@ -127,7 +127,7 @@ public class ItemService : IItemService
     {
         var entity = await _item.GetByIdAsync(id);
         if (entity == null) return false;
-        if (await _transportItem.AnyAsync(x => x.ItemId == id)) throw new ConflictException("Record is referenced by TransportItem.");
+        if (await _transportItem.AnyAsync(x => x.ItemId == id)) throw new ConflictException(ApiMessageKeys.RecordReferenced, ApiEntityKeys.TransportItem);
         _item.Delete(entity);
         await _unitOfWork.SaveChangesAsync();
         return true;
@@ -137,23 +137,23 @@ public class ItemService : IItemService
         if (x.CategoryId == Guid.Empty) throw new ValidationException(
     ApiMessageKeys.FieldRequired,
     ApiFieldKeys.ItemCategoryId);
-        if (x.DefaultWidth < 0) throw new ValidationException("DefaultWidth cannot be negative.");
-        if (x.DefaultHeight < 0) throw new ValidationException("DefaultHeight cannot be negative.");
-        if (x.DefaultDepth < 0) throw new ValidationException("DefaultDepth cannot be negative.");
-        if (x.DefaultVolume < 0) throw new ValidationException("DefaultVolume cannot be negative.");
-        if (x.DefaultWeight < 0) throw new ValidationException("DefaultWeight cannot be negative.");
-        if (x.DefaultPrice < 0) throw new ValidationException("DefaultPrice cannot be negative.");
-        if (x.DefaultAssemblyPrice < 0) throw new ValidationException("DefaultAssemblyPrice cannot be negative.");
-        if (x.DefaultDisassemblyPrice < 0) throw new ValidationException("DefaultDisassemblyPrice cannot be negative.");
-        if (await _item.AnyAsync(y => y.Id != x.Id && y.Code == x.Code)) throw new ConflictException("Duplicate Code.");
-        if (await _itemCategory.GetByIdAsync(x.CategoryId) == null) throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.ItemCategory);
-        if ((!x.CanBeAssembled && x.DefaultAssemblyPrice != 0) || (!x.CanBeDisassembled && x.DefaultDisassemblyPrice != 0)) throw new ValidationException("Invalid assembly prices.");
+        if (x.DefaultWidth < 0) throw new ValidationException(ApiMessageKeys.FieldNonNegative, ApiFieldKeys.DefaultWidth);
+        if (x.DefaultHeight < 0) throw new ValidationException(ApiMessageKeys.FieldNonNegative, ApiFieldKeys.DefaultHeight);
+        if (x.DefaultDepth < 0) throw new ValidationException(ApiMessageKeys.FieldNonNegative, ApiFieldKeys.DefaultDepth);
+        if (x.DefaultVolume < 0) throw new ValidationException(ApiMessageKeys.FieldNonNegative, ApiFieldKeys.DefaultVolume);
+        if (x.DefaultWeight < 0) throw new ValidationException(ApiMessageKeys.FieldNonNegative, ApiFieldKeys.DefaultWeight);
+        if (x.DefaultPrice < 0) throw new ValidationException(ApiMessageKeys.FieldNonNegative, ApiFieldKeys.DefaultPrice);
+        if (x.DefaultAssemblyPrice < 0) throw new ValidationException(ApiMessageKeys.FieldNonNegative, ApiFieldKeys.DefaultAssemblyPrice);
+        if (x.DefaultDisassemblyPrice < 0) throw new ValidationException(ApiMessageKeys.FieldNonNegative, ApiFieldKeys.DefaultDisassemblyPrice);
+        if (await _item.AnyAsync(y => y.Id != x.Id && y.Code == x.Code)) throw new ConflictException(ApiMessageKeys.DuplicateCode);
+        if (await _itemCategory.GetByIdAsync(x.CategoryId) == null) throw new NotFoundException(ApiMessageKeys.EntityNotFound, ApiEntityKeys.ItemCategory);
+        if ((!x.CanBeAssembled && x.DefaultAssemblyPrice != 0) || (!x.CanBeDisassembled && x.DefaultDisassemblyPrice != 0)) throw new ValidationException(ApiMessageKeys.InvalidAssemblyPrices);
     }
     private static void ValidateRequest(object request)
     {
         var errors = new List<ValidationResult>();
         if (!Validator.TryValidateObject(request, new ValidationContext(request), errors, true))
-            throw new ValidationException(errors.Select(x => x.ErrorMessage ?? "Invalid value.").ToList());
+            throw new ValidationException(errors.Select(x => x.ErrorMessage ?? ApiMessageKeys.InvalidRequestValue).ToList());
     }
     private static string? Normalize(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
     private async Task<ItemDto> MapAsync(Item x)
@@ -187,7 +187,7 @@ public class ItemService : IItemService
     CancellationToken cancellationToken = default)
     {
         if (request.CategoryId == Guid.Empty)
-            throw new ValidationException("Invalid categoryId.");
+            throw new ValidationException(ApiMessageKeys.InvalidFieldValue, ApiFieldKeys.ItemCategoryId);
 
         var search = Normalize(request.Search);
         var descending = request.SortDescending;
@@ -221,7 +221,7 @@ public class ItemService : IItemService
                     : q.OrderBy(x => x.CreatedDate),
 
                 _ => throw new ValidationException(
-                    "Invalid item sorting field.")
+                    ApiMessageKeys.InvalidFieldValue, ApiFieldKeys.SortBy)
             };
 
         var result = await _item.GetPagedAsync(

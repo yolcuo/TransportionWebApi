@@ -1,3 +1,4 @@
+using TransportionWebApi.Core.Constants;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
@@ -110,29 +111,29 @@ public class AddressPricingParameterService : IAddressPricingParameterService
     {
         var entity = await _addressPricingParameter.GetByIdAsync(id);
         if (entity == null) return false;
-        if (await _priceCalculation.AnyAsync(x => x.AddressPricingParameterId == id)) throw new ConflictException("Record is referenced by PriceCalculation.");
+        if (await _priceCalculation.AnyAsync(x => x.AddressPricingParameterId == id)) throw new ConflictException(ApiMessageKeys.RecordReferenced, ApiEntityKeys.PriceCalculation);
         _addressPricingParameter.Delete(entity);
         await _unitOfWork.SaveChangesAsync();
         return true;
     }
     private async Task ValidateAsync(AddressPricingParameter x)
     {
-        if (x.FloorPricePerFloor < 0) throw new ValidationException("FloorPricePerFloor cannot be negative.");
-        if (x.WalkingPricePerMeter < 0) throw new ValidationException("WalkingPricePerMeter cannot be negative.");
-        if (x.NoParkingAreaFee < 0) throw new ValidationException("NoParkingAreaFee cannot be negative.");
-        if (x.ParkingPermitFee < 0) throw new ValidationException("ParkingPermitFee cannot be negative.");
-        if (x.ExternalLiftFee < 0) throw new ValidationException("ExternalLiftFee cannot be negative.");
-        if (x.StreetClosureFee < 0) throw new ValidationException("StreetClosureFee cannot be negative.");
-        if (x.StreetClosurePermitFee < 0) throw new ValidationException("StreetClosurePermitFee cannot be negative.");
-        if (x.ValidFrom == default || (x.ValidUntil.HasValue && x.ValidUntil.Value <= x.ValidFrom)) throw new ValidationException("Invalid validity interval.");
-        if (await _addressPricingParameter.AnyAsync(y => y.Id != x.Id && y.ValidFrom == x.ValidFrom)) throw new ConflictException("Duplicate validity start.");
-        if (x.IsActive && await _addressPricingParameter.AnyAsync(y => y.Id != x.Id && y.IsActive && (!x.ValidUntil.HasValue || y.ValidFrom < x.ValidUntil.Value) && (!y.ValidUntil.HasValue || x.ValidFrom < y.ValidUntil.Value))) throw new ConflictException("Overlapping active pricing intervals.");
+        if (x.FloorPricePerFloor < 0) throw new ValidationException(ApiMessageKeys.FieldNonNegative, ApiFieldKeys.FloorPricePerFloor);
+        if (x.WalkingPricePerMeter < 0) throw new ValidationException(ApiMessageKeys.FieldNonNegative, ApiFieldKeys.WalkingPricePerMeter);
+        if (x.NoParkingAreaFee < 0) throw new ValidationException(ApiMessageKeys.FieldNonNegative, ApiFieldKeys.NoParkingAreaFee);
+        if (x.ParkingPermitFee < 0) throw new ValidationException(ApiMessageKeys.FieldNonNegative, ApiFieldKeys.ParkingPermitFee);
+        if (x.ExternalLiftFee < 0) throw new ValidationException(ApiMessageKeys.FieldNonNegative, ApiFieldKeys.ExternalLiftFee);
+        if (x.StreetClosureFee < 0) throw new ValidationException(ApiMessageKeys.FieldNonNegative, ApiFieldKeys.StreetClosureFee);
+        if (x.StreetClosurePermitFee < 0) throw new ValidationException(ApiMessageKeys.FieldNonNegative, ApiFieldKeys.StreetClosurePermitFee);
+        if (x.ValidFrom == default || (x.ValidUntil.HasValue && x.ValidUntil.Value <= x.ValidFrom)) throw new ValidationException(ApiMessageKeys.InvalidValidityInterval);
+        if (await _addressPricingParameter.AnyAsync(y => y.Id != x.Id && y.ValidFrom == x.ValidFrom)) throw new ConflictException(ApiMessageKeys.DuplicateValidityStart);
+        if (x.IsActive && await _addressPricingParameter.AnyAsync(y => y.Id != x.Id && y.IsActive && (!x.ValidUntil.HasValue || y.ValidFrom < x.ValidUntil.Value) && (!y.ValidUntil.HasValue || x.ValidFrom < y.ValidUntil.Value))) throw new ConflictException(ApiMessageKeys.OverlappingPricingIntervals);
     }
     private static void ValidateRequest(object request)
     {
         var errors = new List<ValidationResult>();
         if (!Validator.TryValidateObject(request, new ValidationContext(request), errors, true))
-            throw new ValidationException(errors.Select(x => x.ErrorMessage ?? "Invalid value.").ToList());
+            throw new ValidationException(errors.Select(x => x.ErrorMessage ?? ApiMessageKeys.InvalidRequestValue).ToList());
     }
     private static string? Normalize(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
     private async Task<AddressPricingParameterDto> MapAsync(AddressPricingParameter x)
@@ -163,7 +164,7 @@ public class AddressPricingParameterService : IAddressPricingParameterService
         if (!string.IsNullOrWhiteSpace(request.Search))
         {
             throw new ValidationException(
-                "Text search is not supported for address pricing parameters.");
+                ApiMessageKeys.AddressPricingSearchNotSupported);
         }
 
         var descending = request.SortDescending;
@@ -217,7 +218,7 @@ public class AddressPricingParameterService : IAddressPricingParameterService
                     : q.OrderBy(x => x.CreatedDate),
 
                 _ => throw new ValidationException(
-                    "Invalid address pricing parameter sorting field.")
+                    ApiMessageKeys.InvalidFieldValue, ApiFieldKeys.SortBy)
             };
 
         var result = await _addressPricingParameter.GetPagedAsync(

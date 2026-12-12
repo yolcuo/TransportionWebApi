@@ -91,7 +91,7 @@ string? transportionRequest)
             if (string.IsNullOrWhiteSpace(refreshToken))
             {
                 throw new UnauthorizedException(
-                    "Refresh token is missing.");
+                    ApiMessageKeys.RefreshTokenMissing);
             }
 
             TransportionWebApi.BL.Models.AuthenticationResult result;
@@ -216,7 +216,7 @@ string? transportionRequest)
                 personnelId == Guid.Empty)
             {
                 throw new UnauthorizedException(
-                    "Invalid personnel identity.");
+                    ApiMessageKeys.InvalidPersonnelIdentity);
             }
 
             return personnelId;
@@ -232,7 +232,7 @@ string? transportionRequest)
                 sessionId == Guid.Empty)
             {
                 throw new UnauthorizedException(
-                    "Invalid session identity.");
+                    ApiMessageKeys.InvalidSessionIdentity);
             }
 
             return sessionId;
@@ -259,7 +259,7 @@ string? transportionRequest)
                 StringComparison.Ordinal))
             {
                 throw new ValidationException(
-                    "Invalid or missing X-Transportion-Request header.");
+                    ApiMessageKeys.InvalidAuthRequestHeader);
             }
         }
     }

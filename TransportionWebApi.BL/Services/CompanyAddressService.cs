@@ -55,7 +55,7 @@ public class CompanyAddressService : ICompanyAddressService
     }
     public async Task<List<CompanyAddressDto>> GetAllAsync(Guid? companyId = null)
     {
-        if (companyId == Guid.Empty) throw new ValidationException("Invalid companyId.");
+        if (companyId == Guid.Empty) throw new ValidationException(ApiMessageKeys.InvalidFieldValue, ApiFieldKeys.CompanyId);
         var rows = await _companyAddress.GetAllAsync(x => (!companyId.HasValue || x.CompanyId == companyId.Value));
         var result = new List<CompanyAddressDto>();
         foreach (var row in rows.OrderBy(x => x.AddressTitle))
@@ -147,30 +147,30 @@ public class CompanyAddressService : ICompanyAddressService
     {
         var entity = await _companyAddress.GetByIdAsync(id);
         if (entity == null) return false;
-        if (await _transportAssignment.AnyAsync(x => x.CompanyAddressId == id)) throw new ConflictException("Record is referenced by TransportAssignment.");
-        if (await _priceCalculation.AnyAsync(x => x.CompanyAddressId == id)) throw new ConflictException("Record is referenced by PriceCalculation.");
+        if (await _transportAssignment.AnyAsync(x => x.CompanyAddressId == id)) throw new ConflictException(ApiMessageKeys.RecordReferenced, ApiEntityKeys.TransportAssignment);
+        if (await _priceCalculation.AnyAsync(x => x.CompanyAddressId == id)) throw new ConflictException(ApiMessageKeys.RecordReferenced, ApiEntityKeys.PriceCalculation);
         _companyAddress.Delete(entity);
         await _unitOfWork.SaveChangesAsync();
         return true;
     }
     private async Task ValidateAsync(CompanyAddress x)
     {
-        if (x.CompanyId == Guid.Empty) throw new ValidationException("CompanyId is required.");
-        if (x.CountryId == Guid.Empty) throw new ValidationException("CountryId is required.");
-        if (x.CityId == Guid.Empty) throw new ValidationException("CityId is required.");
-        if (x.PostalCodeId == Guid.Empty) throw new ValidationException("PostalCodeId is required.");
+        if (x.CompanyId == Guid.Empty) throw new ValidationException(ApiMessageKeys.FieldRequired, ApiFieldKeys.CompanyId);
+        if (x.CountryId == Guid.Empty) throw new ValidationException(ApiMessageKeys.FieldRequired, ApiFieldKeys.CountryId);
+        if (x.CityId == Guid.Empty) throw new ValidationException(ApiMessageKeys.FieldRequired, ApiFieldKeys.CityId);
+        if (x.PostalCodeId == Guid.Empty) throw new ValidationException(ApiMessageKeys.FieldRequired, ApiFieldKeys.PostalCodeId);
         if (await _company.GetByIdAsync(x.CompanyId) == null) throw new NotFoundException(ApiMessageKeys.EntityNotFound, ApiEntityKeys.Company);
         var country = await _country.GetByIdAsync(x.CountryId) ?? throw new NotFoundException(ApiMessageKeys.EntityNotFound, ApiEntityKeys.Country);
         var city = await _city.GetByIdAsync(x.CityId) ?? throw new NotFoundException(ApiMessageKeys.EntityNotFound, ApiEntityKeys.City);
         var postal = await _postalCode.GetByIdAsync(x.PostalCodeId) ?? throw new NotFoundException(ApiMessageKeys.EntityNotFound, ApiEntityKeys.PostalCode);
-        if (city.CountryId != country.Id || postal.CityId != city.Id) throw new ValidationException("Inconsistent address location.");
-        if (x.Latitude.HasValue != x.Longitude.HasValue || x.Latitude < -90 || x.Latitude > 90 || x.Longitude < -180 || x.Longitude > 180) throw new ValidationException("Invalid coordinates.");
+        if (city.CountryId != country.Id || postal.CityId != city.Id) throw new ValidationException(ApiMessageKeys.InconsistentLocation);
+        if (x.Latitude.HasValue != x.Longitude.HasValue || x.Latitude < -90 || x.Latitude > 90 || x.Longitude < -180 || x.Longitude > 180) throw new ValidationException(ApiMessageKeys.InvalidCoordinates);
     }
     private static void ValidateRequest(object request)
     {
         var errors = new List<ValidationResult>();
         if (!Validator.TryValidateObject(request, new ValidationContext(request), errors, true))
-            throw new ValidationException(errors.Select(x => x.ErrorMessage ?? "Invalid value.").ToList());
+            throw new ValidationException(errors.Select(x => x.ErrorMessage ?? ApiMessageKeys.InvalidRequestValue).ToList());
     }
     private static string? Normalize(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
     private async Task<CompanyAddressDto> MapAsync(CompanyAddress x)
@@ -238,7 +238,7 @@ public class CompanyAddressService : ICompanyAddressService
     CancellationToken cancellationToken = default)
     {
         if (request.CompanyId == Guid.Empty)
-            throw new ValidationException("Invalid companyId.");
+            throw new ValidationException(ApiMessageKeys.InvalidFieldValue, ApiFieldKeys.CompanyId);
 
         var search = Normalize(request.Search);
         var descending = request.SortDescending;
@@ -260,7 +260,7 @@ public class CompanyAddressService : ICompanyAddressService
                     : q.OrderBy(x => x.CreatedDate),
 
                 _ => throw new ValidationException(
-                    "Invalid company address sorting field.")
+                    ApiMessageKeys.InvalidFieldValue, ApiFieldKeys.SortBy)
             };
 
         var result = await _companyAddress.GetPagedAsync(

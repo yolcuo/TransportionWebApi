@@ -348,7 +348,7 @@ namespace TransportionWebApi.DAL.Seed
 
             if (managerRole == null)
             {
-                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.Role);
+                throw new NotFoundException(ApiMessageKeys.EntityNotFound, ApiEntityKeys.Role);
             }
 
             var permissionCodes = new[]
@@ -366,7 +366,7 @@ namespace TransportionWebApi.DAL.Seed
 
             if (permissions.Count != permissionCodes.Length)
             {
-                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.Role);
+                throw new NotFoundException(ApiMessageKeys.EntityNotFound, ApiEntityKeys.Role);
             }
 
             var existingPermissionIds = await context.RolePermissions

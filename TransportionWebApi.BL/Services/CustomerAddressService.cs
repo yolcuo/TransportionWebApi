@@ -40,7 +40,7 @@ public class CustomerAddressService : ICustomerAddressService
     }
     public async Task<List<CustomerAddressDto>> GetAllAsync(Guid? customerId = null)
     {
-        if (customerId == Guid.Empty) throw new ValidationException("Invalid customerId.");
+        if (customerId == Guid.Empty) throw new ValidationException(ApiMessageKeys.InvalidFieldValue, ApiFieldKeys.CustomerId);
         var rows = await _customerAddress.GetAllAsync(x => (!customerId.HasValue || x.CustomerId == customerId.Value));
         var result = new List<CustomerAddressDto>();
         foreach (var row in rows.OrderBy(x => x.AddressTitle))
@@ -77,21 +77,21 @@ public class CustomerAddressService : ICustomerAddressService
                 foreach (var old in defaults) { old.IsDefault = false; _customerAddress.Update(old); }
                 await _unitOfWork.SaveChangesAsync();
             }
-        entity.CustomerId = candidate.CustomerId;
-        entity.AddressTitle = candidate.AddressTitle;
-        entity.AddressType = candidate.AddressType;
-        entity.CountryId = candidate.CountryId;
-        entity.CityId = candidate.CityId;
-        entity.PostalCodeId = candidate.PostalCodeId;
-        entity.Street = candidate.Street;
-        entity.HouseNumber = candidate.HouseNumber;
-        entity.FloorNumber = candidate.FloorNumber;
-        entity.AddressDetail = candidate.AddressDetail;
-        entity.IsDefault = candidate.IsDefault;
-        entity.IsBillingAddress = candidate.IsBillingAddress;
-        await _customerAddress.AddAsync(entity);
-        await _unitOfWork.SaveChangesAsync();
-        await _unitOfWork.CommitTransactionAsync();
+            entity.CustomerId = candidate.CustomerId;
+            entity.AddressTitle = candidate.AddressTitle;
+            entity.AddressType = candidate.AddressType;
+            entity.CountryId = candidate.CountryId;
+            entity.CityId = candidate.CityId;
+            entity.PostalCodeId = candidate.PostalCodeId;
+            entity.Street = candidate.Street;
+            entity.HouseNumber = candidate.HouseNumber;
+            entity.FloorNumber = candidate.FloorNumber;
+            entity.AddressDetail = candidate.AddressDetail;
+            entity.IsDefault = candidate.IsDefault;
+            entity.IsBillingAddress = candidate.IsBillingAddress;
+            await _customerAddress.AddAsync(entity);
+            await _unitOfWork.SaveChangesAsync();
+            await _unitOfWork.CommitTransactionAsync();
         }
         catch { await _unitOfWork.RollbackTransactionAsync(); throw; }
         return await MapAsync(entity);
@@ -127,20 +127,20 @@ public class CustomerAddressService : ICustomerAddressService
                 foreach (var old in defaults) { old.IsDefault = false; _customerAddress.Update(old); }
                 await _unitOfWork.SaveChangesAsync();
             }
-        entity.AddressTitle = candidate.AddressTitle;
-        entity.AddressType = candidate.AddressType;
-        entity.CountryId = candidate.CountryId;
-        entity.CityId = candidate.CityId;
-        entity.PostalCodeId = candidate.PostalCodeId;
-        entity.Street = candidate.Street;
-        entity.HouseNumber = candidate.HouseNumber;
-        entity.FloorNumber = candidate.FloorNumber;
-        entity.AddressDetail = candidate.AddressDetail;
-        entity.IsDefault = candidate.IsDefault;
-        entity.IsBillingAddress = candidate.IsBillingAddress;
-        _customerAddress.Update(entity);
-        await _unitOfWork.SaveChangesAsync();
-        await _unitOfWork.CommitTransactionAsync();
+            entity.AddressTitle = candidate.AddressTitle;
+            entity.AddressType = candidate.AddressType;
+            entity.CountryId = candidate.CountryId;
+            entity.CityId = candidate.CityId;
+            entity.PostalCodeId = candidate.PostalCodeId;
+            entity.Street = candidate.Street;
+            entity.HouseNumber = candidate.HouseNumber;
+            entity.FloorNumber = candidate.FloorNumber;
+            entity.AddressDetail = candidate.AddressDetail;
+            entity.IsDefault = candidate.IsDefault;
+            entity.IsBillingAddress = candidate.IsBillingAddress;
+            _customerAddress.Update(entity);
+            await _unitOfWork.SaveChangesAsync();
+            await _unitOfWork.CommitTransactionAsync();
         }
         catch { await _unitOfWork.RollbackTransactionAsync(); throw; }
         return await MapAsync(entity);
@@ -155,22 +155,22 @@ public class CustomerAddressService : ICustomerAddressService
     }
     private async Task ValidateAsync(CustomerAddress x)
     {
-        if (x.CustomerId == Guid.Empty) throw new ValidationException("CustomerId is required.");
-        if (!Enum.IsDefined(x.AddressType)) throw new ValidationException("Invalid AddressType.");
-        if (x.CountryId == Guid.Empty) throw new ValidationException("CountryId is required.");
-        if (x.CityId == Guid.Empty) throw new ValidationException("CityId is required.");
-        if (x.PostalCodeId == Guid.Empty) throw new ValidationException("PostalCodeId is required.");
-        if (await _customer.GetByIdAsync(x.CustomerId) == null) throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.Customer);
-        var country = await _country.GetByIdAsync(x.CountryId) ?? throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.Country);
-        var city = await _city.GetByIdAsync(x.CityId) ?? throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.City);
-        var postal = await _postalCode.GetByIdAsync(x.PostalCodeId) ?? throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.PostalCode);
-        if (city.CountryId != country.Id || postal.CityId != city.Id) throw new ValidationException("Inconsistent address location.");
+        if (x.CustomerId == Guid.Empty) throw new ValidationException(ApiMessageKeys.FieldRequired, ApiFieldKeys.CustomerId);
+        if (!Enum.IsDefined(x.AddressType)) throw new ValidationException(ApiMessageKeys.InvalidFieldValue, ApiFieldKeys.AddressType);
+        if (x.CountryId == Guid.Empty) throw new ValidationException(ApiMessageKeys.FieldRequired, ApiFieldKeys.CountryId);
+        if (x.CityId == Guid.Empty) throw new ValidationException(ApiMessageKeys.FieldRequired, ApiFieldKeys.CityId);
+        if (x.PostalCodeId == Guid.Empty) throw new ValidationException(ApiMessageKeys.FieldRequired, ApiFieldKeys.PostalCodeId);
+        if (await _customer.GetByIdAsync(x.CustomerId) == null) throw new NotFoundException(ApiMessageKeys.EntityNotFound, ApiEntityKeys.Customer);
+        var country = await _country.GetByIdAsync(x.CountryId) ?? throw new NotFoundException(ApiMessageKeys.EntityNotFound, ApiEntityKeys.Country);
+        var city = await _city.GetByIdAsync(x.CityId) ?? throw new NotFoundException(ApiMessageKeys.EntityNotFound, ApiEntityKeys.City);
+        var postal = await _postalCode.GetByIdAsync(x.PostalCodeId) ?? throw new NotFoundException(ApiMessageKeys.EntityNotFound, ApiEntityKeys.PostalCode);
+        if (city.CountryId != country.Id || postal.CityId != city.Id) throw new ValidationException(ApiMessageKeys.InconsistentLocation);
     }
     private static void ValidateRequest(object request)
     {
         var errors = new List<ValidationResult>();
         if (!Validator.TryValidateObject(request, new ValidationContext(request), errors, true))
-            throw new ValidationException(errors.Select(x => x.ErrorMessage ?? "Invalid value.").ToList());
+            throw new ValidationException(errors.Select(x => x.ErrorMessage ?? ApiMessageKeys.InvalidRequestValue).ToList());
     }
     private static string? Normalize(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
     private async Task<CustomerAddressDto> MapAsync(CustomerAddress x)
@@ -215,7 +215,7 @@ public class CustomerAddressService : ICustomerAddressService
     CancellationToken cancellationToken = default)
     {
         if (request.CustomerId == Guid.Empty)
-            throw new ValidationException("Invalid customerId.");
+            throw new ValidationException(ApiMessageKeys.InvalidFieldValue, ApiFieldKeys.CustomerId);
 
         var search = Normalize(request.Search);
         var descending = request.SortDescending;
@@ -241,7 +241,7 @@ public class CustomerAddressService : ICustomerAddressService
                     : q.OrderBy(x => x.CreatedDate),
 
                 _ => throw new ValidationException(
-                    "Invalid customer address sorting field.")
+                    ApiMessageKeys.InvalidFieldValue, ApiFieldKeys.SortBy)
             };
 
         var result = await _customerAddress.GetPagedAsync(

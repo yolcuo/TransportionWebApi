@@ -44,5 +44,8 @@ namespace TransportionWebApi.Entities.DTOs.Customer
             CustomerType == CustomerType.Corporate
                 ? CompanyName ?? string.Empty
                 : FullName;
+        public string? Telephone1CallUri { get; set; }
+
+        public string? Telephone2CallUri { get; set; }
     }
 }

@@ -1,3 +1,4 @@
+using TransportionWebApi.Core.Constants;
 using System;
 using System.ComponentModel.DataAnnotations;
 using TransportionWebApi.Entities.Enums;
@@ -6,10 +7,10 @@ namespace TransportionWebApi.Entities.DTOs.TransportAssignment
 {
     public class UpdateTransportAssignmentStatusDto
     {
-        [Required]
+        [Required(ErrorMessage = ApiValidationKeys.StatusRequired)]
         public TransportAssignmentStatus Status { get; set; }
 
-        [MaxLength(2000)]
+        [MaxLength(2000, ErrorMessage = ApiValidationKeys.DescriptionMaxLength2000)]
         public string? Description { get; set; }
 
     }

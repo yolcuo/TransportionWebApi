@@ -1,3 +1,4 @@
+using TransportionWebApi.Core.Constants;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
@@ -104,25 +105,25 @@ public class ProductService : IProductService
     {
         var entity = await _product.GetByIdAsync(id);
         if (entity == null) return false;
-        if (await _transportCartItem.AnyAsync(x => x.ProductId == id)) throw new ConflictException("Record is referenced by TransportCartItem.");
+        if (await _transportCartItem.AnyAsync(x => x.ProductId == id)) throw new ConflictException(ApiMessageKeys.RecordReferenced, ApiEntityKeys.TransportCartItem);
         _product.Delete(entity);
         await _unitOfWork.SaveChangesAsync();
         return true;
     }
     private async Task ValidateAsync(Product x)
     {
-        if (x.SalePrice < 0) throw new ValidationException("SalePrice cannot be negative.");
-        if (x.RentalPrice < 0) throw new ValidationException("RentalPrice cannot be negative.");
-        if (x.RentalPriceType.HasValue && !Enum.IsDefined(x.RentalPriceType.Value)) throw new ValidationException("Invalid RentalPriceType.");
-        if (await _product.AnyAsync(y => y.Id != x.Id && y.Code == x.Code)) throw new ConflictException("Duplicate Code.");
-        if (!x.CanBeSold && !x.CanBeRented) throw new ValidationException("Product must be available for sale or rental.");
-        if (x.CanBeSold != x.SalePrice.HasValue || x.CanBeRented != x.RentalPrice.HasValue || x.CanBeRented != x.RentalPriceType.HasValue) throw new ValidationException("Inconsistent product pricing.");
+        if (x.SalePrice < 0) throw new ValidationException(ApiMessageKeys.FieldNonNegative, ApiFieldKeys.SalePrice);
+        if (x.RentalPrice < 0) throw new ValidationException(ApiMessageKeys.FieldNonNegative, ApiFieldKeys.RentalPrice);
+        if (x.RentalPriceType.HasValue && !Enum.IsDefined(x.RentalPriceType.Value)) throw new ValidationException(ApiMessageKeys.InvalidFieldValue, ApiFieldKeys.RentalPriceType);
+        if (await _product.AnyAsync(y => y.Id != x.Id && y.Code == x.Code)) throw new ConflictException(ApiMessageKeys.DuplicateCode);
+        if (!x.CanBeSold && !x.CanBeRented) throw new ValidationException(ApiMessageKeys.ProductSaleOrRentalRequired);
+        if (x.CanBeSold != x.SalePrice.HasValue || x.CanBeRented != x.RentalPrice.HasValue || x.CanBeRented != x.RentalPriceType.HasValue) throw new ValidationException(ApiMessageKeys.InconsistentProductPricing);
     }
     private static void ValidateRequest(object request)
     {
         var errors = new List<ValidationResult>();
         if (!Validator.TryValidateObject(request, new ValidationContext(request), errors, true))
-            throw new ValidationException(errors.Select(x => x.ErrorMessage ?? "Invalid value.").ToList());
+            throw new ValidationException(errors.Select(x => x.ErrorMessage ?? ApiMessageKeys.InvalidRequestValue).ToList());
     }
     private static string? Normalize(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
     private async Task<ProductDto> MapAsync(Product x)
@@ -174,7 +175,7 @@ public class ProductService : IProductService
                 null or "" or "createddate" =>
                     Sort(query, x => x.CreatedDate),
 
-                _ => throw new ValidationException("Invalid SortBy.")
+                _ => throw new ValidationException(ApiMessageKeys.InvalidFieldValue, ApiFieldKeys.SortBy)
             },
             x =>
                 (!request.CanBeSold.HasValue ||

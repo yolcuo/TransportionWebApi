@@ -1,4 +1,5 @@
-﻿using System.Linq.Expressions;
+﻿using TransportionWebApi.Core.Constants;
+using System.Linq.Expressions;
 using TransportionWebApi.BL.Interfaces;
 using TransportionWebApi.Core.Exceptions;
 using TransportionWebApi.Core.Interfaces.Repositories;
@@ -135,7 +136,7 @@ namespace TransportionWebApi.BL.Services
                     null or "" or "createddate" =>
                         Sort(query, x => x.CreatedDate),
 
-                    _ => throw new ValidationException("Invalid SortBy.")
+                    _ => throw new ValidationException(ApiMessageKeys.InvalidFieldValue, ApiFieldKeys.SortBy)
                 },
                 x =>
                     (module == null ||

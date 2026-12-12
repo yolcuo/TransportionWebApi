@@ -1,4 +1,5 @@
-﻿using System.Text;
+﻿using TransportionWebApi.Core.Constants;
+using System.Text;
 using TransportionWebApi.BL.Interfaces;
 using TransportionWebApi.Core.Exceptions;
 
@@ -14,33 +15,31 @@ namespace TransportionWebApi.BL.Services
 
         public void ValidatePassword(string password)
         {
-            var errors = new List<string>();
+            var errors = new List<LocalizedValidationError>();
 
             if (string.IsNullOrWhiteSpace(password))
             {
                 throw new ValidationException(
-                    "Password is required.");
+                    ApiMessageKeys.FieldRequired, ApiFieldKeys.Password);
             }
 
             if (password.Length < MinimumPasswordLength)
             {
                 errors.Add(
-                    $"Password must contain at least " +
-                    $"{MinimumPasswordLength} characters.");
+                    new LocalizedValidationError(ApiMessageKeys.PasswordMinimumLength, MinimumPasswordLength));
             }
 
             if (Encoding.UTF8.GetByteCount(password)
                 > MaximumPasswordBytes)
             {
                 errors.Add(
-                    $"Password cannot exceed " +
-                    $"{MaximumPasswordBytes} UTF-8 bytes.");
+                    new LocalizedValidationError(ApiMessageKeys.PasswordMaximumBytes, MaximumPasswordBytes));
             }
 
             if (password.Contains('\0'))
             {
                 errors.Add(
-                    "Password contains an invalid character.");
+                    ApiMessageKeys.PasswordInvalidCharacter);
             }
 
             if (errors.Count > 0)

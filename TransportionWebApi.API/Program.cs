@@ -183,24 +183,54 @@ builder.Services.AddOpenApi(options =>
 
 builder.Services.Configure<ApiBehaviorOptions>(options =>
 {
+    // Let our localized status-code fallback handle empty client errors.
+    options.SuppressMapClientErrors = true;
     options.InvalidModelStateResponseFactory = context =>
     {
         var localizer = context.HttpContext.RequestServices
             .GetRequiredService<IStringLocalizer<ApiMessages>>();
 
-        var errors = context.ModelState.Values
-            .SelectMany(x => x.Errors)
-            .Select(x =>
+        var knownTranslations = localizer.GetAllStrings(
+            includeParentCultures: true)
+            .ToList();
+
+        var translatedValues = knownTranslations
+            .Select(x => x.Value)
+            .ToHashSet(StringComparer.Ordinal);
+
+        var fields = knownTranslations
+            .Where(x => x.Name.StartsWith("Field.", StringComparison.Ordinal))
+            .GroupBy(x => x.Name["Field.".Length..],
+                StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(x => x.Key, x => x.First().Value,
+                StringComparer.OrdinalIgnoreCase);
+
+        var errors = context.ModelState
+            .SelectMany(entry => entry.Value!.Errors.Select(error =>
             {
-                if (string.IsNullOrWhiteSpace(x.ErrorMessage) ||
-                    x.Exception != null)
+                if (error.Exception == null &&
+                    !string.IsNullOrWhiteSpace(error.ErrorMessage))
                 {
-                    return localizer[
-                        ApiMessageKeys.InvalidRequestValue].Value;
+                    var localized = localizer[error.ErrorMessage];
+                    if (!localized.ResourceNotFound)
+                        return localized.Value;
+
+                    // MVC already localizes explicit DataAnnotations messages.
+                    if (translatedValues.Contains(error.ErrorMessage))
+                        return error.ErrorMessage;
                 }
 
-                return localizer[x.ErrorMessage].Value;
-            })
+                // Invalid JSON, model binding and implicit required messages.
+                // Never echo user input or formatter exception details.
+                var field = entry.Key.Split('.').LastOrDefault() ?? "";
+                var index = field.IndexOf('[');
+                if (index >= 0)
+                    field = field[..index];
+
+                return fields.TryGetValue(field, out var label)
+                    ? localizer[ApiMessageKeys.InvalidFieldValue, label].Value
+                    : localizer[ApiMessageKeys.InvalidRequestValue].Value;
+            }))
             .ToList();
 
         var response = ApiResponse<object>.Fail(
@@ -401,10 +431,60 @@ if (app.Configuration.GetValue<bool>(
 }
 app.UseRequestLocalization();
 
-app.UseMiddleware<ExceptionMiddleware>();
-// Exception Middleware
+app.Use(async (context, next) =>
+{
+    context.Response.OnStarting(() =>
+    {
+        if (!context.Request.Path.StartsWithSegments("/api"))
+            return Task.CompletedTask;
+
+        var vary = context.Response.Headers["Vary"].ToString();
+        if (!vary.Split(',', StringSplitOptions.TrimEntries)
+            .Any(x => x == "*" ||
+                x.Equals("Accept-Language", StringComparison.OrdinalIgnoreCase)))
+        {
+            context.Response.Headers.Append("Vary", "Accept-Language");
+        }
+
+        return Task.CompletedTask;
+    });
+
+    await next(context);
+});
 
 app.UseMiddleware<ExceptionMiddleware>();
+
+// Empty framework error responses (e.g. unknown route / wrong method).
+app.UseStatusCodePages(async statusContext =>
+{
+    var context = statusContext.HttpContext;
+    if (!context.Request.Path.StartsWithSegments("/api"))
+        return;
+
+    var key = context.Response.StatusCode switch
+    {
+        StatusCodes.Status400BadRequest => ApiMessageKeys.InvalidRequestValue,
+        StatusCodes.Status401Unauthorized => ApiMessageKeys.Unauthorized,
+        StatusCodes.Status403Forbidden => ApiMessageKeys.Forbidden,
+        StatusCodes.Status404NotFound => ApiMessageKeys.NotFound,
+        StatusCodes.Status405MethodNotAllowed => ApiMessageKeys.MethodNotAllowed,
+        StatusCodes.Status409Conflict => ApiMessageKeys.Conflict,
+        StatusCodes.Status415UnsupportedMediaType => ApiMessageKeys.UnsupportedMediaType,
+        StatusCodes.Status429TooManyRequests => ApiMessageKeys.TooManyRequests,
+        StatusCodes.Status500InternalServerError => ApiMessageKeys.UnexpectedError,
+        _ => null
+    };
+
+    if (key == null)
+        return;
+
+    var localizer = context.RequestServices
+        .GetRequiredService<IStringLocalizer<ApiMessages>>();
+
+    await context.Response.WriteAsJsonAsync(
+        ApiResponse<object>.Fail(localizer[key].Value),
+        cancellationToken: context.RequestAborted);
+});
 
 app.UseHttpsRedirection();
 
@@ -473,16 +553,26 @@ app.Use(async (context, next) =>
             endpoint.Metadata
                 .GetMetadata<IAllowAnonymous>() != null;
 
+        var isSelfProfileAction =
+            action.ControllerTypeInfo.AsType() == typeof(ProfileController) &&
+            (action.ActionName == nameof(ProfileController.GetLanguage) ||
+             action.ActionName == nameof(ProfileController.UpdateLanguage)) &&
+            context.User.Identity?.IsAuthenticated == true &&
+            !allowsAnonymous;
+
         if ((!hasPermissionAttribute &&
-     !hasDynamicPermissionAttribute) ||
-    allowsAnonymous)
+             !hasDynamicPermissionAttribute &&
+             !isSelfProfileAction) ||
+            allowsAnonymous)
         {
             context.Response.StatusCode =
                 StatusCodes.Status403Forbidden;
 
+            var localizer = context.RequestServices
+                .GetRequiredService<IStringLocalizer<ApiMessages>>();
+
             var response = ApiResponse<object>.Fail(
-                "Permission authorization is not " +
-                "configured for this endpoint.");
+                localizer[ApiMessageKeys.PermissionNotConfigured].Value);
 
             await context.Response.WriteAsJsonAsync(
                 response,

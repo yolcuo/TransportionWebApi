@@ -223,7 +223,7 @@
     <value>Hesaplama versiyonu</value>
   </data>
   <data name="Field.ChangeReason" xml:space="preserve">
-    <value>	Değişiklik nedeni</value>
+    <value>Değişiklik nedeni</value>
   </data>
   <data name="Field.CityId" xml:space="preserve">
     <value>Şehir</value>
@@ -432,7 +432,7 @@
   <data name="TransportActualDatesUpdated" xml:space="preserve">
     <value>Gerçekleşen taşıma tarihleri başarıyla güncellendi.</value>
   </data>
-  <data name="TransportAssignmentCreate" xml:space="preserve">
+  <data name="TransportAssignmentCreated" xml:space="preserve">
     <value>Firma ataması başarıyla yapıldı.</value>
   </data>
   <data name="TransportAssignmentStatusUpdated" xml:space="preserve">
@@ -467,5 +467,1313 @@
   </data>
   <data name="ValidationFailed" xml:space="preserve">
     <value>Doğrulama başarısız.</value>
+  </data>
+  <data name="ActualDatesInFuture" xml:space="preserve">
+    <value>Gerçekleşen tarihler gelecekte olamaz.</value>
+  </data>
+  <data name="AddressPricingSearchNotSupported" xml:space="preserve">
+    <value>Adres fiyatlandırma parametrelerinde metin araması desteklenmiyor.</value>
+  </data>
+  <data name="AddressRoleExists" xml:space="preserve">
+    <value>Adres işlevi zaten mevcut.</value>
+  </data>
+  <data name="AdminPermissionsImmutable" xml:space="preserve">
+    <value>Yönetici rolünün yetkileri değiştirilemez.</value>
+  </data>
+  <data name="AssemblyNotSupported" xml:space="preserve">
+    <value>Montaj veya demontaj desteklenmiyor.</value>
+  </data>
+  <data name="AssignmentChangedRecalculate" xml:space="preserve">
+    <value>Taşıma ataması değişti. Lütfen fiyatı yeniden hesaplayın.</value>
+  </data>
+  <data name="AssignmentHistoryExists" xml:space="preserve">
+    <value>Atama geçmişi mevcut.</value>
+  </data>
+  <data name="AtLeastOneRole" xml:space="preserve">
+    <value>En az bir rol zorunludur.</value>
+  </data>
+  <data name="BirthDateFuture" xml:space="preserve">
+    <value>Doğum tarihi gelecekte olamaz.</value>
+  </data>
+  <data name="BothDistancesRequired" xml:space="preserve">
+    <value>Her iki mesafe de girilmelidir.</value>
+  </data>
+  <data name="CalculatePriceFirst" xml:space="preserve">
+    <value>Önce fiyatı hesaplayın.</value>
+  </data>
+  <data name="CancellationDetailTooLong" xml:space="preserve">
+    <value>İptal açıklaması çok uzun.</value>
+  </data>
+  <data name="CancellationDetailsOnlyForCancellation" xml:space="preserve">
+    <value>İptal açıklaması yalnızca iptal işleminde girilebilir.</value>
+  </data>
+  <data name="CancellationReasonRequired" xml:space="preserve">
+    <value>İptal nedeni zorunludur.</value>
+  </data>
+  <data name="CannotManageOwnAccount" xml:space="preserve">
+    <value>Bu işlemle kendi hesabınızı yönetemezsiniz.</value>
+  </data>
+  <data name="CartCalculationOverflow" xml:space="preserve">
+    <value>Sepet tutarı sayısal sınırları aşıyor.</value>
+  </data>
+  <data name="CatalogPriceNameImmutable" xml:space="preserve">
+    <value>Katalog fiyatı ve adı değiştirilemez.</value>
+  </data>
+  <data name="CatalogVolumeWeightPositive" xml:space="preserve">
+    <value>Katalog hacmi ve ağırlığı sıfırdan büyük olmalıdır.</value>
+  </data>
+  <data name="CityCountryChangeBlocked" xml:space="preserve">
+    <value>İlişkili kayıtlar bulunduğundan şehrin ülkesi değiştirilemez ({0}).</value>
+  </data>
+  <data name="CityDeleteBlocked" xml:space="preserve">
+    <value>İlişkili kayıtlar bulunduğundan şehir silinemez ({0}).</value>
+  </data>
+  <data name="CityInvalidCountry" xml:space="preserve">
+    <value>Şehrin ülke referansı geçersiz.</value>
+  </data>
+  <data name="CompanyAddressAlreadyAssigned" xml:space="preserve">
+    <value>Firma adresi zaten atanmış.</value>
+  </data>
+  <data name="CompanyAddressMismatch" xml:space="preserve">
+    <value>Adres seçilen firmaya ait değil.</value>
+  </data>
+  <data name="CompanyInformationIncomplete" xml:space="preserve">
+    <value>Firma bilgileri eksik. Güncelledikten sonra yeni teklif oluşturun.</value>
+  </data>
+  <data name="CompanyPickupDistanceRequired" xml:space="preserve">
+    <value>Firma ile alış adresi arasındaki mesafe girilmelidir.</value>
+  </data>
+  <data name="CompleteAddressPricing" xml:space="preserve">
+    <value>Önce adres fiyatlandırma bilgilerini tamamlayın.</value>
+  </data>
+  <data name="CorporateCompanyNameRequired" xml:space="preserve">
+    <value>Kurumsal müşterilerde firma adı zorunludur.</value>
+  </data>
+  <data name="CountryCodeExists" xml:space="preserve">
+    <value>Aynı koda sahip bir ülke zaten mevcut.</value>
+  </data>
+  <data name="CountryCodeTwoLetters" xml:space="preserve">
+    <value>Ülke kodu iki harften oluşmalıdır.</value>
+  </data>
+  <data name="CountryHasCities" xml:space="preserve">
+    <value>İlişkili şehirler bulunduğundan ülke silinemez.</value>
+  </data>
+  <data name="CountryHasCompanyAddresses" xml:space="preserve">
+    <value>İlişkili firma adresleri bulunduğundan ülke silinemez.</value>
+  </data>
+  <data name="CountryHasCustomerAddresses" xml:space="preserve">
+    <value>İlişkili müşteri adresleri bulunduğundan ülke silinemez.</value>
+  </data>
+  <data name="CountryHasTransportAddresses" xml:space="preserve">
+    <value>İlişkili taşıma adresleri bulunduğundan ülke silinemez.</value>
+  </data>
+  <data name="CurrentAssignmentRequired" xml:space="preserve">
+    <value>Güncel firma ataması zorunludur.</value>
+  </data>
+  <data name="CurrentPasswordIncorrect" xml:space="preserve">
+    <value>Mevcut şifre hatalı.</value>
+  </data>
+  <data name="CustomerContactRequired" xml:space="preserve">
+    <value>En az bir telefon numarası veya e-posta adresi zorunludur.</value>
+  </data>
+  <data name="CustomerHasAddresses" xml:space="preserve">
+    <value>İlişkili adresleri bulunduğundan müşteri silinemez.</value>
+  </data>
+  <data name="CustomerHasTransports" xml:space="preserve">
+    <value>İlişkili taşımaları bulunduğundan müşteri silinemez.</value>
+  </data>
+  <data name="DeliveryAddressRequired" xml:space="preserve">
+    <value>Teslim adresi zorunludur.</value>
+  </data>
+  <data name="DeliveryBeforePickup" xml:space="preserve">
+    <value>Teslim tarihi alış tarihinden önce olamaz.</value>
+  </data>
+  <data name="DialCodeRequiredForTelephone" xml:space="preserve">
+    <value>Telefon {0} girildiğinde ülke arama kodu {0} zorunludur.</value>
+  </data>
+  <data name="DimensionsWeightPositive" xml:space="preserve">
+    <value>Boyutlar ve ağırlık sıfırdan büyük olmalıdır.</value>
+  </data>
+  <data name="DistancesOutOfRange" xml:space="preserve">
+    <value>Mesafeler 0 ile 999999 km arasında olmalıdır.</value>
+  </data>
+  <data name="DuplicateCode" xml:space="preserve">
+    <value>Kod zaten mevcut.</value>
+  </data>
+  <data name="DuplicateName" xml:space="preserve">
+    <value>Ad zaten mevcut.</value>
+  </data>
+  <data name="DuplicatePermissions" xml:space="preserve">
+    <value>Yinelenen yetkilere izin verilmez.</value>
+  </data>
+  <data name="DuplicateRoles" xml:space="preserve">
+    <value>Yinelenen rollere izin verilmez.</value>
+  </data>
+  <data name="DuplicateTransportCartLines" xml:space="preserve">
+    <value>Yinelenen taşıma sepeti kalemleri mevcut.</value>
+  </data>
+  <data name="DuplicateValidityStart" xml:space="preserve">
+    <value>Geçerlilik başlangıcı zaten mevcut.</value>
+  </data>
+  <data name="ElevatorUnavailable" xml:space="preserve">
+    <value>Asansör mevcut değil.</value>
+  </data>
+  <data name="EmailBodyTooLong" xml:space="preserve">
+    <value>E-posta içeriği en fazla 10000 karakter olabilir.</value>
+  </data>
+  <data name="EmailRequestIdInUse" xml:space="preserve">
+    <value>İstek kimliği zaten kullanılıyor.</value>
+  </data>
+  <data name="EmailSendingDisabled" xml:space="preserve">
+    <value>E-posta gönderimi şu anda devre dışı.</value>
+  </data>
+  <data name="ExactlyOneTariffRequired" xml:space="preserve">
+    <value>Her tür için tam olarak bir geçerli tarife gereklidir.</value>
+  </data>
+  <data name="Field.ActualDeliveryDate" xml:space="preserve">
+    <value>Gerçek teslim tarihi</value>
+  </data>
+  <data name="Field.ActualPickupDate" xml:space="preserve">
+    <value>Gerçek alış tarihi</value>
+  </data>
+  <data name="Field.AddressDetail" xml:space="preserve">
+    <value>Adres detayı</value>
+  </data>
+  <data name="Field.AddressTitle" xml:space="preserve">
+    <value>Adres başlığı</value>
+  </data>
+  <data name="Field.BaseAmount" xml:space="preserve">
+    <value>Açılış tutarı</value>
+  </data>
+  <data name="Field.BirthDay" xml:space="preserve">
+    <value>Doğum tarihi</value>
+  </data>
+  <data name="Field.Body" xml:space="preserve">
+    <value>E-posta içeriği</value>
+  </data>
+  <data name="Field.CanBeAssembled" xml:space="preserve">
+    <value>Montaj yapılabilir</value>
+  </data>
+  <data name="Field.CanBeDisassembled" xml:space="preserve">
+    <value>Demontaj yapılabilir</value>
+  </data>
+  <data name="Field.CanBeRented" xml:space="preserve">
+    <value>Kiralanabilir</value>
+  </data>
+  <data name="Field.CanBeSold" xml:space="preserve">
+    <value>Satılabilir</value>
+  </data>
+  <data name="Field.CancelledReason" xml:space="preserve">
+    <value>İptal nedeni</value>
+  </data>
+  <data name="Field.CancelledReasonDetail" xml:space="preserve">
+    <value>İptal açıklaması</value>
+  </data>
+  <data name="Field.CategoryId" xml:space="preserve">
+    <value>Eşya kategorisi</value>
+  </data>
+  <data name="Field.ChangeReasonDetail" xml:space="preserve">
+    <value>Değişiklik açıklaması</value>
+  </data>
+  <data name="Field.CityName" xml:space="preserve">
+    <value>Şehir adı</value>
+  </data>
+  <data name="Field.CompanyName" xml:space="preserve">
+    <value>Firma adı</value>
+  </data>
+  <data name="Field.CompanyPickupDistanceKm" xml:space="preserve">
+    <value>Firma–alış mesafesi (km)</value>
+  </data>
+  <data name="Field.ConfirmPassword" xml:space="preserve">
+    <value>Şifre tekrarı</value>
+  </data>
+  <data name="Field.CountryCode" xml:space="preserve">
+    <value>Ülke kodu</value>
+  </data>
+  <data name="Field.CountryName" xml:space="preserve">
+    <value>Ülke adı</value>
+  </data>
+  <data name="Field.CurrentPassword" xml:space="preserve">
+    <value>Mevcut şifre</value>
+  </data>
+  <data name="Field.DefaultAssemblyPrice" xml:space="preserve">
+    <value>Varsayılan montaj fiyatı</value>
+  </data>
+  <data name="Field.DefaultDepth" xml:space="preserve">
+    <value>Varsayılan derinlik</value>
+  </data>
+  <data name="Field.DefaultDisassemblyPrice" xml:space="preserve">
+    <value>Varsayılan demontaj fiyatı</value>
+  </data>
+  <data name="Field.DefaultHeight" xml:space="preserve">
+    <value>Varsayılan yükseklik</value>
+  </data>
+  <data name="Field.DefaultPrice" xml:space="preserve">
+    <value>Varsayılan fiyat</value>
+  </data>
+  <data name="Field.DefaultVolume" xml:space="preserve">
+    <value>Varsayılan hacim</value>
+  </data>
+  <data name="Field.DefaultWeight" xml:space="preserve">
+    <value>Varsayılan ağırlık</value>
+  </data>
+  <data name="Field.DefaultWidth" xml:space="preserve">
+    <value>Varsayılan genişlik</value>
+  </data>
+  <data name="Field.Depth" xml:space="preserve">
+    <value>Derinlik</value>
+  </data>
+  <data name="Field.Description" xml:space="preserve">
+    <value>Açıklama</value>
+  </data>
+  <data name="Field.DialCode" xml:space="preserve">
+    <value>Ülke arama kodu</value>
+  </data>
+  <data name="Field.DialCode1" xml:space="preserve">
+    <value>Ülke arama kodu 1</value>
+  </data>
+  <data name="Field.DialCode2" xml:space="preserve">
+    <value>Ülke arama kodu 2</value>
+  </data>
+  <data name="Field.EndDate" xml:space="preserve">
+    <value>Bitiş tarihi</value>
+  </data>
+  <data name="Field.ExternalLiftFee" xml:space="preserve">
+    <value>Dış asansör ücreti</value>
+  </data>
+  <data name="Field.FirstName" xml:space="preserve">
+    <value>Ad</value>
+  </data>
+  <data name="Field.FloorNumber" xml:space="preserve">
+    <value>Kat numarası</value>
+  </data>
+  <data name="Field.FloorPricePerFloor" xml:space="preserve">
+    <value>Kat başına ücret</value>
+  </data>
+  <data name="Field.GovernmentId" xml:space="preserve">
+    <value>Kimlik numarası</value>
+  </data>
+  <data name="Field.HasElevator" xml:space="preserve">
+    <value>Asansör var mı</value>
+  </data>
+  <data name="Field.HasParkingArea" xml:space="preserve">
+    <value>Park alanı var mı</value>
+  </data>
+  <data name="Field.Height" xml:space="preserve">
+    <value>Yükseklik</value>
+  </data>
+  <data name="Field.HouseNumber" xml:space="preserve">
+    <value>Kapı numarası</value>
+  </data>
+  <data name="Field.InternalNote" xml:space="preserve">
+    <value>Dahili not</value>
+  </data>
+  <data name="Field.IsActive" xml:space="preserve">
+    <value>Aktiflik durumu</value>
+  </data>
+  <data name="Field.IsCurrent" xml:space="preserve">
+    <value>Güncel kayıt</value>
+  </data>
+  <data name="Field.IsElevatorSuitable" xml:space="preserve">
+    <value>Asansör uygun mu</value>
+  </data>
+  <data name="Field.ItemNote" xml:space="preserve">
+    <value>Eşya notu</value>
+  </data>
+  <data name="Field.ItemType" xml:space="preserve">
+    <value>Sepet kalem türü</value>
+  </data>
+  <data name="Field.LastName" xml:space="preserve">
+    <value>Soyad</value>
+  </data>
+  <data name="Field.Latitude" xml:space="preserve">
+    <value>Enlem</value>
+  </data>
+  <data name="Field.Limit" xml:space="preserve">
+    <value>Limit</value>
+  </data>
+  <data name="Field.Longitude" xml:space="preserve">
+    <value>Boylam</value>
+  </data>
+  <data name="Field.Mail" xml:space="preserve">
+    <value>E-posta adresi</value>
+  </data>
+  <data name="Field.Mail1" xml:space="preserve">
+    <value>E-posta adresi 1</value>
+  </data>
+  <data name="Field.Mail2" xml:space="preserve">
+    <value>E-posta adresi 2</value>
+  </data>
+  <data name="Field.Module" xml:space="preserve">
+    <value>Modül</value>
+  </data>
+  <data name="Field.NewPassword" xml:space="preserve">
+    <value>Yeni şifre</value>
+  </data>
+  <data name="Field.NoParkingAreaFee" xml:space="preserve">
+    <value>Park alanı yoksa ücret</value>
+  </data>
+  <data name="Field.OfferId" xml:space="preserve">
+    <value>Teklif</value>
+  </data>
+  <data name="Field.OfferedAmount" xml:space="preserve">
+    <value>Teklif tutarı</value>
+  </data>
+  <data name="Field.PageNumber" xml:space="preserve">
+    <value>Sayfa numarası</value>
+  </data>
+  <data name="Field.PageSize" xml:space="preserve">
+    <value>Sayfa boyutu</value>
+  </data>
+  <data name="Field.ParkingPermitFee" xml:space="preserve">
+    <value>Park izni ücreti</value>
+  </data>
+  <data name="Field.PassportNo" xml:space="preserve">
+    <value>Pasaport numarası</value>
+  </data>
+  <data name="Field.PermissionId" xml:space="preserve">
+    <value>Yetki</value>
+  </data>
+  <data name="Field.PermissionIds" xml:space="preserve">
+    <value>Yetkiler</value>
+  </data>
+  <data name="Field.PickupDeliveryDistanceKm" xml:space="preserve">
+    <value>Alış–teslim mesafesi (km)</value>
+  </data>
+  <data name="Field.PostalCode" xml:space="preserve">
+    <value>Posta kodu</value>
+  </data>
+  <data name="Field.PreferredLanguage" xml:space="preserve">
+    <value>Tercih edilen dil</value>
+  </data>
+  <data name="Field.PricePerKm" xml:space="preserve">
+    <value>Kilometre başına ücret</value>
+  </data>
+  <data name="Field.Quantity" xml:space="preserve">
+    <value>Miktar</value>
+  </data>
+  <data name="Field.RecipientEmail" xml:space="preserve">
+    <value>Alıcı e-posta adresi</value>
+  </data>
+  <data name="Field.RentalEndDate" xml:space="preserve">
+    <value>Kiralama bitiş tarihi</value>
+  </data>
+  <data name="Field.RentalPrice" xml:space="preserve">
+    <value>Kiralama fiyatı</value>
+  </data>
+  <data name="Field.RentalStartDate" xml:space="preserve">
+    <value>Kiralama başlangıç tarihi</value>
+  </data>
+  <data name="Field.RequestId" xml:space="preserve">
+    <value>İstek kimliği</value>
+  </data>
+  <data name="Field.RequiresExternalLift" xml:space="preserve">
+    <value>Dış asansör gerekli mi</value>
+  </data>
+  <data name="Field.RequiresParkingPermit" xml:space="preserve">
+    <value>Park izni gerekli mi</value>
+  </data>
+  <data name="Field.RequiresStreetClosure" xml:space="preserve">
+    <value>Sokak kapatma gerekli mi</value>
+  </data>
+  <data name="Field.ResolutionNote" xml:space="preserve">
+    <value>Çözüm notu</value>
+  </data>
+  <data name="Field.RoleCode" xml:space="preserve">
+    <value>Rol kodu</value>
+  </data>
+  <data name="Field.RoleIds" xml:space="preserve">
+    <value>Roller</value>
+  </data>
+  <data name="Field.RoleName" xml:space="preserve">
+    <value>Rol adı</value>
+  </data>
+  <data name="Field.SalePrice" xml:space="preserve">
+    <value>Satış fiyatı</value>
+  </data>
+  <data name="Field.Search" xml:space="preserve">
+    <value>Arama</value>
+  </data>
+  <data name="Field.ServicePricingType" xml:space="preserve">
+    <value>Hizmet fiyatlandırma türü</value>
+  </data>
+  <data name="Field.SmtpAccepted" xml:space="preserve">
+    <value>SMTP kabul durumu</value>
+  </data>
+  <data name="Field.SortDescending" xml:space="preserve">
+    <value>Azalan sıralama</value>
+  </data>
+  <data name="Field.StartDate" xml:space="preserve">
+    <value>Başlangıç tarihi</value>
+  </data>
+  <data name="Field.Status" xml:space="preserve">
+    <value>Durum</value>
+  </data>
+  <data name="Field.Street" xml:space="preserve">
+    <value>Sokak</value>
+  </data>
+  <data name="Field.StreetClosureFee" xml:space="preserve">
+    <value>Sokak kapatma ücreti</value>
+  </data>
+  <data name="Field.StreetClosurePermitBy" xml:space="preserve">
+    <value>İzin sorumluluğu</value>
+  </data>
+  <data name="Field.StreetClosurePermitFee" xml:space="preserve">
+    <value>Sokak kapatma izni ücreti</value>
+  </data>
+  <data name="Field.Subject" xml:space="preserve">
+    <value>E-posta konusu</value>
+  </data>
+  <data name="Field.TargetDeliveryDate" xml:space="preserve">
+    <value>Hedef teslim tarihi</value>
+  </data>
+  <data name="Field.TaxNo" xml:space="preserve">
+    <value>Vergi numarası</value>
+  </data>
+  <data name="Field.TaxOffice" xml:space="preserve">
+    <value>Vergi dairesi</value>
+  </data>
+  <data name="Field.Telephone" xml:space="preserve">
+    <value>Telefon numarası</value>
+  </data>
+  <data name="Field.Telephone1" xml:space="preserve">
+    <value>Telefon numarası 1</value>
+  </data>
+  <data name="Field.Telephone2" xml:space="preserve">
+    <value>Telefon numarası 2</value>
+  </data>
+  <data name="Field.Title" xml:space="preserve">
+    <value>Başlık</value>
+  </data>
+  <data name="Field.TransactionType" xml:space="preserve">
+    <value>İşlem türü</value>
+  </data>
+  <data name="Field.UnitPrice" xml:space="preserve">
+    <value>Birim fiyat</value>
+  </data>
+  <data name="Field.UpcomingDays" xml:space="preserve">
+    <value>Yaklaşan gün sayısı</value>
+  </data>
+  <data name="Field.ValidFrom" xml:space="preserve">
+    <value>Geçerlilik başlangıcı</value>
+  </data>
+  <data name="Field.ValidUntil" xml:space="preserve">
+    <value>Geçerlilik bitişi</value>
+  </data>
+  <data name="Field.Version" xml:space="preserve">
+    <value>Versiyon</value>
+  </data>
+  <data name="Field.Volume" xml:space="preserve">
+    <value>Hacim</value>
+  </data>
+  <data name="Field.WalkingPricePerMeter" xml:space="preserve">
+    <value>Yürüme mesafesi metre başına ücret</value>
+  </data>
+  <data name="Field.Weight" xml:space="preserve">
+    <value>Ağırlık</value>
+  </data>
+  <data name="Field.Width" xml:space="preserve">
+    <value>Genişlik</value>
+  </data>
+  <data name="FieldNonNegative" xml:space="preserve">
+    <value>{0} negatif olamaz.</value>
+  </data>
+  <data name="FieldPositive" xml:space="preserve">
+    <value>{0} sıfırdan büyük olmalıdır.</value>
+  </data>
+  <data name="FixedServiceQuantityOne" xml:space="preserve">
+    <value>Sabit fiyatlı hizmetin miktarı bir olmalıdır.</value>
+  </data>
+  <data name="GermanPostalCodeFormat" xml:space="preserve">
+    <value>Almanya posta kodları tam olarak beş rakamdan oluşmalıdır.</value>
+  </data>
+  <data name="HistoricalAssignment" xml:space="preserve">
+    <value>Atama geçmişe ait.</value>
+  </data>
+  <data name="InconsistentLocation" xml:space="preserve">
+    <value>Adresin ülke, şehir ve posta kodu bilgileri uyumsuz.</value>
+  </data>
+  <data name="InconsistentProductPricing" xml:space="preserve">
+    <value>Ürün fiyatlandırması tutarsız.</value>
+  </data>
+  <data name="IndividualFirstNameRequired" xml:space="preserve">
+    <value>Bireysel müşterilerde ad zorunludur.</value>
+  </data>
+  <data name="IndividualLastNameRequired" xml:space="preserve">
+    <value>Bireysel müşterilerde soyad zorunludur.</value>
+  </data>
+  <data name="InvalidActualDates" xml:space="preserve">
+    <value>Gerçekleşen taşıma tarihleri geçersiz.</value>
+  </data>
+  <data name="InvalidAdditionalFee" xml:space="preserve">
+    <value>Geçersiz ek ücret.</value>
+  </data>
+  <data name="InvalidAddressText" xml:space="preserve">
+    <value>Adres metni geçersiz.</value>
+  </data>
+  <data name="InvalidAddressTypeOrRole" xml:space="preserve">
+    <value>Adres türü veya adres işlevi geçersiz.</value>
+  </data>
+  <data name="InvalidAssemblyPrices" xml:space="preserve">
+    <value>Montaj veya demontaj fiyatları geçersiz.</value>
+  </data>
+  <data name="InvalidAssignmentStatusTransition" xml:space="preserve">
+    <value>Geçersiz atama durumu geçişi.</value>
+  </data>
+  <data name="InvalidAuthRequestHeader" xml:space="preserve">
+    <value>X-Transportion-Request başlığı eksik veya geçersiz.</value>
+  </data>
+  <data name="InvalidAuthRequestSecurity" xml:space="preserve">
+    <value>Kimlik doğrulama isteğinin kaynağı veya güvenlik başlığı geçersiz.</value>
+  </data>
+  <data name="InvalidCoordinates" xml:space="preserve">
+    <value>Geçersiz koordinatlar.</value>
+  </data>
+  <data name="InvalidCreatedDateRange" xml:space="preserve">
+    <value>Geçersiz oluşturulma tarih aralığı.</value>
+  </data>
+  <data name="InvalidCredentials" xml:space="preserve">
+    <value>Kullanıcı adı veya şifre hatalı.</value>
+  </data>
+  <data name="InvalidEmailContent" xml:space="preserve">
+    <value>E-posta içeriği geçersiz.</value>
+  </data>
+  <data name="InvalidOffer" xml:space="preserve">
+    <value>Geçersiz teklif.</value>
+  </data>
+  <data name="InvalidOfferOrEmailIdentity" xml:space="preserve">
+    <value>Teklif veya e-posta kimliği geçersiz.</value>
+  </data>
+  <data name="InvalidOfferStatusTransition" xml:space="preserve">
+    <value>Geçersiz teklif durumu geçişi.</value>
+  </data>
+  <data name="InvalidPermitResponsibility" xml:space="preserve">
+    <value>İzin sorumluluğu geçersiz.</value>
+  </data>
+  <data name="InvalidPriceCalculation" xml:space="preserve">
+    <value>Geçersiz fiyat hesaplaması.</value>
+  </data>
+  <data name="InvalidProductLine" xml:space="preserve">
+    <value>Geçersiz ürün kalemi.</value>
+  </data>
+  <data name="InvalidServiceLine" xml:space="preserve">
+    <value>Geçersiz hizmet kalemi.</value>
+  </data>
+  <data name="InvalidSession" xml:space="preserve">
+    <value>Oturum geçersiz veya süresi dolmuş.</value>
+  </data>
+  <data name="InvalidSessionIdentity" xml:space="preserve">
+    <value>Geçersiz oturum kimliği.</value>
+  </data>
+  <data name="InvalidStatusOrDescription" xml:space="preserve">
+    <value>Durum veya açıklama geçersiz.</value>
+  </data>
+  <data name="InvalidTargetPickupDateRange" xml:space="preserve">
+    <value>Geçersiz hedef alış tarih aralığı.</value>
+  </data>
+  <data name="InvalidTransportDistances" xml:space="preserve">
+    <value>Taşıma mesafeleri geçersiz.</value>
+  </data>
+  <data name="InvalidTransportStatusTransition" xml:space="preserve">
+    <value>Geçersiz taşıma durumu geçişi.</value>
+  </data>
+  <data name="InvalidTransportTypeOrScope" xml:space="preserve">
+    <value>Taşıma türü veya kapsamı geçersiz.</value>
+  </data>
+  <data name="InvalidValidityInterval" xml:space="preserve">
+    <value>Geçersiz geçerlilik aralığı.</value>
+  </data>
+  <data name="ItemCalculationOverflow" xml:space="preserve">
+    <value>Eşya fiyat hesaplaması sayısal sınırları aşıyor.</value>
+  </data>
+  <data name="LastAdministratorProtected" xml:space="preserve">
+    <value>Son aktif yönetici hesabı silinemez veya pasife alınamaz.</value>
+  </data>
+  <data name="LatitudeOutOfRange" xml:space="preserve">
+    <value>Enlem -90 ile 90 arasında olmalıdır.</value>
+  </data>
+  <data name="LongitudeOutOfRange" xml:space="preserve">
+    <value>Boylam -180 ile 180 arasında olmalıdır.</value>
+  </data>
+  <data name="MethodNotAllowed" xml:space="preserve">
+    <value>Bu HTTP metodu desteklenmiyor.</value>
+  </data>
+  <data name="NewPasswordMustDiffer" xml:space="preserve">
+    <value>Yeni şifre mevcut şifreden farklı olmalıdır.</value>
+  </data>
+  <data name="NumericValueOutOfRange" xml:space="preserve">
+    <value>Sayısal değer izin verilen aralığın dışında.</value>
+  </data>
+  <data name="OfferCannotBeSent" xml:space="preserve">
+    <value>Teklif mevcut durumunda gönderilemez.</value>
+  </data>
+  <data name="OfferDocumentAlreadyExists" xml:space="preserve">
+    <value>Bu teklif için zaten bir belge var.</value>
+  </data>
+  <data name="OfferEmailErrorRecorded" xml:space="preserve">
+    <value>E-posta işleminde bir hata kaydedildi.</value>
+  </data>
+  <data name="OfferPdfEmpty" xml:space="preserve">
+    <value>Teklif PDF'i boş.</value>
+  </data>
+  <data name="OfferPdfGenerationFailed" xml:space="preserve">
+    <value>Teklif PDF'i oluşturulamadı.</value>
+  </data>
+  <data name="OfferPdfMissing" xml:space="preserve">
+    <value>Teklif PDF'i bulunamadı.</value>
+  </data>
+  <data name="OfferSnapshotInconsistent" xml:space="preserve">
+    <value>Teklif anlık görüntüsü tutarsız.</value>
+  </data>
+  <data name="OfferSnapshotMissing" xml:space="preserve">
+    <value>Teklif anlık görüntüsü bulunamadı.</value>
+  </data>
+  <data name="OnlyNewTransportsDeletable" xml:space="preserve">
+    <value>Yalnızca yeni taşımalar silinebilir.</value>
+  </data>
+  <data name="OnlyPersonnelRoleManageable" xml:space="preserve">
+    <value>Yalnızca Personnel rolüne sahip personeli yönetebilirsiniz.</value>
+  </data>
+  <data name="OnlyUnknownEmailsResolvable" xml:space="preserve">
+    <value>Yalnızca sonucu belirsiz e-postalar manuel olarak çözümlenebilir.</value>
+  </data>
+  <data name="OsrmRouteMissing" xml:space="preserve">
+    <value>OSRM güzergâh döndürmedi.</value>
+  </data>
+  <data name="OverlappingPricingIntervals" xml:space="preserve">
+    <value>Aktif fiyatlandırma dönemleri çakışıyor.</value>
+  </data>
+  <data name="PageNumberInvalid" xml:space="preserve">
+    <value>Sayfa numarası sıfırdan büyük olmalıdır.</value>
+  </data>
+  <data name="PageSizeInvalid" xml:space="preserve">
+    <value>Sayfa boyutu 1 ile 100 arasında olmalıdır.</value>
+  </data>
+  <data name="PasswordChangeRequired" xml:space="preserve">
+    <value>Bu işlemi yapmadan önce şifrenizi değiştirmelisiniz.</value>
+  </data>
+  <data name="PasswordInvalidCharacter" xml:space="preserve">
+    <value>Şifre geçersiz karakter içeriyor.</value>
+  </data>
+  <data name="PasswordMaximumBytes" xml:space="preserve">
+    <value>Şifre en fazla {0} UTF-8 bayt olabilir.</value>
+  </data>
+  <data name="PasswordMinimumLength" xml:space="preserve">
+    <value>Şifre en az {0} karakter içermelidir.</value>
+  </data>
+  <data name="PasswordRequiredForAccount" xml:space="preserve">
+    <value>Giriş hesabı oluşturulurken şifre zorunludur.</value>
+  </data>
+  <data name="PasswordsMismatch" xml:space="preserve">
+    <value>Şifreler eşleşmiyor.</value>
+  </data>
+  <data name="PermissionNotConfigured" xml:space="preserve">
+    <value>Bu uç nokta için yetki kontrolü yapılandırılmamış.</value>
+  </data>
+  <data name="PermissionsUnavailable" xml:space="preserve">
+    <value>Bir veya daha fazla yetki bulunamadı veya pasif.</value>
+  </data>
+  <data name="PersonnelAccountInconsistent" xml:space="preserve">
+    <value>Personel giriş hesabı tutarsız.</value>
+  </data>
+  <data name="PersonnelHasTransports" xml:space="preserve">
+    <value>İlişkili taşıma kayıtları nedeniyle personel silinemez.</value>
+  </data>
+  <data name="PersonnelNoLoginAccount" xml:space="preserve">
+    <value>Personelin giriş hesabı yok.</value>
+  </data>
+  <data name="PersonnelRoleRequired" xml:space="preserve">
+    <value>Personel rolü zorunludur.</value>
+  </data>
+  <data name="PickupAddressRequired" xml:space="preserve">
+    <value>Alış adresi zorunludur.</value>
+  </data>
+  <data name="PickupDeliveryDistanceRequired" xml:space="preserve">
+    <value>Alış ile teslim adresi arasındaki mesafe girilmelidir.</value>
+  </data>
+  <data name="PostalCodeCityChangeBlocked" xml:space="preserve">
+    <value>İlişkili kayıtlar bulunduğundan posta kodunun şehri değiştirilemez ({0}).</value>
+  </data>
+  <data name="PostalCodeDeleteBlocked" xml:space="preserve">
+    <value>İlişkili kayıtlar bulunduğundan posta kodu silinemez ({0}).</value>
+  </data>
+  <data name="PostalCodeExists" xml:space="preserve">
+    <value>Bu şehir için posta kodu zaten mevcut.</value>
+  </data>
+  <data name="PostalCodeInvalidCity" xml:space="preserve">
+    <value>Posta kodunun şehir referansı geçersiz.</value>
+  </data>
+  <data name="PostalCodeInvalidCountry" xml:space="preserve">
+    <value>Posta kodunun ülke referansı geçersiz.</value>
+  </data>
+  <data name="PricingHistoryExists" xml:space="preserve">
+    <value>Fiyat hesaplama geçmişi mevcut.</value>
+  </data>
+  <data name="PricingInputsChangedRecalculate" xml:space="preserve">
+    <value>Fiyat hesaplama verileri değişti. Teklif oluşturmadan önce fiyatı yeniden hesaplayın.</value>
+  </data>
+  <data name="PricingSearchNotSupported" xml:space="preserve">
+    <value>Fiyatlandırma parametrelerinde metin araması desteklenmiyor.</value>
+  </data>
+  <data name="ProductQuantityInteger" xml:space="preserve">
+    <value>Ürün miktarı tam sayı olmalıdır.</value>
+  </data>
+  <data name="ProductSaleOrRentalRequired" xml:space="preserve">
+    <value>Ürün satışa veya kiralamaya açık olmalıdır.</value>
+  </data>
+  <data name="ProductTransactionNotSupported" xml:space="preserve">
+    <value>Ürün işlem türü desteklenmiyor.</value>
+  </data>
+  <data name="RecalculateTransportPrice" xml:space="preserve">
+    <value>Lütfen taşıma fiyatını yeniden hesaplayın.</value>
+  </data>
+  <data name="RecipientMustBelongToCustomer" xml:space="preserve">
+    <value>Alıcı e-posta adresi müşteriye ait olmalıdır.</value>
+  </data>
+  <data name="RecordReferenced" xml:space="preserve">
+    <value>Kayıt {0} tarafından kullanılıyor.</value>
+  </data>
+  <data name="RefreshTokenMissing" xml:space="preserve">
+    <value>Yenileme tokenı eksik.</value>
+  </data>
+  <data name="RemoveTransportDetailsFirst" xml:space="preserve">
+    <value>Önce taşıma detaylarını kaldırın.</value>
+  </data>
+  <data name="RentalDatesOnlyForRentals" xml:space="preserve">
+    <value>Kiralama tarihleri yalnızca kiralamalarda girilebilir.</value>
+  </data>
+  <data name="RequestedPageTooLarge" xml:space="preserve">
+    <value>İstenen sayfa numarası çok büyük.</value>
+  </data>
+  <data name="ReservedRoleCode" xml:space="preserve">
+    <value>Bu rol kodu sistem rolleri için ayrılmıştır.</value>
+  </data>
+  <data name="ResolutionNoteRequired" xml:space="preserve">
+    <value>Geçerli bir çözüm notu zorunludur.</value>
+  </data>
+  <data name="RoadRouteNotCalculated" xml:space="preserve">
+    <value>Geçerli karayolu güzergâhı hesaplanamadı.</value>
+  </data>
+  <data name="RoleAssignedToPersonnel" xml:space="preserve">
+    <value>Rol bir veya daha fazla personele atandığı için silinemez.</value>
+  </data>
+  <data name="RoleCodeExists" xml:space="preserve">
+    <value>Rol kodu zaten mevcut.</value>
+  </data>
+  <data name="RoleCodeInvalidCharacters" xml:space="preserve">
+    <value>Rol kodu geçersiz karakter içeriyor.</value>
+  </data>
+  <data name="RoleNameExists" xml:space="preserve">
+    <value>Rol adı zaten mevcut.</value>
+  </data>
+  <data name="RolesUnavailable" xml:space="preserve">
+    <value>Bir veya daha fazla rol bulunamadı veya pasif.</value>
+  </data>
+  <data name="SearchNotSupported" xml:space="preserve">
+    <value>Arama desteklenmiyor.</value>
+  </data>
+  <data name="SendOfferViaEmail" xml:space="preserve">
+    <value>Teklifi göndermek için teklif e-posta gönderme işlemini kullanın.</value>
+  </data>
+  <data name="SmtpAcceptanceRequired" xml:space="preserve">
+    <value>SMTP kabul durumu zorunludur.</value>
+  </data>
+  <data name="SystemRoleNotDeactivatable" xml:space="preserve">
+    <value>Sistem rolleri pasife alınamaz.</value>
+  </data>
+  <data name="SystemRoleNotDeletable" xml:space="preserve">
+    <value>Sistem rolleri silinemez.</value>
+  </data>
+  <data name="TelephoneRequiredForDialCode" xml:space="preserve">
+    <value>Ülke arama kodu {0} girildiğinde telefon {0} zorunludur.</value>
+  </data>
+  <data name="TextTooLong" xml:space="preserve">
+    <value>Metin izin verilen azami uzunluğu aşıyor.</value>
+  </data>
+  <data name="TransportClosed" xml:space="preserve">
+    <value>Taşıma tamamlanmış veya iptal edilmiş.</value>
+  </data>
+  <data name="TransportLinesManagedByCalculation" xml:space="preserve">
+    <value>Taşıma kalemleri fiyat hesaplaması tarafından yönetilir.</value>
+  </data>
+  <data name="UnresolvedEmailSubmission" xml:space="preserve">
+    <value>Çözümlenmemiş bir e-posta gönderimi mevcut.</value>
+  </data>
+  <data name="UnresolvedOfferEmail" xml:space="preserve">
+    <value>Teklif için çözümlenmemiş bir e-posta işlemi mevcut.</value>
+  </data>
+  <data name="UnsupportedMediaType" xml:space="preserve">
+    <value>Desteklenmeyen içerik türü.</value>
+  </data>
+  <data name="UseResetPassword" xml:space="preserve">
+    <value>Mevcut şifreyi değiştirmek için şifre sıfırlama işlemini kullanın.</value>
+  </data>
+  <data name="UsernameExists" xml:space="preserve">
+    <value>Kullanıcı adı zaten mevcut.</value>
+  </data>
+  <data name="UsernamePasswordTogether" xml:space="preserve">
+    <value>Kullanıcı adı ve şifre birlikte girilmelidir.</value>
+  </data>
+  <data name="UsernameTooLong" xml:space="preserve">
+    <value>Kullanıcı adı en fazla 100 karakter olabilir.</value>
+  </data>
+  <data name="UsernameWhitespace" xml:space="preserve">
+    <value>Kullanıcı adı boşluk içeremez.</value>
+  </data>
+  <data name="ValidRentalDatesRequired" xml:space="preserve">
+    <value>Geçerli kiralama tarihleri zorunludur.</value>
+  </data>
+  <data name="Validation.AddressDetailMaxLength500" xml:space="preserve">
+    <value>Adres detayı en fazla 500 karakter olabilir.</value>
+  </data>
+  <data name="Validation.AddressRoleRequired" xml:space="preserve">
+    <value>Adres işlevi zorunludur.</value>
+  </data>
+  <data name="Validation.AddressTitleMaxLength100" xml:space="preserve">
+    <value>Adres başlığı en fazla 100 karakter olabilir.</value>
+  </data>
+  <data name="Validation.AddressTitleRequired" xml:space="preserve">
+    <value>Adres başlığı zorunludur.</value>
+  </data>
+  <data name="Validation.AddressTypeRequired" xml:space="preserve">
+    <value>Adres türü zorunludur.</value>
+  </data>
+  <data name="Validation.BaseAmountRange0999999999999_99" xml:space="preserve">
+    <value>Açılış tutarı 0 ile 999999999999,99 arasında olmalıdır.</value>
+  </data>
+  <data name="Validation.BodyMaxLength10000" xml:space="preserve">
+    <value>E-posta içeriği en fazla 10000 karakter olabilir.</value>
+  </data>
+  <data name="Validation.CancelledReasonDetailMaxLength1000" xml:space="preserve">
+    <value>İptal açıklaması en fazla 1000 karakter olabilir.</value>
+  </data>
+  <data name="Validation.ChangeReasonDetailMaxLength1000" xml:space="preserve">
+    <value>Değişiklik açıklaması en fazla 1000 karakter olabilir.</value>
+  </data>
+  <data name="Validation.ChangeReasonMaxLength1000" xml:space="preserve">
+    <value>Değişiklik nedeni en fazla 1000 karakter olabilir.</value>
+  </data>
+  <data name="Validation.CityIdRequired" xml:space="preserve">
+    <value>Şehir zorunludur.</value>
+  </data>
+  <data name="Validation.CityNameMaxLength150" xml:space="preserve">
+    <value>Şehir adı en fazla 150 karakter olabilir.</value>
+  </data>
+  <data name="Validation.CityNameRequired" xml:space="preserve">
+    <value>Şehir adı zorunludur.</value>
+  </data>
+  <data name="Validation.CodeMaxLength20" xml:space="preserve">
+    <value>Kod en fazla 20 karakter olabilir.</value>
+  </data>
+  <data name="Validation.CodeMaxLength50" xml:space="preserve">
+    <value>Kod en fazla 50 karakter olabilir.</value>
+  </data>
+  <data name="Validation.CodeRequired" xml:space="preserve">
+    <value>Kod zorunludur.</value>
+  </data>
+  <data name="Validation.CodeRoleCodeFormat" xml:space="preserve">
+    <value>Rol kodu yalnızca harf, rakam ve alt çizgi içerebilir.</value>
+  </data>
+  <data name="Validation.CompanyAddressIdRequired" xml:space="preserve">
+    <value>Firma adresi zorunludur.</value>
+  </data>
+  <data name="Validation.CompanyIdRequired" xml:space="preserve">
+    <value>Firma zorunludur.</value>
+  </data>
+  <data name="Validation.CompanyNameMaxLength250" xml:space="preserve">
+    <value>Firma adı en fazla 250 karakter olabilir.</value>
+  </data>
+  <data name="Validation.CompanyPickupDistanceKmRange0999999" xml:space="preserve">
+    <value>Firma–alış mesafesi (km) 0 ile 999999 arasında olmalıdır.</value>
+  </data>
+  <data name="Validation.CompanyPickupDistanceKmRequired" xml:space="preserve">
+    <value>Firma–alış mesafesi (km) zorunludur.</value>
+  </data>
+  <data name="Validation.ConfirmPasswordCompare" xml:space="preserve">
+    <value>Şifreler eşleşmiyor.</value>
+  </data>
+  <data name="Validation.ConfirmPasswordRequired" xml:space="preserve">
+    <value>Şifre tekrarı zorunludur.</value>
+  </data>
+  <data name="Validation.CountryCodeInvalid" xml:space="preserve">
+    <value>Ülke kodu için geçersiz değer.</value>
+  </data>
+  <data name="Validation.CountryCodeRequired" xml:space="preserve">
+    <value>Ülke kodu zorunludur.</value>
+  </data>
+  <data name="Validation.CountryCodeTwoLetters" xml:space="preserve">
+    <value>Ülke kodu iki harften oluşmalıdır.</value>
+  </data>
+  <data name="Validation.CountryIdRequired" xml:space="preserve">
+    <value>Ülke zorunludur.</value>
+  </data>
+  <data name="Validation.CountryNameMaxLength100" xml:space="preserve">
+    <value>Ülke adı en fazla 100 karakter olabilir.</value>
+  </data>
+  <data name="Validation.CountryNameRequired" xml:space="preserve">
+    <value>Ülke adı zorunludur.</value>
+  </data>
+  <data name="Validation.CurrentPasswordMaxLength72" xml:space="preserve">
+    <value>Mevcut şifre en fazla 72 karakter olabilir.</value>
+  </data>
+  <data name="Validation.CurrentPasswordRequired" xml:space="preserve">
+    <value>Mevcut şifre zorunludur.</value>
+  </data>
+  <data name="Validation.CustomerIdRequired" xml:space="preserve">
+    <value>Müşteri zorunludur.</value>
+  </data>
+  <data name="Validation.CustomerTypeInvalid" xml:space="preserve">
+    <value>Müşteri türü için geçersiz değer.</value>
+  </data>
+  <data name="Validation.CustomerTypeRequired" xml:space="preserve">
+    <value>Müşteri türü zorunludur.</value>
+  </data>
+  <data name="Validation.DefaultAssemblyPriceRange0999999999999_99" xml:space="preserve">
+    <value>Varsayılan montaj fiyatı 0 ile 999999999999,99 arasında olmalıdır.</value>
+  </data>
+  <data name="Validation.DefaultDepthRange0999999999999_99" xml:space="preserve">
+    <value>Varsayılan derinlik 0 ile 999999999999,99 arasında olmalıdır.</value>
+  </data>
+  <data name="Validation.DefaultDisassemblyPriceRange0999999999999_99" xml:space="preserve">
+    <value>Varsayılan demontaj fiyatı 0 ile 999999999999,99 arasında olmalıdır.</value>
+  </data>
+  <data name="Validation.DefaultHeightRange0999999999999_99" xml:space="preserve">
+    <value>Varsayılan yükseklik 0 ile 999999999999,99 arasında olmalıdır.</value>
+  </data>
+  <data name="Validation.DefaultPriceRange0999999999999_99" xml:space="preserve">
+    <value>Varsayılan fiyat 0 ile 999999999999,99 arasında olmalıdır.</value>
+  </data>
+  <data name="Validation.DefaultVolumeRange0999999999999_99" xml:space="preserve">
+    <value>Varsayılan hacim 0 ile 999999999999,99 arasında olmalıdır.</value>
+  </data>
+  <data name="Validation.DefaultWeightRange0999999999999_99" xml:space="preserve">
+    <value>Varsayılan ağırlık 0 ile 999999999999,99 arasında olmalıdır.</value>
+  </data>
+  <data name="Validation.DefaultWidthRange0999999999999_99" xml:space="preserve">
+    <value>Varsayılan genişlik 0 ile 999999999999,99 arasında olmalıdır.</value>
+  </data>
+  <data name="Validation.DepthRange0999999999999_99" xml:space="preserve">
+    <value>Derinlik 0 ile 999999999999,99 arasında olmalıdır.</value>
+  </data>
+  <data name="Validation.DescriptionMaxLength1000" xml:space="preserve">
+    <value>Açıklama en fazla 1000 karakter olabilir.</value>
+  </data>
+  <data name="Validation.DescriptionMaxLength2000" xml:space="preserve">
+    <value>Açıklama en fazla 2000 karakter olabilir.</value>
+  </data>
+  <data name="Validation.DescriptionMaxLength500" xml:space="preserve">
+    <value>Açıklama en fazla 500 karakter olabilir.</value>
+  </data>
+  <data name="Validation.DialCode1MaxLength10" xml:space="preserve">
+    <value>Ülke arama kodu 1 en fazla 10 karakter olabilir.</value>
+  </data>
+  <data name="Validation.DialCode2MaxLength10" xml:space="preserve">
+    <value>Ülke arama kodu 2 en fazla 10 karakter olabilir.</value>
+  </data>
+  <data name="Validation.DialCodeMaxLength10" xml:space="preserve">
+    <value>Ülke arama kodu en fazla 10 karakter olabilir.</value>
+  </data>
+  <data name="Validation.EmailEmail" xml:space="preserve">
+    <value>E-posta adresi geçerli bir e-posta adresi değil.</value>
+  </data>
+  <data name="Validation.EmailMaxLength254" xml:space="preserve">
+    <value>E-posta adresi en fazla 254 karakter olabilir.</value>
+  </data>
+  <data name="Validation.ExternalLiftFeeRange0999999999999_99" xml:space="preserve">
+    <value>Dış asansör ücreti 0 ile 999999999999,99 arasında olmalıdır.</value>
+  </data>
+  <data name="Validation.FirstNameMaxLength100" xml:space="preserve">
+    <value>Ad en fazla 100 karakter olabilir.</value>
+  </data>
+  <data name="Validation.FirstNameRequired" xml:space="preserve">
+    <value>Ad zorunludur.</value>
+  </data>
+  <data name="Validation.FloorPricePerFloorRange0999999999999_99" xml:space="preserve">
+    <value>Kat başına ücret 0 ile 999999999999,99 arasında olmalıdır.</value>
+  </data>
+  <data name="Validation.GenderInvalid" xml:space="preserve">
+    <value>Cinsiyet için geçersiz değer.</value>
+  </data>
+  <data name="Validation.GovernmentIdMaxLength50" xml:space="preserve">
+    <value>Kimlik numarası en fazla 50 karakter olabilir.</value>
+  </data>
+  <data name="Validation.HeightRange0999999999999_99" xml:space="preserve">
+    <value>Yükseklik 0 ile 999999999999,99 arasında olmalıdır.</value>
+  </data>
+  <data name="Validation.HouseNumberMaxLength30" xml:space="preserve">
+    <value>Kapı numarası en fazla 30 karakter olabilir.</value>
+  </data>
+  <data name="Validation.HouseNumberRequired" xml:space="preserve">
+    <value>Kapı numarası zorunludur.</value>
+  </data>
+  <data name="Validation.InternalNoteMaxLength2000" xml:space="preserve">
+    <value>Dahili not en fazla 2000 karakter olabilir.</value>
+  </data>
+  <data name="Validation.IsActiveRequired" xml:space="preserve">
+    <value>Aktiflik durumu zorunludur.</value>
+  </data>
+  <data name="Validation.ItemCategoryIdRequired" xml:space="preserve">
+    <value>Eşya kategorisi zorunludur.</value>
+  </data>
+  <data name="Validation.ItemIdRequired" xml:space="preserve">
+    <value>Eşya zorunludur.</value>
+  </data>
+  <data name="Validation.ItemNoteMaxLength1000" xml:space="preserve">
+    <value>Eşya notu en fazla 1000 karakter olabilir.</value>
+  </data>
+  <data name="Validation.ItemTypeRequired" xml:space="preserve">
+    <value>Sepet kalem türü zorunludur.</value>
+  </data>
+  <data name="Validation.LastNameMaxLength100" xml:space="preserve">
+    <value>Soyad en fazla 100 karakter olabilir.</value>
+  </data>
+  <data name="Validation.LastNameRequired" xml:space="preserve">
+    <value>Soyad zorunludur.</value>
+  </data>
+  <data name="Validation.Mail1Email" xml:space="preserve">
+    <value>E-posta adresi 1 geçerli bir e-posta adresi değil.</value>
+  </data>
+  <data name="Validation.Mail1MaxLength254" xml:space="preserve">
+    <value>E-posta adresi 1 en fazla 254 karakter olabilir.</value>
+  </data>
+  <data name="Validation.Mail2Email" xml:space="preserve">
+    <value>E-posta adresi 2 geçerli bir e-posta adresi değil.</value>
+  </data>
+  <data name="Validation.Mail2MaxLength254" xml:space="preserve">
+    <value>E-posta adresi 2 en fazla 254 karakter olabilir.</value>
+  </data>
+  <data name="Validation.MailEmail" xml:space="preserve">
+    <value>E-posta adresi geçerli bir e-posta adresi değil.</value>
+  </data>
+  <data name="Validation.MailMaxLength254" xml:space="preserve">
+    <value>E-posta adresi en fazla 254 karakter olabilir.</value>
+  </data>
+  <data name="Validation.ModuleMaxLength100" xml:space="preserve">
+    <value>Modül en fazla 100 karakter olabilir.</value>
+  </data>
+  <data name="Validation.NameMaxLength100" xml:space="preserve">
+    <value>Ad en fazla 100 karakter olabilir.</value>
+  </data>
+  <data name="Validation.NameMaxLength150" xml:space="preserve">
+    <value>Ad en fazla 150 karakter olabilir.</value>
+  </data>
+  <data name="Validation.NameMaxLength200" xml:space="preserve">
+    <value>Ad en fazla 200 karakter olabilir.</value>
+  </data>
+  <data name="Validation.NameMaxLength250" xml:space="preserve">
+    <value>Ad en fazla 250 karakter olabilir.</value>
+  </data>
+  <data name="Validation.NameRequired" xml:space="preserve">
+    <value>Ad zorunludur.</value>
+  </data>
+  <data name="Validation.NewPasswordMaxLength72" xml:space="preserve">
+    <value>Yeni şifre en fazla 72 karakter olabilir.</value>
+  </data>
+  <data name="Validation.NewPasswordMinLength8" xml:space="preserve">
+    <value>Yeni şifre en az 8 karakter içermelidir.</value>
+  </data>
+  <data name="Validation.NewPasswordRequired" xml:space="preserve">
+    <value>Yeni şifre zorunludur.</value>
+  </data>
+  <data name="Validation.NoParkingAreaFeeRange0999999999999_99" xml:space="preserve">
+    <value>Park alanı yoksa ücret 0 ile 999999999999,99 arasında olmalıdır.</value>
+  </data>
+  <data name="Validation.OfferStatusRequired" xml:space="preserve">
+    <value>Teklif durumu zorunludur.</value>
+  </data>
+  <data name="Validation.OfferedAmountRange0999999999999_99" xml:space="preserve">
+    <value>Teklif tutarı 0 ile 999999999999,99 arasında olmalıdır.</value>
+  </data>
+  <data name="Validation.PageNumberRange12147483647" xml:space="preserve">
+    <value>Sayfa numarası 1 ile 2147483647 arasında olmalıdır.</value>
+  </data>
+  <data name="Validation.PageSizeRange1100" xml:space="preserve">
+    <value>Sayfa boyutu 1 ile 100 arasında olmalıdır.</value>
+  </data>
+  <data name="Validation.ParkingPermitFeeRange0999999999999_99" xml:space="preserve">
+    <value>Park izni ücreti 0 ile 999999999999,99 arasında olmalıdır.</value>
+  </data>
+  <data name="Validation.PassportNoMaxLength50" xml:space="preserve">
+    <value>Pasaport numarası en fazla 50 karakter olabilir.</value>
+  </data>
+  <data name="Validation.PasswordMaxLength72" xml:space="preserve">
+    <value>Şifre en fazla 72 karakter olabilir.</value>
+  </data>
+  <data name="Validation.PasswordMinLength8" xml:space="preserve">
+    <value>Şifre en az 8 karakter içermelidir.</value>
+  </data>
+  <data name="Validation.PasswordRequired" xml:space="preserve">
+    <value>Şifre zorunludur.</value>
+  </data>
+  <data name="Validation.PermissionIdsRequired" xml:space="preserve">
+    <value>Yetkiler zorunludur.</value>
+  </data>
+  <data name="Validation.PickupDeliveryDistanceKmRange0999999" xml:space="preserve">
+    <value>Alış–teslim mesafesi (km) 0 ile 999999 arasında olmalıdır.</value>
+  </data>
+  <data name="Validation.PickupDeliveryDistanceKmRequired" xml:space="preserve">
+    <value>Alış–teslim mesafesi (km) zorunludur.</value>
+  </data>
+  <data name="Validation.PostalCodeIdRequired" xml:space="preserve">
+    <value>Posta kodu zorunludur.</value>
+  </data>
+  <data name="Validation.PostalCodeMaxLength20" xml:space="preserve">
+    <value>Posta kodu en fazla 20 karakter olabilir.</value>
+  </data>
+  <data name="Validation.PostalCodeRequired" xml:space="preserve">
+    <value>Posta kodu zorunludur.</value>
+  </data>
+  <data name="Validation.PricePerKmRange0999999999999_99" xml:space="preserve">
+    <value>Kilometre başına ücret 0 ile 999999999999,99 arasında olmalıdır.</value>
+  </data>
+  <data name="Validation.PricingTypeRequired" xml:space="preserve">
+    <value>Fiyatlandırma türü zorunludur.</value>
+  </data>
+  <data name="Validation.QuantityRange0999999999999_99" xml:space="preserve">
+    <value>Miktar 0 ile 999999999999,99 arasında olmalıdır.</value>
+  </data>
+  <data name="Validation.QuantityRange12147483647" xml:space="preserve">
+    <value>Miktar 1 ile 2147483647 arasında olmalıdır.</value>
+  </data>
+  <data name="Validation.RecipientEmailEmail" xml:space="preserve">
+    <value>Alıcı e-posta adresi geçerli bir e-posta adresi değil.</value>
+  </data>
+  <data name="Validation.RecipientEmailMaxLength254" xml:space="preserve">
+    <value>Alıcı e-posta adresi en fazla 254 karakter olabilir.</value>
+  </data>
+  <data name="Validation.RecipientEmailRequired" xml:space="preserve">
+    <value>Alıcı e-posta adresi zorunludur.</value>
+  </data>
+  <data name="Validation.RentalPriceRange0999999999999_99" xml:space="preserve">
+    <value>Kiralama fiyatı 0 ile 999999999999,99 arasında olmalıdır.</value>
+  </data>
+  <data name="Validation.ResolutionNoteMaxLength1000" xml:space="preserve">
+    <value>Çözüm notu en fazla 1000 karakter olabilir.</value>
+  </data>
+  <data name="Validation.ResolutionNoteRequired" xml:space="preserve">
+    <value>Çözüm notu zorunludur.</value>
+  </data>
+  <data name="Validation.RoleCodeMaxLength50" xml:space="preserve">
+    <value>Rol kodu en fazla 50 karakter olabilir.</value>
+  </data>
+  <data name="Validation.RoleCodeRequired" xml:space="preserve">
+    <value>Rol kodu zorunludur.</value>
+  </data>
+  <data name="Validation.RoleIdsMinItems1" xml:space="preserve">
+    <value>Roller en az 1 kayıt içermelidir.</value>
+  </data>
+  <data name="Validation.RoleIdsRequired" xml:space="preserve">
+    <value>Roller zorunludur.</value>
+  </data>
+  <data name="Validation.RoleNameMaxLength100" xml:space="preserve">
+    <value>Rol adı en fazla 100 karakter olabilir.</value>
+  </data>
+  <data name="Validation.RoleNameRequired" xml:space="preserve">
+    <value>Rol adı zorunludur.</value>
+  </data>
+  <data name="Validation.SalePriceRange0999999999999_99" xml:space="preserve">
+    <value>Satış fiyatı 0 ile 999999999999,99 arasında olmalıdır.</value>
+  </data>
+  <data name="Validation.SearchMaxLength200" xml:space="preserve">
+    <value>Arama en fazla 200 karakter olabilir.</value>
+  </data>
+  <data name="Validation.SmtpAcceptedRequired" xml:space="preserve">
+    <value>SMTP kabul durumu zorunludur.</value>
+  </data>
+  <data name="Validation.SortByMaxLength100" xml:space="preserve">
+    <value>Sıralama alanı en fazla 100 karakter olabilir.</value>
+  </data>
+  <data name="Validation.SourceChannelRequired" xml:space="preserve">
+    <value>Kaynak kanal zorunludur.</value>
+  </data>
+  <data name="Validation.StatusRequired" xml:space="preserve">
+    <value>Durum zorunludur.</value>
+  </data>
+  <data name="Validation.StreetClosureFeeRange0999999999999_99" xml:space="preserve">
+    <value>Sokak kapatma ücreti 0 ile 999999999999,99 arasında olmalıdır.</value>
+  </data>
+  <data name="Validation.StreetClosurePermitFeeRange0999999999999_99" xml:space="preserve">
+    <value>Sokak kapatma izni ücreti 0 ile 999999999999,99 arasında olmalıdır.</value>
+  </data>
+  <data name="Validation.StreetMaxLength250" xml:space="preserve">
+    <value>Sokak en fazla 250 karakter olabilir.</value>
+  </data>
+  <data name="Validation.StreetRequired" xml:space="preserve">
+    <value>Sokak zorunludur.</value>
+  </data>
+  <data name="Validation.SubjectMaxLength500" xml:space="preserve">
+    <value>E-posta konusu en fazla 500 karakter olabilir.</value>
+  </data>
+  <data name="Validation.TaxNoMaxLength50" xml:space="preserve">
+    <value>Vergi numarası en fazla 50 karakter olabilir.</value>
+  </data>
+  <data name="Validation.TaxOfficeMaxLength150" xml:space="preserve">
+    <value>Vergi dairesi en fazla 150 karakter olabilir.</value>
+  </data>
+  <data name="Validation.Telephone1MaxLength30" xml:space="preserve">
+    <value>Telefon numarası 1 en fazla 30 karakter olabilir.</value>
+  </data>
+  <data name="Validation.Telephone2MaxLength30" xml:space="preserve">
+    <value>Telefon numarası 2 en fazla 30 karakter olabilir.</value>
+  </data>
+  <data name="Validation.TelephoneMaxLength30" xml:space="preserve">
+    <value>Telefon numarası en fazla 30 karakter olabilir.</value>
+  </data>
+  <data name="Validation.TitleMaxLength100" xml:space="preserve">
+    <value>Başlık en fazla 100 karakter olabilir.</value>
+  </data>
+  <data name="Validation.TransportIdRequired" xml:space="preserve">
+    <value>Taşıma zorunludur.</value>
+  </data>
+  <data name="Validation.TransportScopeRequired" xml:space="preserve">
+    <value>Taşıma kapsamı zorunludur.</value>
+  </data>
+  <data name="Validation.TransportTypeRequired" xml:space="preserve">
+    <value>Taşıma türü zorunludur.</value>
+  </data>
+  <data name="Validation.UnitPriceRange0999999999999_99" xml:space="preserve">
+    <value>Birim fiyat 0 ile 999999999999,99 arasında olmalıdır.</value>
+  </data>
+  <data name="Validation.UsernameMaxLength100" xml:space="preserve">
+    <value>Kullanıcı adı en fazla 100 karakter olabilir.</value>
+  </data>
+  <data name="Validation.UsernameRequired" xml:space="preserve">
+    <value>Kullanıcı adı zorunludur.</value>
+  </data>
+  <data name="Validation.VolumeRange0999999999999_99" xml:space="preserve">
+    <value>Hacim 0 ile 999999999999,99 arasında olmalıdır.</value>
+  </data>
+  <data name="Validation.WalkingDistanceRange0999999999999_99" xml:space="preserve">
+    <value>Yürüme mesafesi 0 ile 999999999999,99 arasında olmalıdır.</value>
+  </data>
+  <data name="Validation.WalkingPricePerMeterRange0999999999999_99" xml:space="preserve">
+    <value>Yürüme mesafesi metre başına ücret 0 ile 999999999999,99 arasında olmalıdır.</value>
+  </data>
+  <data name="Validation.WeightRange0999999999999_99" xml:space="preserve">
+    <value>Ağırlık 0 ile 999999999999,99 arasında olmalıdır.</value>
+  </data>
+  <data name="Validation.WidthRange0999999999999_99" xml:space="preserve">
+    <value>Genişlik 0 ile 999999999999,99 arasında olmalıdır.</value>
+  </data>
+  <data name="VolumeDimensionsMismatch" xml:space="preserve">
+    <value>Hacim boyutlarla eşleşmiyor.</value>
+  </data>
+  <data name="TransportStatusForbidden" xml:space="preserve">
+    <value>Taşıma durumunu değiştirme yetkiniz yok.</value>
+  </data>
+  <data name="OfferStatusForbidden" xml:space="preserve">
+    <value>Teklif durumunu değiştirme yetkiniz yok.</value>
+  </data>
+  <data name="RoleManageForbidden" xml:space="preserve">
+    <value>Rolleri yönetme yetkiniz yok.</value>
+  </data>
+  <data name="OnlyAdminResolveEmail" xml:space="preserve">
+    <value>E-posta işlemlerini yalnızca yetkili yöneticiler çözümleyebilir.</value>
+  </data>
+  <data name="PersonnelManageForbidden" xml:space="preserve">
+    <value>Personeli yönetme yetkiniz yok.</value>
+  </data>
+  <data name="PersonnelManagementNotAllowed" xml:space="preserve">
+    <value>Personel yönetimine izin verilmiyor.</value>
   </data>
 </root>

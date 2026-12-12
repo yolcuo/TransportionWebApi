@@ -1,3 +1,4 @@
+using TransportionWebApi.Core.Constants;
 using System;
 using System.ComponentModel.DataAnnotations;
 using TransportionWebApi.Entities.Enums;
@@ -6,33 +7,33 @@ namespace TransportionWebApi.Entities.DTOs.TransportAddress
 {
     public class CreateTransportAddressDto
     {
-        [Required]
+        [Required(ErrorMessage = ApiValidationKeys.TransportIdRequired)]
         public Guid TransportId { get; set; }
 
-        [Required]
+        [Required(ErrorMessage = ApiValidationKeys.AddressRoleRequired)]
         public AddressRole AddressRole { get; set; }
 
-        [Required]
+        [Required(ErrorMessage = ApiValidationKeys.AddressTypeRequired)]
         public AddressType AddressType { get; set; }
 
-        [Required]
+        [Required(ErrorMessage = ApiValidationKeys.CountryIdRequired)]
         public Guid CountryId { get; set; }
 
-        [Required]
+        [Required(ErrorMessage = ApiValidationKeys.CityIdRequired)]
         public Guid CityId { get; set; }
 
-        [Required]
+        [Required(ErrorMessage = ApiValidationKeys.PostalCodeIdRequired)]
         public Guid PostalCodeId { get; set; }
 
-        [Required]
-        [MaxLength(250)]
+        [Required(ErrorMessage = ApiValidationKeys.StreetRequired)]
+        [MaxLength(250, ErrorMessage = ApiValidationKeys.StreetMaxLength250)]
         public string Street { get; set; } = string.Empty;
 
-        [Required]
-        [MaxLength(30)]
+        [Required(ErrorMessage = ApiValidationKeys.HouseNumberRequired)]
+        [MaxLength(30, ErrorMessage = ApiValidationKeys.HouseNumberMaxLength30)]
         public string HouseNumber { get; set; } = string.Empty;
 
-        [MaxLength(500)]
+        [MaxLength(500, ErrorMessage = ApiValidationKeys.AddressDetailMaxLength500)]
         public string? AddressDetail { get; set; }
 
         public int? FloorNumber { get; set; }
@@ -45,7 +46,7 @@ namespace TransportionWebApi.Entities.DTOs.TransportAddress
 
         public bool? HasParkingArea { get; set; }
 
-        [Range(typeof(decimal), "0", "999999999999.99", ParseLimitsInInvariantCulture = true, ConvertValueInInvariantCulture = true)]
+        [Range(typeof(decimal), "0", "999999999999.99", ParseLimitsInInvariantCulture = true, ConvertValueInInvariantCulture = true, ErrorMessage = ApiValidationKeys.WalkingDistanceRange0999999999999_99)]
         public decimal? WalkingDistance { get; set; }
 
         public bool? RequiresParkingPermit { get; set; }

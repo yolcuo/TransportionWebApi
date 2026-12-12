@@ -220,10 +220,10 @@
     <value>Zugewiesener Mitarbeiter</value>
   </data>
   <data name="Field.CalculationVersion" xml:space="preserve">
-    <value>	Berechnungsversion</value>
+    <value>Berechnungsversion</value>
   </data>
   <data name="Field.ChangeReason" xml:space="preserve">
-    <value>	Änderungsgrund</value>
+    <value>Änderungsgrund</value>
   </data>
   <data name="Field.CityId" xml:space="preserve">
     <value>Stadt</value>
@@ -432,7 +432,7 @@
   <data name="TransportActualDatesUpdated" xml:space="preserve">
     <value>Tatsächliche Transporttermine erfolgreich aktualisiert.</value>
   </data>
-  <data name="TransportAssignmentCreate" xml:space="preserve">
+  <data name="TransportAssignmentCreated" xml:space="preserve">
     <value>Unternehmenszuweisung erfolgreich erstellt.</value>
   </data>
   <data name="TransportAssignmentStatusUpdated" xml:space="preserve">
@@ -467,5 +467,1313 @@
   </data>
   <data name="ValidationFailed" xml:space="preserve">
     <value>Validierung fehlgeschlagen.</value>
+  </data>
+  <data name="ActualDatesInFuture" xml:space="preserve">
+    <value>Tatsächliche Termine dürfen nicht in der Zukunft liegen.</value>
+  </data>
+  <data name="AddressPricingSearchNotSupported" xml:space="preserve">
+    <value>Die Textsuche wird für Adresspreisparameter nicht unterstützt.</value>
+  </data>
+  <data name="AddressRoleExists" xml:space="preserve">
+    <value>Die Adressfunktion ist bereits vorhanden.</value>
+  </data>
+  <data name="AdminPermissionsImmutable" xml:space="preserve">
+    <value>Die Berechtigungen der Administratorrolle können nicht geändert werden.</value>
+  </data>
+  <data name="AssemblyNotSupported" xml:space="preserve">
+    <value>Montage oder Demontage wird nicht unterstützt.</value>
+  </data>
+  <data name="AssignmentChangedRecalculate" xml:space="preserve">
+    <value>Die Transportzuweisung wurde geändert. Bitte berechnen Sie den Preis erneut.</value>
+  </data>
+  <data name="AssignmentHistoryExists" xml:space="preserve">
+    <value>Es ist bereits eine Zuweisungshistorie vorhanden.</value>
+  </data>
+  <data name="AtLeastOneRole" xml:space="preserve">
+    <value>Mindestens eine Rolle ist erforderlich.</value>
+  </data>
+  <data name="BirthDateFuture" xml:space="preserve">
+    <value>Das Geburtsdatum darf nicht in der Zukunft liegen.</value>
+  </data>
+  <data name="BothDistancesRequired" xml:space="preserve">
+    <value>Beide Entfernungen müssen angegeben werden.</value>
+  </data>
+  <data name="CalculatePriceFirst" xml:space="preserve">
+    <value>Berechnen Sie zuerst den Preis.</value>
+  </data>
+  <data name="CancellationDetailTooLong" xml:space="preserve">
+    <value>Die Stornierungsdetails sind zu lang.</value>
+  </data>
+  <data name="CancellationDetailsOnlyForCancellation" xml:space="preserve">
+    <value>Stornierungsdetails sind nur bei einer Stornierung zulässig.</value>
+  </data>
+  <data name="CancellationReasonRequired" xml:space="preserve">
+    <value>Ein Stornierungsgrund ist erforderlich.</value>
+  </data>
+  <data name="CannotManageOwnAccount" xml:space="preserve">
+    <value>Sie können Ihr eigenes Konto nicht mit dieser Funktion verwalten.</value>
+  </data>
+  <data name="CartCalculationOverflow" xml:space="preserve">
+    <value>Der Warenkorbbetrag überschreitet die numerischen Grenzen.</value>
+  </data>
+  <data name="CatalogPriceNameImmutable" xml:space="preserve">
+    <value>Katalogpreis und -name können nicht überschrieben werden.</value>
+  </data>
+  <data name="CatalogVolumeWeightPositive" xml:space="preserve">
+    <value>Katalogvolumen und -gewicht müssen größer als null sein.</value>
+  </data>
+  <data name="CityCountryChangeBlocked" xml:space="preserve">
+    <value>Das Land der Stadt kann wegen abhängiger Datensätze nicht geändert werden ({0}).</value>
+  </data>
+  <data name="CityDeleteBlocked" xml:space="preserve">
+    <value>Die Stadt kann wegen abhängiger Datensätze nicht gelöscht werden ({0}).</value>
+  </data>
+  <data name="CityInvalidCountry" xml:space="preserve">
+    <value>Die Stadt verweist auf ein ungültiges Land.</value>
+  </data>
+  <data name="CompanyAddressAlreadyAssigned" xml:space="preserve">
+    <value>Die Firmenadresse ist bereits zugewiesen.</value>
+  </data>
+  <data name="CompanyAddressMismatch" xml:space="preserve">
+    <value>Die Adresse gehört nicht zum Unternehmen.</value>
+  </data>
+  <data name="CompanyInformationIncomplete" xml:space="preserve">
+    <value>Die Unternehmensdaten sind unvollständig. Erstellen Sie nach der Aktualisierung ein neues Angebot.</value>
+  </data>
+  <data name="CompanyPickupDistanceRequired" xml:space="preserve">
+    <value>Die Entfernung vom Unternehmen zum Abholort muss angegeben werden.</value>
+  </data>
+  <data name="CompleteAddressPricing" xml:space="preserve">
+    <value>Vervollständigen Sie zuerst die Angaben zur Adresspreisberechnung.</value>
+  </data>
+  <data name="CorporateCompanyNameRequired" xml:space="preserve">
+    <value>Für Geschäftskunden ist der Firmenname erforderlich.</value>
+  </data>
+  <data name="CountryCodeExists" xml:space="preserve">
+    <value>Ein Land mit demselben Code existiert bereits.</value>
+  </data>
+  <data name="CountryCodeTwoLetters" xml:space="preserve">
+    <value>Der Ländercode muss aus zwei Buchstaben bestehen.</value>
+  </data>
+  <data name="CountryHasCities" xml:space="preserve">
+    <value>Das Land kann wegen zugeordneter Städte nicht gelöscht werden.</value>
+  </data>
+  <data name="CountryHasCompanyAddresses" xml:space="preserve">
+    <value>Das Land kann wegen zugeordneter Firmenadressen nicht gelöscht werden.</value>
+  </data>
+  <data name="CountryHasCustomerAddresses" xml:space="preserve">
+    <value>Das Land kann wegen zugeordneter Kundenadressen nicht gelöscht werden.</value>
+  </data>
+  <data name="CountryHasTransportAddresses" xml:space="preserve">
+    <value>Das Land kann wegen zugeordneter Transportadressen nicht gelöscht werden.</value>
+  </data>
+  <data name="CurrentAssignmentRequired" xml:space="preserve">
+    <value>Eine aktuelle Zuweisung ist erforderlich.</value>
+  </data>
+  <data name="CurrentPasswordIncorrect" xml:space="preserve">
+    <value>Das aktuelle Passwort ist falsch.</value>
+  </data>
+  <data name="CustomerContactRequired" xml:space="preserve">
+    <value>Mindestens eine Telefonnummer oder E-Mail-Adresse ist erforderlich.</value>
+  </data>
+  <data name="CustomerHasAddresses" xml:space="preserve">
+    <value>Der Kunde kann wegen zugeordneter Adressen nicht gelöscht werden.</value>
+  </data>
+  <data name="CustomerHasTransports" xml:space="preserve">
+    <value>Der Kunde kann wegen zugeordneter Transporte nicht gelöscht werden.</value>
+  </data>
+  <data name="DeliveryAddressRequired" xml:space="preserve">
+    <value>Eine Lieferadresse ist erforderlich.</value>
+  </data>
+  <data name="DeliveryBeforePickup" xml:space="preserve">
+    <value>Die Lieferung darf nicht vor der Abholung liegen.</value>
+  </data>
+  <data name="DialCodeRequiredForTelephone" xml:space="preserve">
+    <value>Die Vorwahl {0} ist erforderlich, wenn Telefonnummer {0} angegeben ist.</value>
+  </data>
+  <data name="DimensionsWeightPositive" xml:space="preserve">
+    <value>Abmessungen und Gewicht müssen größer als null sein.</value>
+  </data>
+  <data name="DistancesOutOfRange" xml:space="preserve">
+    <value>Die Entfernungen müssen zwischen 0 und 999999 km liegen.</value>
+  </data>
+  <data name="DuplicateCode" xml:space="preserve">
+    <value>Der Code ist bereits vorhanden.</value>
+  </data>
+  <data name="DuplicateName" xml:space="preserve">
+    <value>Der Name ist bereits vorhanden.</value>
+  </data>
+  <data name="DuplicatePermissions" xml:space="preserve">
+    <value>Doppelte Berechtigungen sind nicht zulässig.</value>
+  </data>
+  <data name="DuplicateRoles" xml:space="preserve">
+    <value>Doppelte Rollen sind nicht zulässig.</value>
+  </data>
+  <data name="DuplicateTransportCartLines" xml:space="preserve">
+    <value>Doppelte Transport-Warenkorbpositionen.</value>
+  </data>
+  <data name="DuplicateValidityStart" xml:space="preserve">
+    <value>Der Gültigkeitsbeginn ist bereits vorhanden.</value>
+  </data>
+  <data name="ElevatorUnavailable" xml:space="preserve">
+    <value>Es ist kein Aufzug vorhanden.</value>
+  </data>
+  <data name="EmailBodyTooLong" xml:space="preserve">
+    <value>Der E-Mail-Text darf höchstens 10000 Zeichen enthalten.</value>
+  </data>
+  <data name="EmailRequestIdInUse" xml:space="preserve">
+    <value>Die Anfragekennung wird bereits verwendet.</value>
+  </data>
+  <data name="EmailSendingDisabled" xml:space="preserve">
+    <value>Der E-Mail-Versand ist derzeit deaktiviert.</value>
+  </data>
+  <data name="ExactlyOneTariffRequired" xml:space="preserve">
+    <value>Je Tarifart ist genau ein gültiger Tarif erforderlich.</value>
+  </data>
+  <data name="Field.ActualDeliveryDate" xml:space="preserve">
+    <value>Tatsächliches Lieferdatum</value>
+  </data>
+  <data name="Field.ActualPickupDate" xml:space="preserve">
+    <value>Tatsächliches Abholdatum</value>
+  </data>
+  <data name="Field.AddressDetail" xml:space="preserve">
+    <value>Adresszusatz</value>
+  </data>
+  <data name="Field.AddressTitle" xml:space="preserve">
+    <value>Adresstitel</value>
+  </data>
+  <data name="Field.BaseAmount" xml:space="preserve">
+    <value>Grundbetrag</value>
+  </data>
+  <data name="Field.BirthDay" xml:space="preserve">
+    <value>Geburtsdatum</value>
+  </data>
+  <data name="Field.Body" xml:space="preserve">
+    <value>E-Mail-Text</value>
+  </data>
+  <data name="Field.CanBeAssembled" xml:space="preserve">
+    <value>Montage möglich</value>
+  </data>
+  <data name="Field.CanBeDisassembled" xml:space="preserve">
+    <value>Demontage möglich</value>
+  </data>
+  <data name="Field.CanBeRented" xml:space="preserve">
+    <value>Zur Vermietung verfügbar</value>
+  </data>
+  <data name="Field.CanBeSold" xml:space="preserve">
+    <value>Zum Verkauf verfügbar</value>
+  </data>
+  <data name="Field.CancelledReason" xml:space="preserve">
+    <value>Stornierungsgrund</value>
+  </data>
+  <data name="Field.CancelledReasonDetail" xml:space="preserve">
+    <value>Stornierungsdetails</value>
+  </data>
+  <data name="Field.CategoryId" xml:space="preserve">
+    <value>Gegenstandskategorie</value>
+  </data>
+  <data name="Field.ChangeReasonDetail" xml:space="preserve">
+    <value>Änderungsdetails</value>
+  </data>
+  <data name="Field.CityName" xml:space="preserve">
+    <value>Stadtname</value>
+  </data>
+  <data name="Field.CompanyName" xml:space="preserve">
+    <value>Firmenname</value>
+  </data>
+  <data name="Field.CompanyPickupDistanceKm" xml:space="preserve">
+    <value>Entfernung Unternehmen–Abholort (km)</value>
+  </data>
+  <data name="Field.ConfirmPassword" xml:space="preserve">
+    <value>Passwortbestätigung</value>
+  </data>
+  <data name="Field.CountryCode" xml:space="preserve">
+    <value>Ländercode</value>
+  </data>
+  <data name="Field.CountryName" xml:space="preserve">
+    <value>Ländername</value>
+  </data>
+  <data name="Field.CurrentPassword" xml:space="preserve">
+    <value>Aktuelles Passwort</value>
+  </data>
+  <data name="Field.DefaultAssemblyPrice" xml:space="preserve">
+    <value>Standard-Montagepreis</value>
+  </data>
+  <data name="Field.DefaultDepth" xml:space="preserve">
+    <value>Standardtiefe</value>
+  </data>
+  <data name="Field.DefaultDisassemblyPrice" xml:space="preserve">
+    <value>Standard-Demontagepreis</value>
+  </data>
+  <data name="Field.DefaultHeight" xml:space="preserve">
+    <value>Standardhöhe</value>
+  </data>
+  <data name="Field.DefaultPrice" xml:space="preserve">
+    <value>Standardpreis</value>
+  </data>
+  <data name="Field.DefaultVolume" xml:space="preserve">
+    <value>Standardvolumen</value>
+  </data>
+  <data name="Field.DefaultWeight" xml:space="preserve">
+    <value>Standardgewicht</value>
+  </data>
+  <data name="Field.DefaultWidth" xml:space="preserve">
+    <value>Standardbreite</value>
+  </data>
+  <data name="Field.Depth" xml:space="preserve">
+    <value>Tiefe</value>
+  </data>
+  <data name="Field.Description" xml:space="preserve">
+    <value>Beschreibung</value>
+  </data>
+  <data name="Field.DialCode" xml:space="preserve">
+    <value>Telefonvorwahl</value>
+  </data>
+  <data name="Field.DialCode1" xml:space="preserve">
+    <value>Telefonvorwahl 1</value>
+  </data>
+  <data name="Field.DialCode2" xml:space="preserve">
+    <value>Telefonvorwahl 2</value>
+  </data>
+  <data name="Field.EndDate" xml:space="preserve">
+    <value>Enddatum</value>
+  </data>
+  <data name="Field.ExternalLiftFee" xml:space="preserve">
+    <value>Gebühr für Außenaufzug</value>
+  </data>
+  <data name="Field.FirstName" xml:space="preserve">
+    <value>Vorname</value>
+  </data>
+  <data name="Field.FloorNumber" xml:space="preserve">
+    <value>Etage</value>
+  </data>
+  <data name="Field.FloorPricePerFloor" xml:space="preserve">
+    <value>Preis pro Etage</value>
+  </data>
+  <data name="Field.GovernmentId" xml:space="preserve">
+    <value>Ausweisnummer</value>
+  </data>
+  <data name="Field.HasElevator" xml:space="preserve">
+    <value>Aufzug vorhanden</value>
+  </data>
+  <data name="Field.HasParkingArea" xml:space="preserve">
+    <value>Parkfläche vorhanden</value>
+  </data>
+  <data name="Field.Height" xml:space="preserve">
+    <value>Höhe</value>
+  </data>
+  <data name="Field.HouseNumber" xml:space="preserve">
+    <value>Hausnummer</value>
+  </data>
+  <data name="Field.InternalNote" xml:space="preserve">
+    <value>Interne Notiz</value>
+  </data>
+  <data name="Field.IsActive" xml:space="preserve">
+    <value>Aktivstatus</value>
+  </data>
+  <data name="Field.IsCurrent" xml:space="preserve">
+    <value>Aktueller Datensatz</value>
+  </data>
+  <data name="Field.IsElevatorSuitable" xml:space="preserve">
+    <value>Aufzug geeignet</value>
+  </data>
+  <data name="Field.ItemNote" xml:space="preserve">
+    <value>Gegenstandsnotiz</value>
+  </data>
+  <data name="Field.ItemType" xml:space="preserve">
+    <value>Positionsart</value>
+  </data>
+  <data name="Field.LastName" xml:space="preserve">
+    <value>Nachname</value>
+  </data>
+  <data name="Field.Latitude" xml:space="preserve">
+    <value>Breitengrad</value>
+  </data>
+  <data name="Field.Limit" xml:space="preserve">
+    <value>Limit</value>
+  </data>
+  <data name="Field.Longitude" xml:space="preserve">
+    <value>Längengrad</value>
+  </data>
+  <data name="Field.Mail" xml:space="preserve">
+    <value>E-Mail-Adresse</value>
+  </data>
+  <data name="Field.Mail1" xml:space="preserve">
+    <value>E-Mail-Adresse 1</value>
+  </data>
+  <data name="Field.Mail2" xml:space="preserve">
+    <value>E-Mail-Adresse 2</value>
+  </data>
+  <data name="Field.Module" xml:space="preserve">
+    <value>Modul</value>
+  </data>
+  <data name="Field.NewPassword" xml:space="preserve">
+    <value>Neues Passwort</value>
+  </data>
+  <data name="Field.NoParkingAreaFee" xml:space="preserve">
+    <value>Gebühr bei fehlender Parkfläche</value>
+  </data>
+  <data name="Field.OfferId" xml:space="preserve">
+    <value>Angebot</value>
+  </data>
+  <data name="Field.OfferedAmount" xml:space="preserve">
+    <value>Angebotsbetrag</value>
+  </data>
+  <data name="Field.PageNumber" xml:space="preserve">
+    <value>Seitennummer</value>
+  </data>
+  <data name="Field.PageSize" xml:space="preserve">
+    <value>Seitengröße</value>
+  </data>
+  <data name="Field.ParkingPermitFee" xml:space="preserve">
+    <value>Parkgenehmigungsgebühr</value>
+  </data>
+  <data name="Field.PassportNo" xml:space="preserve">
+    <value>Reisepassnummer</value>
+  </data>
+  <data name="Field.PermissionId" xml:space="preserve">
+    <value>Berechtigung</value>
+  </data>
+  <data name="Field.PermissionIds" xml:space="preserve">
+    <value>Berechtigungen</value>
+  </data>
+  <data name="Field.PickupDeliveryDistanceKm" xml:space="preserve">
+    <value>Entfernung Abholort–Lieferort (km)</value>
+  </data>
+  <data name="Field.PostalCode" xml:space="preserve">
+    <value>Postleitzahl</value>
+  </data>
+  <data name="Field.PreferredLanguage" xml:space="preserve">
+    <value>Bevorzugte Sprache</value>
+  </data>
+  <data name="Field.PricePerKm" xml:space="preserve">
+    <value>Preis pro Kilometer</value>
+  </data>
+  <data name="Field.Quantity" xml:space="preserve">
+    <value>Menge</value>
+  </data>
+  <data name="Field.RecipientEmail" xml:space="preserve">
+    <value>Empfänger-E-Mail-Adresse</value>
+  </data>
+  <data name="Field.RentalEndDate" xml:space="preserve">
+    <value>Mietende</value>
+  </data>
+  <data name="Field.RentalPrice" xml:space="preserve">
+    <value>Mietpreis</value>
+  </data>
+  <data name="Field.RentalStartDate" xml:space="preserve">
+    <value>Mietbeginn</value>
+  </data>
+  <data name="Field.RequestId" xml:space="preserve">
+    <value>Anfragekennung</value>
+  </data>
+  <data name="Field.RequiresExternalLift" xml:space="preserve">
+    <value>Außenaufzug benötigt</value>
+  </data>
+  <data name="Field.RequiresParkingPermit" xml:space="preserve">
+    <value>Parkgenehmigung benötigt</value>
+  </data>
+  <data name="Field.RequiresStreetClosure" xml:space="preserve">
+    <value>Straßensperrung benötigt</value>
+  </data>
+  <data name="Field.ResolutionNote" xml:space="preserve">
+    <value>Klärungsnotiz</value>
+  </data>
+  <data name="Field.RoleCode" xml:space="preserve">
+    <value>Rollencode</value>
+  </data>
+  <data name="Field.RoleIds" xml:space="preserve">
+    <value>Rollen</value>
+  </data>
+  <data name="Field.RoleName" xml:space="preserve">
+    <value>Rollenname</value>
+  </data>
+  <data name="Field.SalePrice" xml:space="preserve">
+    <value>Verkaufspreis</value>
+  </data>
+  <data name="Field.Search" xml:space="preserve">
+    <value>Suche</value>
+  </data>
+  <data name="Field.ServicePricingType" xml:space="preserve">
+    <value>Dienstleistungspreisart</value>
+  </data>
+  <data name="Field.SmtpAccepted" xml:space="preserve">
+    <value>SMTP-Annahme</value>
+  </data>
+  <data name="Field.SortDescending" xml:space="preserve">
+    <value>Absteigende Sortierung</value>
+  </data>
+  <data name="Field.StartDate" xml:space="preserve">
+    <value>Startdatum</value>
+  </data>
+  <data name="Field.Status" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="Field.Street" xml:space="preserve">
+    <value>Straße</value>
+  </data>
+  <data name="Field.StreetClosureFee" xml:space="preserve">
+    <value>Straßensperrgebühr</value>
+  </data>
+  <data name="Field.StreetClosurePermitBy" xml:space="preserve">
+    <value>Zuständigkeit für Sperrgenehmigung</value>
+  </data>
+  <data name="Field.StreetClosurePermitFee" xml:space="preserve">
+    <value>Gebühr für Straßensperrgenehmigung</value>
+  </data>
+  <data name="Field.Subject" xml:space="preserve">
+    <value>E-Mail-Betreff</value>
+  </data>
+  <data name="Field.TargetDeliveryDate" xml:space="preserve">
+    <value>Geplantes Lieferdatum</value>
+  </data>
+  <data name="Field.TaxNo" xml:space="preserve">
+    <value>Steuernummer</value>
+  </data>
+  <data name="Field.TaxOffice" xml:space="preserve">
+    <value>Finanzamt</value>
+  </data>
+  <data name="Field.Telephone" xml:space="preserve">
+    <value>Telefonnummer</value>
+  </data>
+  <data name="Field.Telephone1" xml:space="preserve">
+    <value>Telefonnummer 1</value>
+  </data>
+  <data name="Field.Telephone2" xml:space="preserve">
+    <value>Telefonnummer 2</value>
+  </data>
+  <data name="Field.Title" xml:space="preserve">
+    <value>Titel</value>
+  </data>
+  <data name="Field.TransactionType" xml:space="preserve">
+    <value>Transaktionsart</value>
+  </data>
+  <data name="Field.UnitPrice" xml:space="preserve">
+    <value>Einzelpreis</value>
+  </data>
+  <data name="Field.UpcomingDays" xml:space="preserve">
+    <value>Kommende Tage</value>
+  </data>
+  <data name="Field.ValidFrom" xml:space="preserve">
+    <value>Gültig ab</value>
+  </data>
+  <data name="Field.ValidUntil" xml:space="preserve">
+    <value>Gültig bis</value>
+  </data>
+  <data name="Field.Version" xml:space="preserve">
+    <value>Version</value>
+  </data>
+  <data name="Field.Volume" xml:space="preserve">
+    <value>Volumen</value>
+  </data>
+  <data name="Field.WalkingPricePerMeter" xml:space="preserve">
+    <value>Preis pro Meter Gehstrecke</value>
+  </data>
+  <data name="Field.Weight" xml:space="preserve">
+    <value>Gewicht</value>
+  </data>
+  <data name="Field.Width" xml:space="preserve">
+    <value>Breite</value>
+  </data>
+  <data name="FieldNonNegative" xml:space="preserve">
+    <value>„{0}“ darf nicht negativ sein.</value>
+  </data>
+  <data name="FieldPositive" xml:space="preserve">
+    <value>„{0}“ muss größer als null sein.</value>
+  </data>
+  <data name="FixedServiceQuantityOne" xml:space="preserve">
+    <value>Die Menge einer Festpreisleistung muss eins sein.</value>
+  </data>
+  <data name="GermanPostalCodeFormat" xml:space="preserve">
+    <value>Deutsche Postleitzahlen müssen aus genau fünf Ziffern bestehen.</value>
+  </data>
+  <data name="HistoricalAssignment" xml:space="preserve">
+    <value>Die Zuweisung gehört zur Historie.</value>
+  </data>
+  <data name="InconsistentLocation" xml:space="preserve">
+    <value>Die Adressangaben zu Land, Stadt und Postleitzahl sind widersprüchlich.</value>
+  </data>
+  <data name="InconsistentProductPricing" xml:space="preserve">
+    <value>Die Produktpreise sind inkonsistent.</value>
+  </data>
+  <data name="IndividualFirstNameRequired" xml:space="preserve">
+    <value>Für Privatkunden ist der Vorname erforderlich.</value>
+  </data>
+  <data name="IndividualLastNameRequired" xml:space="preserve">
+    <value>Für Privatkunden ist der Nachname erforderlich.</value>
+  </data>
+  <data name="InvalidActualDates" xml:space="preserve">
+    <value>Ungültige tatsächliche Transporttermine.</value>
+  </data>
+  <data name="InvalidAdditionalFee" xml:space="preserve">
+    <value>Ungültige Zusatzgebühr.</value>
+  </data>
+  <data name="InvalidAddressText" xml:space="preserve">
+    <value>Ungültiger Adresstext.</value>
+  </data>
+  <data name="InvalidAddressTypeOrRole" xml:space="preserve">
+    <value>Ungültiger Adresstyp oder ungültige Adressfunktion.</value>
+  </data>
+  <data name="InvalidAssemblyPrices" xml:space="preserve">
+    <value>Ungültige Montage- oder Demontagepreise.</value>
+  </data>
+  <data name="InvalidAssignmentStatusTransition" xml:space="preserve">
+    <value>Ungültiger Wechsel des Zuweisungsstatus.</value>
+  </data>
+  <data name="InvalidAuthRequestHeader" xml:space="preserve">
+    <value>Der Header X-Transportion-Request fehlt oder ist ungültig.</value>
+  </data>
+  <data name="InvalidAuthRequestSecurity" xml:space="preserve">
+    <value>Herkunft oder Sicherheitsheader der Authentifizierungsanfrage ist ungültig.</value>
+  </data>
+  <data name="InvalidCoordinates" xml:space="preserve">
+    <value>Ungültige Koordinaten.</value>
+  </data>
+  <data name="InvalidCreatedDateRange" xml:space="preserve">
+    <value>Ungültiger Erstellungszeitraum.</value>
+  </data>
+  <data name="InvalidCredentials" xml:space="preserve">
+    <value>Benutzername oder Passwort ist ungültig.</value>
+  </data>
+  <data name="InvalidEmailContent" xml:space="preserve">
+    <value>Der E-Mail-Inhalt ist ungültig.</value>
+  </data>
+  <data name="InvalidOffer" xml:space="preserve">
+    <value>Ungültiges Angebot.</value>
+  </data>
+  <data name="InvalidOfferOrEmailIdentity" xml:space="preserve">
+    <value>Ungültige Angebots- oder E-Mail-Kennung.</value>
+  </data>
+  <data name="InvalidOfferStatusTransition" xml:space="preserve">
+    <value>Ungültiger Wechsel des Angebotsstatus.</value>
+  </data>
+  <data name="InvalidPermitResponsibility" xml:space="preserve">
+    <value>Ungültige Zuständigkeit für die Sperrgenehmigung.</value>
+  </data>
+  <data name="InvalidPriceCalculation" xml:space="preserve">
+    <value>Ungültige Preisberechnung.</value>
+  </data>
+  <data name="InvalidProductLine" xml:space="preserve">
+    <value>Ungültige Produktposition.</value>
+  </data>
+  <data name="InvalidServiceLine" xml:space="preserve">
+    <value>Ungültige Dienstleistungsposition.</value>
+  </data>
+  <data name="InvalidSession" xml:space="preserve">
+    <value>Ungültige oder abgelaufene Sitzung.</value>
+  </data>
+  <data name="InvalidSessionIdentity" xml:space="preserve">
+    <value>Ungültige Sitzungskennung.</value>
+  </data>
+  <data name="InvalidStatusOrDescription" xml:space="preserve">
+    <value>Ungültiger Status oder ungültige Beschreibung.</value>
+  </data>
+  <data name="InvalidTargetPickupDateRange" xml:space="preserve">
+    <value>Ungültiger Zeitraum für die geplante Abholung.</value>
+  </data>
+  <data name="InvalidTransportDistances" xml:space="preserve">
+    <value>Ungültige Transportentfernungen.</value>
+  </data>
+  <data name="InvalidTransportStatusTransition" xml:space="preserve">
+    <value>Ungültiger Wechsel des Transportstatus.</value>
+  </data>
+  <data name="InvalidTransportTypeOrScope" xml:space="preserve">
+    <value>Ungültige Transportart oder ungültiger Transportumfang.</value>
+  </data>
+  <data name="InvalidValidityInterval" xml:space="preserve">
+    <value>Ungültiger Gültigkeitszeitraum.</value>
+  </data>
+  <data name="ItemCalculationOverflow" xml:space="preserve">
+    <value>Die Gegenstandsberechnung überschreitet die numerischen Grenzen.</value>
+  </data>
+  <data name="LastAdministratorProtected" xml:space="preserve">
+    <value>Das letzte aktive Administratorkonto darf nicht gelöscht oder deaktiviert werden.</value>
+  </data>
+  <data name="LatitudeOutOfRange" xml:space="preserve">
+    <value>Der Breitengrad muss zwischen -90 und 90 liegen.</value>
+  </data>
+  <data name="LongitudeOutOfRange" xml:space="preserve">
+    <value>Der Längengrad muss zwischen -180 und 180 liegen.</value>
+  </data>
+  <data name="MethodNotAllowed" xml:space="preserve">
+    <value>Diese HTTP-Methode ist nicht zulässig.</value>
+  </data>
+  <data name="NewPasswordMustDiffer" xml:space="preserve">
+    <value>Das neue Passwort muss sich vom aktuellen Passwort unterscheiden.</value>
+  </data>
+  <data name="NumericValueOutOfRange" xml:space="preserve">
+    <value>Der numerische Wert liegt außerhalb des zulässigen Bereichs.</value>
+  </data>
+  <data name="OfferCannotBeSent" xml:space="preserve">
+    <value>Das Angebot kann im aktuellen Status nicht versendet werden.</value>
+  </data>
+  <data name="OfferDocumentAlreadyExists" xml:space="preserve">
+    <value>Für dieses Angebot existiert bereits ein Dokument.</value>
+  </data>
+  <data name="OfferEmailErrorRecorded" xml:space="preserve">
+    <value>Ein Fehler beim E-Mail-Vorgang wurde protokolliert.</value>
+  </data>
+  <data name="OfferPdfEmpty" xml:space="preserve">
+    <value>Das Angebots-PDF ist leer.</value>
+  </data>
+  <data name="OfferPdfGenerationFailed" xml:space="preserve">
+    <value>Das Angebots-PDF konnte nicht erstellt werden.</value>
+  </data>
+  <data name="OfferPdfMissing" xml:space="preserve">
+    <value>Das Angebots-PDF wurde nicht gefunden.</value>
+  </data>
+  <data name="OfferSnapshotInconsistent" xml:space="preserve">
+    <value>Die gespeicherten Angebotsdaten sind inkonsistent.</value>
+  </data>
+  <data name="OfferSnapshotMissing" xml:space="preserve">
+    <value>Die gespeicherten Angebotsdaten wurden nicht gefunden.</value>
+  </data>
+  <data name="OnlyNewTransportsDeletable" xml:space="preserve">
+    <value>Nur neue Transporte können gelöscht werden.</value>
+  </data>
+  <data name="OnlyPersonnelRoleManageable" xml:space="preserve">
+    <value>Sie können nur Mitarbeiter mit der Mitarbeiterrolle verwalten.</value>
+  </data>
+  <data name="OnlyUnknownEmailsResolvable" xml:space="preserve">
+    <value>Nur E-Mails mit unbekanntem Ergebnis können manuell geklärt werden.</value>
+  </data>
+  <data name="OsrmRouteMissing" xml:space="preserve">
+    <value>OSRM hat keine Route zurückgegeben.</value>
+  </data>
+  <data name="OverlappingPricingIntervals" xml:space="preserve">
+    <value>Aktive Preiszeiträume überschneiden sich.</value>
+  </data>
+  <data name="PageNumberInvalid" xml:space="preserve">
+    <value>Die Seitennummer muss größer als null sein.</value>
+  </data>
+  <data name="PageSizeInvalid" xml:space="preserve">
+    <value>Die Seitengröße muss zwischen 1 und 100 liegen.</value>
+  </data>
+  <data name="PasswordChangeRequired" xml:space="preserve">
+    <value>Sie müssen Ihr Passwort ändern, bevor Sie diesen Vorgang ausführen.</value>
+  </data>
+  <data name="PasswordInvalidCharacter" xml:space="preserve">
+    <value>Das Passwort enthält ein ungültiges Zeichen.</value>
+  </data>
+  <data name="PasswordMaximumBytes" xml:space="preserve">
+    <value>Das Passwort darf höchstens {0} UTF-8-Bytes umfassen.</value>
+  </data>
+  <data name="PasswordMinimumLength" xml:space="preserve">
+    <value>Das Passwort muss mindestens {0} Zeichen enthalten.</value>
+  </data>
+  <data name="PasswordRequiredForAccount" xml:space="preserve">
+    <value>Beim Erstellen eines Benutzerkontos ist ein Passwort erforderlich.</value>
+  </data>
+  <data name="PasswordsMismatch" xml:space="preserve">
+    <value>Die Passwörter stimmen nicht überein.</value>
+  </data>
+  <data name="PermissionNotConfigured" xml:space="preserve">
+    <value>Für diesen Endpunkt ist keine Berechtigungsprüfung konfiguriert.</value>
+  </data>
+  <data name="PermissionsUnavailable" xml:space="preserve">
+    <value>Mindestens eine Berechtigung existiert nicht oder ist inaktiv.</value>
+  </data>
+  <data name="PersonnelAccountInconsistent" xml:space="preserve">
+    <value>Das Mitarbeiterkonto ist inkonsistent.</value>
+  </data>
+  <data name="PersonnelHasTransports" xml:space="preserve">
+    <value>Der Mitarbeiter kann wegen zugeordneter Transporte nicht gelöscht werden.</value>
+  </data>
+  <data name="PersonnelNoLoginAccount" xml:space="preserve">
+    <value>Der Mitarbeiter hat kein Benutzerkonto.</value>
+  </data>
+  <data name="PersonnelRoleRequired" xml:space="preserve">
+    <value>Die Mitarbeiterrolle ist erforderlich.</value>
+  </data>
+  <data name="PickupAddressRequired" xml:space="preserve">
+    <value>Eine Abholadresse ist erforderlich.</value>
+  </data>
+  <data name="PickupDeliveryDistanceRequired" xml:space="preserve">
+    <value>Die Entfernung vom Abholort zum Lieferort muss angegeben werden.</value>
+  </data>
+  <data name="PostalCodeCityChangeBlocked" xml:space="preserve">
+    <value>Die Stadt der Postleitzahl kann wegen abhängiger Datensätze nicht geändert werden ({0}).</value>
+  </data>
+  <data name="PostalCodeDeleteBlocked" xml:space="preserve">
+    <value>Die Postleitzahl kann wegen abhängiger Datensätze nicht gelöscht werden ({0}).</value>
+  </data>
+  <data name="PostalCodeExists" xml:space="preserve">
+    <value>Die Postleitzahl existiert bereits für diese Stadt.</value>
+  </data>
+  <data name="PostalCodeInvalidCity" xml:space="preserve">
+    <value>Die Postleitzahl verweist auf eine ungültige Stadt.</value>
+  </data>
+  <data name="PostalCodeInvalidCountry" xml:space="preserve">
+    <value>Die Postleitzahl verweist auf ein ungültiges Land.</value>
+  </data>
+  <data name="PricingHistoryExists" xml:space="preserve">
+    <value>Es ist bereits eine Preisberechnungshistorie vorhanden.</value>
+  </data>
+  <data name="PricingInputsChangedRecalculate" xml:space="preserve">
+    <value>Die Preisberechnungsdaten wurden geändert. Bitte berechnen Sie den Preis vor der Angebotserstellung erneut.</value>
+  </data>
+  <data name="PricingSearchNotSupported" xml:space="preserve">
+    <value>Die Textsuche wird für Preisparameter nicht unterstützt.</value>
+  </data>
+  <data name="ProductQuantityInteger" xml:space="preserve">
+    <value>Die Produktmenge muss eine ganze Zahl sein.</value>
+  </data>
+  <data name="ProductSaleOrRentalRequired" xml:space="preserve">
+    <value>Das Produkt muss zum Verkauf oder zur Vermietung verfügbar sein.</value>
+  </data>
+  <data name="ProductTransactionNotSupported" xml:space="preserve">
+    <value>Die Produkttransaktion wird nicht unterstützt.</value>
+  </data>
+  <data name="RecalculateTransportPrice" xml:space="preserve">
+    <value>Bitte berechnen Sie den Transportpreis erneut.</value>
+  </data>
+  <data name="RecipientMustBelongToCustomer" xml:space="preserve">
+    <value>Die Empfängeradresse muss zum Kunden gehören.</value>
+  </data>
+  <data name="RecordReferenced" xml:space="preserve">
+    <value>Der Datensatz wird von „{0}“ referenziert.</value>
+  </data>
+  <data name="RefreshTokenMissing" xml:space="preserve">
+    <value>Das Aktualisierungstoken fehlt.</value>
+  </data>
+  <data name="RemoveTransportDetailsFirst" xml:space="preserve">
+    <value>Entfernen Sie zuerst die Transportdetails.</value>
+  </data>
+  <data name="RentalDatesOnlyForRentals" xml:space="preserve">
+    <value>Miettermine sind nur bei Vermietungen zulässig.</value>
+  </data>
+  <data name="RequestedPageTooLarge" xml:space="preserve">
+    <value>Die angeforderte Seitennummer ist zu groß.</value>
+  </data>
+  <data name="ReservedRoleCode" xml:space="preserve">
+    <value>Dieser Rollencode ist für Systemrollen reserviert.</value>
+  </data>
+  <data name="ResolutionNoteRequired" xml:space="preserve">
+    <value>Eine gültige Klärungsnotiz ist erforderlich.</value>
+  </data>
+  <data name="RoadRouteNotCalculated" xml:space="preserve">
+    <value>Es konnte keine gültige Straßenroute berechnet werden.</value>
+  </data>
+  <data name="RoleAssignedToPersonnel" xml:space="preserve">
+    <value>Die Rolle kann nicht gelöscht werden, da sie Mitarbeitern zugewiesen ist.</value>
+  </data>
+  <data name="RoleCodeExists" xml:space="preserve">
+    <value>Der Rollencode ist bereits vorhanden.</value>
+  </data>
+  <data name="RoleCodeInvalidCharacters" xml:space="preserve">
+    <value>Der Rollencode enthält ungültige Zeichen.</value>
+  </data>
+  <data name="RoleNameExists" xml:space="preserve">
+    <value>Der Rollenname ist bereits vorhanden.</value>
+  </data>
+  <data name="RolesUnavailable" xml:space="preserve">
+    <value>Mindestens eine Rolle existiert nicht oder ist inaktiv.</value>
+  </data>
+  <data name="SearchNotSupported" xml:space="preserve">
+    <value>Die Suche wird nicht unterstützt.</value>
+  </data>
+  <data name="SendOfferViaEmail" xml:space="preserve">
+    <value>Verwenden Sie zum Versand des Angebots die E-Mail-Versandfunktion.</value>
+  </data>
+  <data name="SmtpAcceptanceRequired" xml:space="preserve">
+    <value>Der SMTP-Annahmestatus ist erforderlich.</value>
+  </data>
+  <data name="SystemRoleNotDeactivatable" xml:space="preserve">
+    <value>Systemrollen können nicht deaktiviert werden.</value>
+  </data>
+  <data name="SystemRoleNotDeletable" xml:space="preserve">
+    <value>Systemrollen können nicht gelöscht werden.</value>
+  </data>
+  <data name="TelephoneRequiredForDialCode" xml:space="preserve">
+    <value>Telefonnummer {0} ist erforderlich, wenn die Vorwahl {0} angegeben ist.</value>
+  </data>
+  <data name="TextTooLong" xml:space="preserve">
+    <value>Der Text überschreitet die maximale Länge.</value>
+  </data>
+  <data name="TransportClosed" xml:space="preserve">
+    <value>Der Transport ist abgeschlossen oder storniert.</value>
+  </data>
+  <data name="TransportLinesManagedByCalculation" xml:space="preserve">
+    <value>Transportpositionen werden durch die Preisberechnung verwaltet.</value>
+  </data>
+  <data name="UnresolvedEmailSubmission" xml:space="preserve">
+    <value>Es besteht bereits ein ungeklärter E-Mail-Versand.</value>
+  </data>
+  <data name="UnresolvedOfferEmail" xml:space="preserve">
+    <value>Für das Angebot besteht ein ungeklärter E-Mail-Vorgang.</value>
+  </data>
+  <data name="UnsupportedMediaType" xml:space="preserve">
+    <value>Nicht unterstützter Inhaltstyp.</value>
+  </data>
+  <data name="UseResetPassword" xml:space="preserve">
+    <value>Verwenden Sie zum Ändern eines vorhandenen Passworts die Funktion zum Zurücksetzen des Passworts.</value>
+  </data>
+  <data name="UsernameExists" xml:space="preserve">
+    <value>Der Benutzername ist bereits vorhanden.</value>
+  </data>
+  <data name="UsernamePasswordTogether" xml:space="preserve">
+    <value>Benutzername und Passwort müssen zusammen angegeben werden.</value>
+  </data>
+  <data name="UsernameTooLong" xml:space="preserve">
+    <value>Der Benutzername darf höchstens 100 Zeichen enthalten.</value>
+  </data>
+  <data name="UsernameWhitespace" xml:space="preserve">
+    <value>Der Benutzername darf keine Leerzeichen enthalten.</value>
+  </data>
+  <data name="ValidRentalDatesRequired" xml:space="preserve">
+    <value>Gültige Miettermine sind erforderlich.</value>
+  </data>
+  <data name="Validation.AddressDetailMaxLength500" xml:space="preserve">
+    <value>„Adresszusatz“ darf höchstens 500 Zeichen enthalten.</value>
+  </data>
+  <data name="Validation.AddressRoleRequired" xml:space="preserve">
+    <value>„Adressfunktion“ ist erforderlich.</value>
+  </data>
+  <data name="Validation.AddressTitleMaxLength100" xml:space="preserve">
+    <value>„Adresstitel“ darf höchstens 100 Zeichen enthalten.</value>
+  </data>
+  <data name="Validation.AddressTitleRequired" xml:space="preserve">
+    <value>„Adresstitel“ ist erforderlich.</value>
+  </data>
+  <data name="Validation.AddressTypeRequired" xml:space="preserve">
+    <value>„Adresstyp“ ist erforderlich.</value>
+  </data>
+  <data name="Validation.BaseAmountRange0999999999999_99" xml:space="preserve">
+    <value>„Grundbetrag“ muss zwischen 0 und 999999999999,99 liegen.</value>
+  </data>
+  <data name="Validation.BodyMaxLength10000" xml:space="preserve">
+    <value>„E-Mail-Text“ darf höchstens 10000 Zeichen enthalten.</value>
+  </data>
+  <data name="Validation.CancelledReasonDetailMaxLength1000" xml:space="preserve">
+    <value>„Stornierungsdetails“ darf höchstens 1000 Zeichen enthalten.</value>
+  </data>
+  <data name="Validation.ChangeReasonDetailMaxLength1000" xml:space="preserve">
+    <value>„Änderungsdetails“ darf höchstens 1000 Zeichen enthalten.</value>
+  </data>
+  <data name="Validation.ChangeReasonMaxLength1000" xml:space="preserve">
+    <value>„Änderungsgrund“ darf höchstens 1000 Zeichen enthalten.</value>
+  </data>
+  <data name="Validation.CityIdRequired" xml:space="preserve">
+    <value>„Stadt“ ist erforderlich.</value>
+  </data>
+  <data name="Validation.CityNameMaxLength150" xml:space="preserve">
+    <value>„Stadtname“ darf höchstens 150 Zeichen enthalten.</value>
+  </data>
+  <data name="Validation.CityNameRequired" xml:space="preserve">
+    <value>„Stadtname“ ist erforderlich.</value>
+  </data>
+  <data name="Validation.CodeMaxLength20" xml:space="preserve">
+    <value>„Code“ darf höchstens 20 Zeichen enthalten.</value>
+  </data>
+  <data name="Validation.CodeMaxLength50" xml:space="preserve">
+    <value>„Code“ darf höchstens 50 Zeichen enthalten.</value>
+  </data>
+  <data name="Validation.CodeRequired" xml:space="preserve">
+    <value>„Code“ ist erforderlich.</value>
+  </data>
+  <data name="Validation.CodeRoleCodeFormat" xml:space="preserve">
+    <value>Der Rollencode darf nur Buchstaben, Ziffern und Unterstriche enthalten.</value>
+  </data>
+  <data name="Validation.CompanyAddressIdRequired" xml:space="preserve">
+    <value>„Firmenadresse“ ist erforderlich.</value>
+  </data>
+  <data name="Validation.CompanyIdRequired" xml:space="preserve">
+    <value>„Unternehmen“ ist erforderlich.</value>
+  </data>
+  <data name="Validation.CompanyNameMaxLength250" xml:space="preserve">
+    <value>„Firmenname“ darf höchstens 250 Zeichen enthalten.</value>
+  </data>
+  <data name="Validation.CompanyPickupDistanceKmRange0999999" xml:space="preserve">
+    <value>„Entfernung Unternehmen–Abholort (km)“ muss zwischen 0 und 999999 liegen.</value>
+  </data>
+  <data name="Validation.CompanyPickupDistanceKmRequired" xml:space="preserve">
+    <value>„Entfernung Unternehmen–Abholort (km)“ ist erforderlich.</value>
+  </data>
+  <data name="Validation.ConfirmPasswordCompare" xml:space="preserve">
+    <value>Die Passwörter stimmen nicht überein.</value>
+  </data>
+  <data name="Validation.ConfirmPasswordRequired" xml:space="preserve">
+    <value>„Passwortbestätigung“ ist erforderlich.</value>
+  </data>
+  <data name="Validation.CountryCodeInvalid" xml:space="preserve">
+    <value>Ungültiger Wert für „Ländercode“.</value>
+  </data>
+  <data name="Validation.CountryCodeRequired" xml:space="preserve">
+    <value>„Ländercode“ ist erforderlich.</value>
+  </data>
+  <data name="Validation.CountryCodeTwoLetters" xml:space="preserve">
+    <value>„Ländercode“ muss aus zwei Buchstaben bestehen.</value>
+  </data>
+  <data name="Validation.CountryIdRequired" xml:space="preserve">
+    <value>„Land“ ist erforderlich.</value>
+  </data>
+  <data name="Validation.CountryNameMaxLength100" xml:space="preserve">
+    <value>„Ländername“ darf höchstens 100 Zeichen enthalten.</value>
+  </data>
+  <data name="Validation.CountryNameRequired" xml:space="preserve">
+    <value>„Ländername“ ist erforderlich.</value>
+  </data>
+  <data name="Validation.CurrentPasswordMaxLength72" xml:space="preserve">
+    <value>„Aktuelles Passwort“ darf höchstens 72 Zeichen enthalten.</value>
+  </data>
+  <data name="Validation.CurrentPasswordRequired" xml:space="preserve">
+    <value>„Aktuelles Passwort“ ist erforderlich.</value>
+  </data>
+  <data name="Validation.CustomerIdRequired" xml:space="preserve">
+    <value>„Kunde“ ist erforderlich.</value>
+  </data>
+  <data name="Validation.CustomerTypeInvalid" xml:space="preserve">
+    <value>Ungültiger Wert für „Kundentyp“.</value>
+  </data>
+  <data name="Validation.CustomerTypeRequired" xml:space="preserve">
+    <value>„Kundentyp“ ist erforderlich.</value>
+  </data>
+  <data name="Validation.DefaultAssemblyPriceRange0999999999999_99" xml:space="preserve">
+    <value>„Standard-Montagepreis“ muss zwischen 0 und 999999999999,99 liegen.</value>
+  </data>
+  <data name="Validation.DefaultDepthRange0999999999999_99" xml:space="preserve">
+    <value>„Standardtiefe“ muss zwischen 0 und 999999999999,99 liegen.</value>
+  </data>
+  <data name="Validation.DefaultDisassemblyPriceRange0999999999999_99" xml:space="preserve">
+    <value>„Standard-Demontagepreis“ muss zwischen 0 und 999999999999,99 liegen.</value>
+  </data>
+  <data name="Validation.DefaultHeightRange0999999999999_99" xml:space="preserve">
+    <value>„Standardhöhe“ muss zwischen 0 und 999999999999,99 liegen.</value>
+  </data>
+  <data name="Validation.DefaultPriceRange0999999999999_99" xml:space="preserve">
+    <value>„Standardpreis“ muss zwischen 0 und 999999999999,99 liegen.</value>
+  </data>
+  <data name="Validation.DefaultVolumeRange0999999999999_99" xml:space="preserve">
+    <value>„Standardvolumen“ muss zwischen 0 und 999999999999,99 liegen.</value>
+  </data>
+  <data name="Validation.DefaultWeightRange0999999999999_99" xml:space="preserve">
+    <value>„Standardgewicht“ muss zwischen 0 und 999999999999,99 liegen.</value>
+  </data>
+  <data name="Validation.DefaultWidthRange0999999999999_99" xml:space="preserve">
+    <value>„Standardbreite“ muss zwischen 0 und 999999999999,99 liegen.</value>
+  </data>
+  <data name="Validation.DepthRange0999999999999_99" xml:space="preserve">
+    <value>„Tiefe“ muss zwischen 0 und 999999999999,99 liegen.</value>
+  </data>
+  <data name="Validation.DescriptionMaxLength1000" xml:space="preserve">
+    <value>„Beschreibung“ darf höchstens 1000 Zeichen enthalten.</value>
+  </data>
+  <data name="Validation.DescriptionMaxLength2000" xml:space="preserve">
+    <value>„Beschreibung“ darf höchstens 2000 Zeichen enthalten.</value>
+  </data>
+  <data name="Validation.DescriptionMaxLength500" xml:space="preserve">
+    <value>„Beschreibung“ darf höchstens 500 Zeichen enthalten.</value>
+  </data>
+  <data name="Validation.DialCode1MaxLength10" xml:space="preserve">
+    <value>„Telefonvorwahl 1“ darf höchstens 10 Zeichen enthalten.</value>
+  </data>
+  <data name="Validation.DialCode2MaxLength10" xml:space="preserve">
+    <value>„Telefonvorwahl 2“ darf höchstens 10 Zeichen enthalten.</value>
+  </data>
+  <data name="Validation.DialCodeMaxLength10" xml:space="preserve">
+    <value>„Telefonvorwahl“ darf höchstens 10 Zeichen enthalten.</value>
+  </data>
+  <data name="Validation.EmailEmail" xml:space="preserve">
+    <value>„E-Mail-Adresse“ ist keine gültige E-Mail-Adresse.</value>
+  </data>
+  <data name="Validation.EmailMaxLength254" xml:space="preserve">
+    <value>„E-Mail-Adresse“ darf höchstens 254 Zeichen enthalten.</value>
+  </data>
+  <data name="Validation.ExternalLiftFeeRange0999999999999_99" xml:space="preserve">
+    <value>„Gebühr für Außenaufzug“ muss zwischen 0 und 999999999999,99 liegen.</value>
+  </data>
+  <data name="Validation.FirstNameMaxLength100" xml:space="preserve">
+    <value>„Vorname“ darf höchstens 100 Zeichen enthalten.</value>
+  </data>
+  <data name="Validation.FirstNameRequired" xml:space="preserve">
+    <value>„Vorname“ ist erforderlich.</value>
+  </data>
+  <data name="Validation.FloorPricePerFloorRange0999999999999_99" xml:space="preserve">
+    <value>„Preis pro Etage“ muss zwischen 0 und 999999999999,99 liegen.</value>
+  </data>
+  <data name="Validation.GenderInvalid" xml:space="preserve">
+    <value>Ungültiger Wert für „Geschlecht“.</value>
+  </data>
+  <data name="Validation.GovernmentIdMaxLength50" xml:space="preserve">
+    <value>„Ausweisnummer“ darf höchstens 50 Zeichen enthalten.</value>
+  </data>
+  <data name="Validation.HeightRange0999999999999_99" xml:space="preserve">
+    <value>„Höhe“ muss zwischen 0 und 999999999999,99 liegen.</value>
+  </data>
+  <data name="Validation.HouseNumberMaxLength30" xml:space="preserve">
+    <value>„Hausnummer“ darf höchstens 30 Zeichen enthalten.</value>
+  </data>
+  <data name="Validation.HouseNumberRequired" xml:space="preserve">
+    <value>„Hausnummer“ ist erforderlich.</value>
+  </data>
+  <data name="Validation.InternalNoteMaxLength2000" xml:space="preserve">
+    <value>„Interne Notiz“ darf höchstens 2000 Zeichen enthalten.</value>
+  </data>
+  <data name="Validation.IsActiveRequired" xml:space="preserve">
+    <value>„Aktivstatus“ ist erforderlich.</value>
+  </data>
+  <data name="Validation.ItemCategoryIdRequired" xml:space="preserve">
+    <value>„Gegenstandskategorie“ ist erforderlich.</value>
+  </data>
+  <data name="Validation.ItemIdRequired" xml:space="preserve">
+    <value>„Gegenstand“ ist erforderlich.</value>
+  </data>
+  <data name="Validation.ItemNoteMaxLength1000" xml:space="preserve">
+    <value>„Gegenstandsnotiz“ darf höchstens 1000 Zeichen enthalten.</value>
+  </data>
+  <data name="Validation.ItemTypeRequired" xml:space="preserve">
+    <value>„Positionsart“ ist erforderlich.</value>
+  </data>
+  <data name="Validation.LastNameMaxLength100" xml:space="preserve">
+    <value>„Nachname“ darf höchstens 100 Zeichen enthalten.</value>
+  </data>
+  <data name="Validation.LastNameRequired" xml:space="preserve">
+    <value>„Nachname“ ist erforderlich.</value>
+  </data>
+  <data name="Validation.Mail1Email" xml:space="preserve">
+    <value>„E-Mail-Adresse 1“ ist keine gültige E-Mail-Adresse.</value>
+  </data>
+  <data name="Validation.Mail1MaxLength254" xml:space="preserve">
+    <value>„E-Mail-Adresse 1“ darf höchstens 254 Zeichen enthalten.</value>
+  </data>
+  <data name="Validation.Mail2Email" xml:space="preserve">
+    <value>„E-Mail-Adresse 2“ ist keine gültige E-Mail-Adresse.</value>
+  </data>
+  <data name="Validation.Mail2MaxLength254" xml:space="preserve">
+    <value>„E-Mail-Adresse 2“ darf höchstens 254 Zeichen enthalten.</value>
+  </data>
+  <data name="Validation.MailEmail" xml:space="preserve">
+    <value>„E-Mail-Adresse“ ist keine gültige E-Mail-Adresse.</value>
+  </data>
+  <data name="Validation.MailMaxLength254" xml:space="preserve">
+    <value>„E-Mail-Adresse“ darf höchstens 254 Zeichen enthalten.</value>
+  </data>
+  <data name="Validation.ModuleMaxLength100" xml:space="preserve">
+    <value>„Modul“ darf höchstens 100 Zeichen enthalten.</value>
+  </data>
+  <data name="Validation.NameMaxLength100" xml:space="preserve">
+    <value>„Name“ darf höchstens 100 Zeichen enthalten.</value>
+  </data>
+  <data name="Validation.NameMaxLength150" xml:space="preserve">
+    <value>„Name“ darf höchstens 150 Zeichen enthalten.</value>
+  </data>
+  <data name="Validation.NameMaxLength200" xml:space="preserve">
+    <value>„Name“ darf höchstens 200 Zeichen enthalten.</value>
+  </data>
+  <data name="Validation.NameMaxLength250" xml:space="preserve">
+    <value>„Name“ darf höchstens 250 Zeichen enthalten.</value>
+  </data>
+  <data name="Validation.NameRequired" xml:space="preserve">
+    <value>„Name“ ist erforderlich.</value>
+  </data>
+  <data name="Validation.NewPasswordMaxLength72" xml:space="preserve">
+    <value>„Neues Passwort“ darf höchstens 72 Zeichen enthalten.</value>
+  </data>
+  <data name="Validation.NewPasswordMinLength8" xml:space="preserve">
+    <value>„Neues Passwort“ muss mindestens 8 Zeichen enthalten.</value>
+  </data>
+  <data name="Validation.NewPasswordRequired" xml:space="preserve">
+    <value>„Neues Passwort“ ist erforderlich.</value>
+  </data>
+  <data name="Validation.NoParkingAreaFeeRange0999999999999_99" xml:space="preserve">
+    <value>„Gebühr bei fehlender Parkfläche“ muss zwischen 0 und 999999999999,99 liegen.</value>
+  </data>
+  <data name="Validation.OfferStatusRequired" xml:space="preserve">
+    <value>„Angebotsstatus“ ist erforderlich.</value>
+  </data>
+  <data name="Validation.OfferedAmountRange0999999999999_99" xml:space="preserve">
+    <value>„Angebotsbetrag“ muss zwischen 0 und 999999999999,99 liegen.</value>
+  </data>
+  <data name="Validation.PageNumberRange12147483647" xml:space="preserve">
+    <value>„Seitennummer“ muss zwischen 1 und 2147483647 liegen.</value>
+  </data>
+  <data name="Validation.PageSizeRange1100" xml:space="preserve">
+    <value>„Seitengröße“ muss zwischen 1 und 100 liegen.</value>
+  </data>
+  <data name="Validation.ParkingPermitFeeRange0999999999999_99" xml:space="preserve">
+    <value>„Parkgenehmigungsgebühr“ muss zwischen 0 und 999999999999,99 liegen.</value>
+  </data>
+  <data name="Validation.PassportNoMaxLength50" xml:space="preserve">
+    <value>„Reisepassnummer“ darf höchstens 50 Zeichen enthalten.</value>
+  </data>
+  <data name="Validation.PasswordMaxLength72" xml:space="preserve">
+    <value>„Passwort“ darf höchstens 72 Zeichen enthalten.</value>
+  </data>
+  <data name="Validation.PasswordMinLength8" xml:space="preserve">
+    <value>„Passwort“ muss mindestens 8 Zeichen enthalten.</value>
+  </data>
+  <data name="Validation.PasswordRequired" xml:space="preserve">
+    <value>„Passwort“ ist erforderlich.</value>
+  </data>
+  <data name="Validation.PermissionIdsRequired" xml:space="preserve">
+    <value>„Berechtigungen“ ist erforderlich.</value>
+  </data>
+  <data name="Validation.PickupDeliveryDistanceKmRange0999999" xml:space="preserve">
+    <value>„Entfernung Abholort–Lieferort (km)“ muss zwischen 0 und 999999 liegen.</value>
+  </data>
+  <data name="Validation.PickupDeliveryDistanceKmRequired" xml:space="preserve">
+    <value>„Entfernung Abholort–Lieferort (km)“ ist erforderlich.</value>
+  </data>
+  <data name="Validation.PostalCodeIdRequired" xml:space="preserve">
+    <value>„Postleitzahl“ ist erforderlich.</value>
+  </data>
+  <data name="Validation.PostalCodeMaxLength20" xml:space="preserve">
+    <value>„Postleitzahl“ darf höchstens 20 Zeichen enthalten.</value>
+  </data>
+  <data name="Validation.PostalCodeRequired" xml:space="preserve">
+    <value>„Postleitzahl“ ist erforderlich.</value>
+  </data>
+  <data name="Validation.PricePerKmRange0999999999999_99" xml:space="preserve">
+    <value>„Preis pro Kilometer“ muss zwischen 0 und 999999999999,99 liegen.</value>
+  </data>
+  <data name="Validation.PricingTypeRequired" xml:space="preserve">
+    <value>„Preisart“ ist erforderlich.</value>
+  </data>
+  <data name="Validation.QuantityRange0999999999999_99" xml:space="preserve">
+    <value>„Menge“ muss zwischen 0 und 999999999999,99 liegen.</value>
+  </data>
+  <data name="Validation.QuantityRange12147483647" xml:space="preserve">
+    <value>„Menge“ muss zwischen 1 und 2147483647 liegen.</value>
+  </data>
+  <data name="Validation.RecipientEmailEmail" xml:space="preserve">
+    <value>„Empfänger-E-Mail-Adresse“ ist keine gültige E-Mail-Adresse.</value>
+  </data>
+  <data name="Validation.RecipientEmailMaxLength254" xml:space="preserve">
+    <value>„Empfänger-E-Mail-Adresse“ darf höchstens 254 Zeichen enthalten.</value>
+  </data>
+  <data name="Validation.RecipientEmailRequired" xml:space="preserve">
+    <value>„Empfänger-E-Mail-Adresse“ ist erforderlich.</value>
+  </data>
+  <data name="Validation.RentalPriceRange0999999999999_99" xml:space="preserve">
+    <value>„Mietpreis“ muss zwischen 0 und 999999999999,99 liegen.</value>
+  </data>
+  <data name="Validation.ResolutionNoteMaxLength1000" xml:space="preserve">
+    <value>„Klärungsnotiz“ darf höchstens 1000 Zeichen enthalten.</value>
+  </data>
+  <data name="Validation.ResolutionNoteRequired" xml:space="preserve">
+    <value>„Klärungsnotiz“ ist erforderlich.</value>
+  </data>
+  <data name="Validation.RoleCodeMaxLength50" xml:space="preserve">
+    <value>„Rollencode“ darf höchstens 50 Zeichen enthalten.</value>
+  </data>
+  <data name="Validation.RoleCodeRequired" xml:space="preserve">
+    <value>„Rollencode“ ist erforderlich.</value>
+  </data>
+  <data name="Validation.RoleIdsMinItems1" xml:space="preserve">
+    <value>„Rollen“ muss mindestens 1 Einträge enthalten.</value>
+  </data>
+  <data name="Validation.RoleIdsRequired" xml:space="preserve">
+    <value>„Rollen“ ist erforderlich.</value>
+  </data>
+  <data name="Validation.RoleNameMaxLength100" xml:space="preserve">
+    <value>„Rollenname“ darf höchstens 100 Zeichen enthalten.</value>
+  </data>
+  <data name="Validation.RoleNameRequired" xml:space="preserve">
+    <value>„Rollenname“ ist erforderlich.</value>
+  </data>
+  <data name="Validation.SalePriceRange0999999999999_99" xml:space="preserve">
+    <value>„Verkaufspreis“ muss zwischen 0 und 999999999999,99 liegen.</value>
+  </data>
+  <data name="Validation.SearchMaxLength200" xml:space="preserve">
+    <value>„Suche“ darf höchstens 200 Zeichen enthalten.</value>
+  </data>
+  <data name="Validation.SmtpAcceptedRequired" xml:space="preserve">
+    <value>„SMTP-Annahme“ ist erforderlich.</value>
+  </data>
+  <data name="Validation.SortByMaxLength100" xml:space="preserve">
+    <value>„Sortierfeld“ darf höchstens 100 Zeichen enthalten.</value>
+  </data>
+  <data name="Validation.SourceChannelRequired" xml:space="preserve">
+    <value>„Herkunftskanal“ ist erforderlich.</value>
+  </data>
+  <data name="Validation.StatusRequired" xml:space="preserve">
+    <value>„Status“ ist erforderlich.</value>
+  </data>
+  <data name="Validation.StreetClosureFeeRange0999999999999_99" xml:space="preserve">
+    <value>„Straßensperrgebühr“ muss zwischen 0 und 999999999999,99 liegen.</value>
+  </data>
+  <data name="Validation.StreetClosurePermitFeeRange0999999999999_99" xml:space="preserve">
+    <value>„Gebühr für Straßensperrgenehmigung“ muss zwischen 0 und 999999999999,99 liegen.</value>
+  </data>
+  <data name="Validation.StreetMaxLength250" xml:space="preserve">
+    <value>„Straße“ darf höchstens 250 Zeichen enthalten.</value>
+  </data>
+  <data name="Validation.StreetRequired" xml:space="preserve">
+    <value>„Straße“ ist erforderlich.</value>
+  </data>
+  <data name="Validation.SubjectMaxLength500" xml:space="preserve">
+    <value>„E-Mail-Betreff“ darf höchstens 500 Zeichen enthalten.</value>
+  </data>
+  <data name="Validation.TaxNoMaxLength50" xml:space="preserve">
+    <value>„Steuernummer“ darf höchstens 50 Zeichen enthalten.</value>
+  </data>
+  <data name="Validation.TaxOfficeMaxLength150" xml:space="preserve">
+    <value>„Finanzamt“ darf höchstens 150 Zeichen enthalten.</value>
+  </data>
+  <data name="Validation.Telephone1MaxLength30" xml:space="preserve">
+    <value>„Telefonnummer 1“ darf höchstens 30 Zeichen enthalten.</value>
+  </data>
+  <data name="Validation.Telephone2MaxLength30" xml:space="preserve">
+    <value>„Telefonnummer 2“ darf höchstens 30 Zeichen enthalten.</value>
+  </data>
+  <data name="Validation.TelephoneMaxLength30" xml:space="preserve">
+    <value>„Telefonnummer“ darf höchstens 30 Zeichen enthalten.</value>
+  </data>
+  <data name="Validation.TitleMaxLength100" xml:space="preserve">
+    <value>„Titel“ darf höchstens 100 Zeichen enthalten.</value>
+  </data>
+  <data name="Validation.TransportIdRequired" xml:space="preserve">
+    <value>„Transport“ ist erforderlich.</value>
+  </data>
+  <data name="Validation.TransportScopeRequired" xml:space="preserve">
+    <value>„Transportumfang“ ist erforderlich.</value>
+  </data>
+  <data name="Validation.TransportTypeRequired" xml:space="preserve">
+    <value>„Transportart“ ist erforderlich.</value>
+  </data>
+  <data name="Validation.UnitPriceRange0999999999999_99" xml:space="preserve">
+    <value>„Einzelpreis“ muss zwischen 0 und 999999999999,99 liegen.</value>
+  </data>
+  <data name="Validation.UsernameMaxLength100" xml:space="preserve">
+    <value>„Benutzername“ darf höchstens 100 Zeichen enthalten.</value>
+  </data>
+  <data name="Validation.UsernameRequired" xml:space="preserve">
+    <value>„Benutzername“ ist erforderlich.</value>
+  </data>
+  <data name="Validation.VolumeRange0999999999999_99" xml:space="preserve">
+    <value>„Volumen“ muss zwischen 0 und 999999999999,99 liegen.</value>
+  </data>
+  <data name="Validation.WalkingDistanceRange0999999999999_99" xml:space="preserve">
+    <value>„Gehstrecke“ muss zwischen 0 und 999999999999,99 liegen.</value>
+  </data>
+  <data name="Validation.WalkingPricePerMeterRange0999999999999_99" xml:space="preserve">
+    <value>„Preis pro Meter Gehstrecke“ muss zwischen 0 und 999999999999,99 liegen.</value>
+  </data>
+  <data name="Validation.WeightRange0999999999999_99" xml:space="preserve">
+    <value>„Gewicht“ muss zwischen 0 und 999999999999,99 liegen.</value>
+  </data>
+  <data name="Validation.WidthRange0999999999999_99" xml:space="preserve">
+    <value>„Breite“ muss zwischen 0 und 999999999999,99 liegen.</value>
+  </data>
+  <data name="VolumeDimensionsMismatch" xml:space="preserve">
+    <value>Das Volumen stimmt nicht mit den Abmessungen überein.</value>
+  </data>
+  <data name="TransportStatusForbidden" xml:space="preserve">
+    <value>Sie haben keine Berechtigung, den Transportstatus zu ändern.</value>
+  </data>
+  <data name="OfferStatusForbidden" xml:space="preserve">
+    <value>Sie haben keine Berechtigung, den Angebotsstatus zu ändern.</value>
+  </data>
+  <data name="RoleManageForbidden" xml:space="preserve">
+    <value>Sie haben keine Berechtigung zur Rollenverwaltung.</value>
+  </data>
+  <data name="OnlyAdminResolveEmail" xml:space="preserve">
+    <value>Nur berechtigte Administratoren können E-Mail-Vorgänge klären.</value>
+  </data>
+  <data name="PersonnelManageForbidden" xml:space="preserve">
+    <value>Sie haben keine Berechtigung zur Mitarbeiterverwaltung.</value>
+  </data>
+  <data name="PersonnelManagementNotAllowed" xml:space="preserve">
+    <value>Die Mitarbeiterverwaltung ist nicht zulässig.</value>
   </data>
 </root>

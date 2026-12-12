@@ -1,3 +1,4 @@
+using TransportionWebApi.Core.Constants;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
@@ -99,22 +100,22 @@ public class CompanyService : ICompanyService
     {
         var entity = await _company.GetByIdAsync(id);
         if (entity == null) return false;
-        if (await _companyAddress.AnyAsync(x => x.CompanyId == id)) throw new ConflictException("Record is referenced by CompanyAddress.");
-        if (await _transportAssignment.AnyAsync(x => x.CompanyId == id)) throw new ConflictException("Record is referenced by TransportAssignment.");
-        if (await _priceCalculation.AnyAsync(x => x.CompanyId == id)) throw new ConflictException("Record is referenced by PriceCalculation.");
+        if (await _companyAddress.AnyAsync(x => x.CompanyId == id)) throw new ConflictException(ApiMessageKeys.RecordReferenced, ApiEntityKeys.CompanyAddress);
+        if (await _transportAssignment.AnyAsync(x => x.CompanyId == id)) throw new ConflictException(ApiMessageKeys.RecordReferenced, ApiEntityKeys.TransportAssignment);
+        if (await _priceCalculation.AnyAsync(x => x.CompanyId == id)) throw new ConflictException(ApiMessageKeys.RecordReferenced, ApiEntityKeys.PriceCalculation);
         _company.Delete(entity);
         await _unitOfWork.SaveChangesAsync();
         return true;
     }
     private async Task ValidateAsync(Company x)
     {
-        if (await _company.AnyAsync(y => y.Id != x.Id && y.Code == x.Code)) throw new ConflictException("Duplicate Code.");
+        if (await _company.AnyAsync(y => y.Id != x.Id && y.Code == x.Code)) throw new ConflictException(ApiMessageKeys.DuplicateCode);
     }
     private static void ValidateRequest(object request)
     {
         var errors = new List<ValidationResult>();
         if (!Validator.TryValidateObject(request, new ValidationContext(request), errors, true))
-            throw new ValidationException(errors.Select(x => x.ErrorMessage ?? "Invalid value.").ToList());
+            throw new ValidationException(errors.Select(x => x.ErrorMessage ?? ApiMessageKeys.InvalidRequestValue).ToList());
     }
     private static string? Normalize(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
     private async Task<CompanyDto> MapAsync(Company x)
@@ -164,7 +165,7 @@ public class CompanyService : ICompanyService
                     : q.OrderBy(x => x.CreatedDate),
 
                 _ => throw new ValidationException(
-                    "Invalid company sorting field.")
+                    ApiMessageKeys.InvalidFieldValue, ApiFieldKeys.SortBy)
             };
 
         var result = await _company.GetPagedAsync(

@@ -60,7 +60,7 @@ namespace TransportionWebApi.BL.Services
                 if (cityId.Value == Guid.Empty)
                 {
                     throw new ValidationException(
-                        "Invalid city id.");
+                        ApiMessageKeys.InvalidFieldValue, ApiFieldKeys.CityId);
                 }
 
                 var (city, country) = await GetLocationAsync(
@@ -112,14 +112,14 @@ namespace TransportionWebApi.BL.Services
                         x.CityId, out var city))
                     {
                         throw new BusinessException(
-                            "Postal code has an invalid city reference.");
+                            ApiMessageKeys.PostalCodeInvalidCity);
                     }
 
                     if (!countryDictionary.TryGetValue(
                         city.CountryId, out var country))
                     {
                         throw new BusinessException(
-                            "City has an invalid country reference.");
+                            ApiMessageKeys.CityInvalidCountry);
                     }
 
                     return MapToDto(x, city, country);
@@ -148,7 +148,7 @@ namespace TransportionWebApi.BL.Services
             if (exists)
             {
                 throw new ConflictException(
-                    "The postal code already exists for this city.");
+                    ApiMessageKeys.PostalCodeExists);
             }
 
             var postalCode = new PostalCode
@@ -190,7 +190,7 @@ namespace TransportionWebApi.BL.Services
             {
                 await ValidateDependenciesAsync(
                     id,
-                    "The postal code's city cannot be changed");
+                    ApiMessageKeys.PostalCodeCityChangeBlocked);
             }
 
             var exists = await _postalCodeRepository.AnyAsync(
@@ -201,7 +201,7 @@ namespace TransportionWebApi.BL.Services
             if (exists)
             {
                 throw new ConflictException(
-                    "The postal code already exists for this city.");
+                    ApiMessageKeys.PostalCodeExists);
             }
 
             postalCode.Code = code;
@@ -224,7 +224,7 @@ namespace TransportionWebApi.BL.Services
 
             await ValidateDependenciesAsync(
                 id,
-                "The postal code cannot be deleted");
+                ApiMessageKeys.PostalCodeDeleteBlocked);
 
             _postalCodeRepository.Delete(postalCode);
 
@@ -241,7 +241,7 @@ namespace TransportionWebApi.BL.Services
 
             if (city == null)
             {
-                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.City);
+                throw new NotFoundException(ApiMessageKeys.EntityNotFound, ApiEntityKeys.City);
             }
 
             var country = await _countryRepository
@@ -249,7 +249,7 @@ namespace TransportionWebApi.BL.Services
 
             if (country == null)
             {
-                throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.Country);
+                throw new NotFoundException(ApiMessageKeys.EntityNotFound, ApiEntityKeys.Country);
             }
 
             return (city, country);
@@ -266,7 +266,7 @@ namespace TransportionWebApi.BL.Services
             if (hasCustomerAddresses)
             {
                 throw new ConflictException(
-                    $"{message} because it has associated customer addresses.");
+                    message, ApiEntityKeys.CustomerAddress);
             }
 
             var hasCompanyAddresses =
@@ -276,7 +276,7 @@ namespace TransportionWebApi.BL.Services
             if (hasCompanyAddresses)
             {
                 throw new ConflictException(
-                    $"{message} because it has associated company addresses.");
+                    message, ApiEntityKeys.CompanyAddress);
             }
 
             var hasTransportAddresses =
@@ -286,7 +286,7 @@ namespace TransportionWebApi.BL.Services
             if (hasTransportAddresses)
             {
                 throw new ConflictException(
-                    $"{message} because it has associated transport addresses.");
+                    message, ApiEntityKeys.TransportAddress);
             }
         }
 
@@ -302,17 +302,17 @@ namespace TransportionWebApi.BL.Services
 
             if (string.IsNullOrWhiteSpace(code))
             {
-                errors.Add("Postal code is required.");
+                errors.Add(ApiValidationKeys.PostalCodeRequired);
             }
             else if (code.Length > 20)
             {
                 errors.Add(
-                    "Postal code cannot exceed 20 characters.");
+                    ApiValidationKeys.PostalCodeMaxLength20);
             }
 
             if (cityId == Guid.Empty)
             {
-                errors.Add("City is required.");
+                errors.Add(ApiValidationKeys.CityIdRequired);
             }
 
             if (errors.Count > 0)
@@ -331,7 +331,7 @@ namespace TransportionWebApi.BL.Services
                 !Regex.IsMatch(code, @"^[0-9]{5}$"))
             {
                 throw new ValidationException(
-                    "German postal codes must consist of exactly five digits.");
+                    ApiMessageKeys.GermanPostalCodeFormat);
             }
         }
 
@@ -363,7 +363,7 @@ namespace TransportionWebApi.BL.Services
             if (request.CityId == Guid.Empty)
             {
                 throw new ValidationException(
-                    "Invalid city id.");
+                    ApiMessageKeys.InvalidFieldValue, ApiFieldKeys.CityId);
             }
 
             if (request.CityId.HasValue)
@@ -388,7 +388,7 @@ namespace TransportionWebApi.BL.Services
                         : q.OrderBy(x => x.CreatedDate),
 
                     _ => throw new ValidationException(
-                        "Invalid postal code sorting field.")
+                        ApiMessageKeys.InvalidFieldValue, ApiFieldKeys.SortBy)
                 };
 
             var result = await _postalCodeRepository.GetPagedAsync(
@@ -432,14 +432,14 @@ namespace TransportionWebApi.BL.Services
                     row.CityId, out var city))
                 {
                     throw new BusinessException(
-                        "Postal code has an invalid city reference.");
+                        ApiMessageKeys.PostalCodeInvalidCity);
                 }
 
                 if (!countryDictionary.TryGetValue(
                     city.CountryId, out var country))
                 {
                     throw new BusinessException(
-                        "Postal code has an invalid country reference.");
+                        ApiMessageKeys.PostalCodeInvalidCountry);
                 }
 
                 items.Add(MapToDto(row, city, country));

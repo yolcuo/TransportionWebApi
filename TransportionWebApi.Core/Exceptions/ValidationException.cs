@@ -1,8 +1,17 @@
-﻿namespace TransportionWebApi.Core.Exceptions
+﻿using TransportionWebApi.Core.Constants;
+
+namespace TransportionWebApi.Core.Exceptions
 {
     public class ValidationException : Exception
     {
         public List<string> Errors { get; }
+        public IReadOnlyList<LocalizedValidationError>? LocalizedErrors { get; }
+
+        public ValidationException(List<LocalizedValidationError> errors)
+            : this(errors.Select(x => x.Key).ToList())
+        {
+            LocalizedErrors = errors;
+        }
 
         public ValidationException(string message)
             : base(message)
@@ -11,7 +20,7 @@
         }
 
         public ValidationException(List<string> errors)
-            : base("Validation failed.")
+            : base(ApiMessageKeys.ValidationFailed)
         {
             Errors = errors;
         }

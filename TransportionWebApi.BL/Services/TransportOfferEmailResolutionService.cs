@@ -49,7 +49,7 @@ namespace TransportionWebApi.BL.Services
                 personnelId.Value == Guid.Empty)
             {
                 throw new UnauthorizedException(
-                    "Invalid personnel identity.");
+                    ApiMessageKeys.InvalidPersonnelIdentity);
             }
 
             // Authorization
@@ -59,7 +59,7 @@ namespace TransportionWebApi.BL.Services
                     PermissionCodes.TransportOfferSend))
             {
                 throw new ForbiddenException(
-                    "Only authorized administrators can resolve email operations.");
+                    ApiMessageKeys.OnlyAdminResolveEmail);
             }
 
             // Validation
@@ -68,13 +68,13 @@ namespace TransportionWebApi.BL.Services
                 emailId == Guid.Empty)
             {
                 throw new ValidationException(
-                    "Invalid offer or email identity.");
+                    ApiMessageKeys.InvalidOfferOrEmailIdentity);
             }
 
             if (!request.SmtpAccepted.HasValue)
             {
                 throw new ValidationException(
-                    "SMTP acceptance status is required.");
+                    ApiMessageKeys.SmtpAcceptanceRequired);
             }
 
             var note = request.ResolutionNote?.Trim();
@@ -83,7 +83,7 @@ namespace TransportionWebApi.BL.Services
                 note.Length > 1000)
             {
                 throw new ValidationException(
-                    "A valid resolution note is required.");
+                    ApiMessageKeys.ResolutionNoteRequired);
             }
 
             await _unitOfWork.BeginTransactionAsync(
@@ -96,7 +96,7 @@ namespace TransportionWebApi.BL.Services
 
                 var offer = await _offerRepository
                     .GetByIdAsync(offerId)
-                    ?? throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.TransportOffer);
+                    ?? throw new NotFoundException(ApiMessageKeys.EntityNotFound, ApiEntityKeys.TransportOffer);
 
                 // Email
 
@@ -104,14 +104,14 @@ namespace TransportionWebApi.BL.Services
                     .GetAsync(x =>
                         x.Id == emailId &&
                         x.TransportOfferHistoryId == offerId)
-                    ?? throw new NotFoundException(ApiMessageKeys.NotFound, ApiEntityKeys.TransportOfferEmail);
+                    ?? throw new NotFoundException(ApiMessageKeys.EntityNotFound, ApiEntityKeys.TransportOfferEmail);
 
                 // Status validation
 
                 if (email.Status != OfferEmailStatus.Unknown)
                 {
                     throw new ConflictException(
-                        "Only emails with an unknown outcome can be resolved.");
+                        ApiMessageKeys.OnlyUnknownEmailsResolvable);
                 }
 
                 // Resolve email status

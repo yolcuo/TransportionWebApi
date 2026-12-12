@@ -1,6 +1,8 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using System.Linq.Expressions;
+using TransportionWebApi.BL.Helpers;
 using TransportionWebApi.BL.Interfaces;
+using TransportionWebApi.Core.Constants;
 using TransportionWebApi.Core.Exceptions;
 using TransportionWebApi.Core.Interfaces;
 using TransportionWebApi.Core.Interfaces.Repositories;
@@ -8,7 +10,6 @@ using TransportionWebApi.Core.Models.Pagination;
 using TransportionWebApi.Entities.DTOs.Customer;
 using TransportionWebApi.Entities.Entities;
 using TransportionWebApi.Entities.Enums;
-
 using ValidationException =
     TransportionWebApi.Core.Exceptions.ValidationException;
 
@@ -52,7 +53,7 @@ namespace TransportionWebApi.BL.Services
                 !Enum.IsDefined(customerType.Value))
             {
                 throw new ValidationException(
-                    "Invalid customer type.");
+                    ApiMessageKeys.InvalidFieldValue, ApiFieldKeys.CustomerType);
             }
 
             search = NormalizeString(search);
@@ -190,7 +191,7 @@ namespace TransportionWebApi.BL.Services
             if (hasAddresses)
             {
                 throw new ConflictException(
-                    "The customer cannot be deleted because it has associated addresses.");
+                    ApiMessageKeys.CustomerHasAddresses);
             }
 
             var hasTransports =
@@ -200,7 +201,7 @@ namespace TransportionWebApi.BL.Services
             if (hasTransports)
             {
                 throw new ConflictException(
-                    "The customer cannot be deleted because it has associated transport records.");
+                    ApiMessageKeys.CustomerHasTransports);
             }
 
             _customerRepository.Delete(customer);
@@ -212,11 +213,11 @@ namespace TransportionWebApi.BL.Services
 
         private static void ValidateCustomer(Customer customer)
         {
-            var errors = new List<string>();
+            var errors = new List<LocalizedValidationError>();
 
             if (!Enum.IsDefined(customer.CustomerType))
             {
-                errors.Add("Invalid customer type.");
+                errors.Add(ApiValidationKeys.CustomerTypeInvalid);
             }
 
             if (customer.CustomerType == CustomerType.Individual)
@@ -224,13 +225,13 @@ namespace TransportionWebApi.BL.Services
                 if (string.IsNullOrWhiteSpace(customer.FirstName))
                 {
                     errors.Add(
-                        "First name is required for individual customers.");
+                        ApiMessageKeys.IndividualFirstNameRequired);
                 }
 
                 if (string.IsNullOrWhiteSpace(customer.LastName))
                 {
                     errors.Add(
-                        "Last name is required for individual customers.");
+                        ApiMessageKeys.IndividualLastNameRequired);
                 }
             }
 
@@ -239,20 +240,20 @@ namespace TransportionWebApi.BL.Services
                 if (string.IsNullOrWhiteSpace(customer.CompanyName))
                 {
                     errors.Add(
-                        "Company name is required for corporate customers.");
+                        ApiMessageKeys.CorporateCompanyNameRequired);
                 }
             }
 
             if (customer.Gender.HasValue &&
                 !Enum.IsDefined(customer.Gender.Value))
             {
-                errors.Add("Invalid gender.");
+                errors.Add(ApiValidationKeys.GenderInvalid);
             }
 
             if (customer.BirthDay.HasValue &&
                 customer.BirthDay.Value.Date > DateTime.UtcNow.Date)
             {
-                errors.Add("Birth date cannot be in the future.");
+                errors.Add(ApiMessageKeys.BirthDateFuture);
             }
 
             ValidateTelephone(
@@ -283,7 +284,7 @@ namespace TransportionWebApi.BL.Services
                 string.IsNullOrWhiteSpace(customer.Mail2))
             {
                 errors.Add(
-                    "At least one telephone number or email address is required.");
+                    ApiMessageKeys.CustomerContactRequired);
             }
 
             if (errors.Count > 0)
@@ -296,7 +297,7 @@ namespace TransportionWebApi.BL.Services
             string? dialCode,
             string? telephone,
             string fieldNumber,
-            List<string> errors)
+            List<LocalizedValidationError> errors)
         {
             var hasDialCode =
                 !string.IsNullOrWhiteSpace(dialCode);
@@ -307,20 +308,20 @@ namespace TransportionWebApi.BL.Services
             if (hasTelephone && !hasDialCode)
             {
                 errors.Add(
-                    $"DialCode{fieldNumber} is required when Telephone{fieldNumber} is provided.");
+                    new LocalizedValidationError(ApiMessageKeys.DialCodeRequiredForTelephone, fieldNumber));
             }
 
             if (hasDialCode && !hasTelephone)
             {
                 errors.Add(
-                    $"Telephone{fieldNumber} is required when DialCode{fieldNumber} is provided.");
+                    new LocalizedValidationError(ApiMessageKeys.TelephoneRequiredForDialCode, fieldNumber));
             }
         }
 
         private static void ValidateEmail(
             string? email,
             string fieldName,
-            List<string> errors)
+            List<LocalizedValidationError> errors)
         {
             if (string.IsNullOrWhiteSpace(email))
                 return;
@@ -330,7 +331,7 @@ namespace TransportionWebApi.BL.Services
             if (!emailValidator.IsValid(email))
             {
                 errors.Add(
-                    $"{fieldName} is not a valid email address.");
+                    fieldName == "Mail1" ? ApiValidationKeys.Mail1Email : ApiValidationKeys.Mail2Email);
             }
         }
 
@@ -365,7 +366,14 @@ namespace TransportionWebApi.BL.Services
                 CreatedDate = customer.CreatedDate,
                 CreatedBy = customer.CreatedBy,
                 UpdatedDate = customer.UpdatedDate,
-                UpdatedBy = customer.UpdatedBy
+                UpdatedBy = customer.UpdatedBy,
+                Telephone1CallUri = PhoneNumberHelper.CreateCallUri(
+    customer.DialCode1,
+    customer.Telephone1),
+
+                Telephone2CallUri = PhoneNumberHelper.CreateCallUri(
+    customer.DialCode2,
+    customer.Telephone2)
             };
         }
 
@@ -377,7 +385,7 @@ namespace TransportionWebApi.BL.Services
                 !Enum.IsDefined(request.CustomerType.Value))
             {
                 throw new ValidationException(
-                    "Invalid customer type.");
+                    ApiMessageKeys.InvalidFieldValue, ApiFieldKeys.CustomerType);
             }
 
             var search = NormalizeString(request.Search);
@@ -459,7 +467,7 @@ namespace TransportionWebApi.BL.Services
                         : q.OrderBy(x => x.CreatedDate),
 
                     _ => throw new ValidationException(
-                        "Invalid customer sorting field.")
+                        ApiMessageKeys.InvalidFieldValue, ApiFieldKeys.SortBy)
                 };
 
             var result = await _customerRepository.GetPagedAsync(

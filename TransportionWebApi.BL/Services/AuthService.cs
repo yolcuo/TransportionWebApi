@@ -16,10 +16,10 @@ namespace TransportionWebApi.BL.Services
     public class AuthService : IAuthService
     {
         private const string InvalidCredentialsMessage =
-            "Invalid username or password.";
+            ApiMessageKeys.InvalidCredentials;
 
         private const string InvalidSessionMessage =
-            "Invalid or expired session.";
+            ApiMessageKeys.InvalidSession;
 
         private readonly IGenericRepository<Personnel> _personnel;
         private readonly IGenericRepository<Role> _role;
@@ -443,7 +443,7 @@ namespace TransportionWebApi.BL.Services
             if (request.NewPassword != request.ConfirmPassword)
             {
                 throw new ValidationException(
-                    "Passwords do not match.");
+                    ApiMessageKeys.PasswordsMismatch);
             }
 
             _passwordService.ValidatePassword(
@@ -481,7 +481,7 @@ namespace TransportionWebApi.BL.Services
                 if (!passwordValid)
                 {
                     throw new ValidationException(
-                        "Current password is incorrect.");
+                        ApiMessageKeys.CurrentPasswordIncorrect);
                 }
 
                 var samePassword =
@@ -492,8 +492,7 @@ namespace TransportionWebApi.BL.Services
                 if (samePassword)
                 {
                     throw new ValidationException(
-                        "New password must be different " +
-                        "from the current password.");
+                        ApiMessageKeys.NewPasswordMustDiffer);
                 }
 
                 personnel.PasswordHash =
